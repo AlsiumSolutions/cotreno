@@ -1807,6 +1807,63 @@ summary {
   color: var(--muted-2);
 }
 
+.language-panel {
+  display: block;
+}
+
+.language-description {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.language-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 13px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--card-2);
+}
+
+.language-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 10px;
+  border-radius: 11px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 800;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.language-option:hover {
+  color: var(--ink);
+}
+
+.language-option__code {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  opacity: 0.75;
+}
+
+.language-option[aria-pressed="true"] {
+  background: var(--brand);
+  color: var(--brand-ink);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+}
+
 .crew-panel {
   align-items: center;
 }

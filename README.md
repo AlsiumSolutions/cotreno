@@ -34,6 +34,10 @@ quick report e aggiornamenti, guadagnare XP e crescere di livello.
   liberi. I capotreno autenticati possono scrivere subito.
 - **Tema scuro e tema chiaro**: il tema scuro è quello predefinito; dal profilo
   si passa al tema chiaro con un interruttore.
+- **Multilingua (i18n)**: interfaccia in italiano e inglese, con selettore nel
+  profilo. Le stringhe sono estratte in `src/i18n/locales/it.json` e
+  `en.json` e caricate con `i18next` + `react-i18next`; anche date e orari
+  seguono la lingua attiva.
 - **Moderazione**: parolacce e insulti bloccano il commento, che non viene
   censurato ma deve essere modificato. Lo stesso vale per link, linguaggio
   promozionale, testo quasi tutto in maiuscolo, ripetizioni e punteggiatura
@@ -56,7 +60,7 @@ Apri l'URL mostrato da Vite (di default `http://localhost:5173`).
 ```bash
 npm run build     # build di produzione in dist/
 npm run preview   # anteprima della build
-npm test          # test di moderazione, antispam, livelli e ordinamento
+npm test          # test di moderazione, antispam, livelli, ordinamento e i18n
 ```
 
 ## Codice capotreno
@@ -92,6 +96,26 @@ Nel thread, dopo i capotreno, i commenti sono ordinati per
 
 ![CoTreno — thread del treno](docs/preview-thread.png)
 
+## Multilingua
+
+L'app usa **i18next** e **react-i18next**. La lingua predefinita è l'italiano;
+dal profilo si sceglie *Italiano* o *English*. La preferenza viene salvata in
+`localStorage` (`cotreno:language`) e la selezione aggiorna anche `<html lang>`,
+il titolo della pagina e la meta description.
+
+Tutte le stringhe dell'interfaccia sono nei file di traduzione:
+
+- `src/i18n/locales/it.json`
+- `src/i18n/locales/en.json`
+
+Per aggiungere una lingua basta copiare un file di traduzione, tradurlo e
+registrarlo in `src/i18n/index.js`.
+
+I contenuti della community e i nomi propri (treni, stazioni, commenti
+iniziali, nickname) restano dati e non vengono tradotti.
+
+![CoTreno — selezione lingua](docs/preview-language.png)
+
 ## Build e deploy
 
 La versione pubblica è pubblicata su GitHub Pages e viene servita dal branch
@@ -119,6 +143,11 @@ La configurazione è in `vercel.json`.
 src/
   App.jsx                  # routing, stato, XP, voti, accesso capotreno e tema
   components/              # viste, card, composer, thread, sheet e profilo
+  i18n/
+    index.js               # configurazione i18next e lingue supportate
+    locales/
+      it.json              # stringhe italiane
+      en.json              # stringhe inglesi
   lib/
     seed.js                # treni, tratte e community iniziale
     quickReports.js        # quick report e icone
@@ -137,6 +166,7 @@ docs/
   preview-thread.png
   preview-light.png
   preview-auth.png
+  preview-language.png
 ```
 
 ![CoTreno — profilo in modalità chiara](docs/preview-light.png)

@@ -15,6 +15,8 @@ import {
   Trophy,
   Zap,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { SUPPORTED_LANGUAGES } from "../i18n";
 import { avatarColor, initials } from "../lib/format";
 import {
   FREE_TEXT_MIN_LEVEL,
@@ -35,6 +37,8 @@ export default function ProfileView({
   onLockConductor,
   onOpenInfo,
 }) {
+  const { t, i18n } = useTranslation();
+  const activeLanguage = i18n.resolvedLanguage || i18n.language;
   const name = state.profile.name;
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(name);
@@ -69,7 +73,7 @@ export default function ProfileView({
           <Logo light />
           <span className="header-chip">
             <Trophy size={12} aria-hidden="true" />
-            Livello {levelInfo.level}
+            {t("common.level", { level: levelInfo.level })}
           </span>
         </div>
         <div className="profile-headline">
@@ -81,57 +85,61 @@ export default function ProfileView({
             {initials(name)}
           </span>
           <div className="profile-headline__copy">
-            <span className="eyebrow eyebrow--light">Il tuo profilo</span>
+            <span className="eyebrow eyebrow--light">
+              {t("profile.eyebrow")}
+            </span>
             <h1>{name}</h1>
             <p className="profile-headline__title">
               <Medal size={13} aria-hidden="true" />
-              {levelInfo.title}
+              {t(levelInfo.titleKey)}
             </p>
           </div>
         </div>
       </header>
 
       <main className="page-content">
-        <section className="profile-stats" aria-label="Le tue statistiche">
+        <section className="profile-stats" aria-label={t("profile.statsAria")}>
           <div className="profile-stat">
             <span className="profile-stat__icon profile-stat__icon--green" aria-hidden="true">
               <MessageCircle size={17} />
             </span>
             <strong>{stats.textComments}</strong>
-            <span>commenti</span>
+            <span>{t("profile.stats.comments")}</span>
           </div>
           <div className="profile-stat">
             <span className="profile-stat__icon profile-stat__icon--orange" aria-hidden="true">
               <Radio size={17} />
             </span>
             <strong>{stats.quickReports}</strong>
-            <span>quick report</span>
+            <span>{t("profile.stats.quickReports")}</span>
           </div>
           <div className="profile-stat">
             <span className="profile-stat__icon profile-stat__icon--blue" aria-hidden="true">
               <ThumbsUp size={17} />
             </span>
             <strong>{stats.upvotesReceived}</strong>
-            <span>upvote ricevuti</span>
+            <span>{t("profile.stats.upvotesReceived")}</span>
           </div>
           <div className="profile-stat">
             <span className="profile-stat__icon profile-stat__icon--gold" aria-hidden="true">
               <ArrowUpRight size={17} />
             </span>
             <strong>{stats.upvotesGiven}</strong>
-            <span>upvote dati</span>
+            <span>{t("profile.stats.upvotesGiven")}</span>
           </div>
         </section>
 
         <section className="panel xp-panel" aria-labelledby="xp-title">
           <div className="panel-head">
             <div>
-              <span className="panel-kicker">Progressi</span>
-              <h2 id="xp-title">Livello {levelInfo.level}</h2>
+              <span className="panel-kicker">{t("profile.xp.kicker")}</span>
+              <h2 id="xp-title">
+                {t("common.level", { level: levelInfo.level })}
+              </h2>
             </div>
             <span className="xp-total">
               <Zap size={14} aria-hidden="true" />
-              {levelInfo.xp} XP
+              {t("common.xp", { amount: levelInfo.xp })}
             </span>
           </div>
 
@@ -141,31 +149,36 @@ export default function ProfileView({
             aria-valuemin={0}
             aria-valuemax={levelInfo.xpForNextLevel}
             aria-valuenow={levelInfo.xpIntoLevel}
-            aria-label={`Progresso verso il livello ${levelInfo.level + 1}`}
+            aria-label={t("profile.xp.ariaProgress", {
+              level: levelInfo.level + 1,
+            })}
           >
             <span style={{ width: `${Math.round(levelInfo.progress * 100)}%` }} />
           </div>
           <div className="xp-progress__legend">
-            <span>{levelInfo.title}</span>
+            <span>{t(levelInfo.titleKey)}</span>
             <span>
-              {levelInfo.xpIntoLevel}/{levelInfo.xpForNextLevel} XP
+              {t("profile.xp.legend", {
+                current: levelInfo.xpIntoLevel,
+                total: levelInfo.xpForNextLevel,
+              })}
             </span>
           </div>
           <p className="xp-next">
-            Ti mancano <strong>{levelInfo.xpToNextLevel} XP</strong> per il
-            livello {levelInfo.level + 1}.
+            {t("profile.xp.nextLevel", {
+              xp: levelInfo.xpToNextLevel,
+              level: levelInfo.level + 1,
+            })}
           </p>
           {levelInfo.level < FREE_TEXT_MIN_LEVEL && (
             <p className="xp-next">
-              Commenti liberi al livello {FREE_TEXT_MIN_LEVEL}: mancano{" "}
-              <strong>
-                {Math.max(
+              {t("profile.xp.freeTextUnlock", {
+                level: FREE_TEXT_MIN_LEVEL,
+                xp: Math.max(
                   0,
                   xpRequiredForLevel(FREE_TEXT_MIN_LEVEL) - levelInfo.xp,
-                )}{" "}
-                XP
-              </strong>
-              .
+                ),
+              })}
             </p>
           )}
 
@@ -174,50 +187,64 @@ export default function ProfileView({
               <span className="xp-rules__icon" aria-hidden="true">
                 <MessageCircle size={14} />
               </span>
-              <span>Commento</span>
-              <strong>+{XP_RULES.comment} XP</strong>
+              <span>{t("profile.xp.rules.comment")}</span>
+              <strong>
+                {t("common.xpPlus", { amount: XP_RULES.comment })}
+              </strong>
             </div>
             <div>
               <span className="xp-rules__icon" aria-hidden="true">
                 <Radio size={14} />
               </span>
-              <span>Quick report</span>
-              <strong>+{XP_RULES.quickReport} XP</strong>
+              <span>{t("profile.xp.rules.quickReport")}</span>
+              <strong>
+                {t("common.xpPlus", { amount: XP_RULES.quickReport })}
+              </strong>
             </div>
             <div>
               <span className="xp-rules__icon" aria-hidden="true">
                 <ThumbsUp size={14} />
               </span>
-              <span>Upvote ricevuto</span>
-              <strong>+{XP_RULES.upvoteReceived} XP</strong>
+              <span>{t("profile.xp.rules.upvoteReceived")}</span>
+              <strong>
+                {t("common.xpPlus", { amount: XP_RULES.upvoteReceived })}
+              </strong>
             </div>
             <div>
               <span className="xp-rules__icon" aria-hidden="true">
                 <ArrowUpRight size={14} />
               </span>
-              <span>Upvote dato</span>
-              <strong>+{XP_RULES.upvoteGiven} XP</strong>
+              <span>{t("profile.xp.rules.upvoteGiven")}</span>
+              <strong>
+                {t("common.xpPlus", { amount: XP_RULES.upvoteGiven })}
+              </strong>
             </div>
           </div>
         </section>
 
         <section className="panel setting-panel" aria-labelledby="theme-title">
           <div className="setting-panel__copy">
-            <span className="panel-kicker">Aspetto</span>
+            <span className="panel-kicker">{t("profile.theme.kicker")}</span>
             <h2 id="theme-title">
-              {theme === "dark" ? "Modalità scura" : "Modalità chiara"}
+              {t(
+                theme === "dark"
+                  ? "profile.theme.dark"
+                  : "profile.theme.light",
+              )}
             </h2>
             <p>
-              {theme === "dark"
-                ? "Meno luce, più comfort. È la modalità predefinita."
-                : "Più luminosa, ideale di giorno."}
+              {t(
+                theme === "dark"
+                  ? "profile.theme.darkDescription"
+                  : "profile.theme.lightDescription",
+              )}
             </p>
           </div>
           <button
             type="button"
             role="switch"
             aria-checked={theme === "dark"}
-            aria-label="Modalità scura"
+            aria-label={t("profile.theme.dark")}
             className={`theme-switch ${theme === "dark" ? "is-on" : ""}`}
             onClick={onToggleTheme}
           >
@@ -236,6 +263,45 @@ export default function ProfileView({
         </section>
 
         <section
+          className="panel language-panel"
+          aria-labelledby="language-title"
+        >
+          <div className="panel-head">
+            <div>
+              <span className="panel-kicker">
+                {t("profile.language.kicker")}
+              </span>
+              <h2 id="language-title">{t("profile.language.title")}</h2>
+            </div>
+          </div>
+          <p className="language-description">
+            {t("profile.language.description")}
+          </p>
+          <div
+            className="language-switch"
+            role="group"
+            aria-label={t("profile.language.aria")}
+          >
+            {SUPPORTED_LANGUAGES.map((language) => (
+              <button
+                key={language.code}
+                type="button"
+                className={`language-option ${
+                  activeLanguage === language.code ? "is-active" : ""
+                }`}
+                aria-pressed={activeLanguage === language.code}
+                onClick={() => i18n.changeLanguage(language.code)}
+              >
+                <span className="language-option__code">
+                  {language.short}
+                </span>
+                {t(language.nameKey)}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section
           className="panel setting-panel crew-panel"
           aria-labelledby="crew-title"
         >
@@ -247,14 +313,20 @@ export default function ProfileView({
               <KeyRound size={18} />
             </span>
             <div className="setting-panel__copy">
-              <span className="panel-kicker">Capotreno</span>
+              <span className="panel-kicker">{t("roles.conductor")}</span>
               <h2 id="crew-title">
-                {conductorUnlocked ? "Accesso attivo" : "Accesso protetto"}
+                {t(
+                  conductorUnlocked
+                    ? "profile.crew.activeTitle"
+                    : "profile.crew.lockedTitle",
+                )}
               </h2>
               <p>
-                {conductorUnlocked
-                  ? "Puoi pubblicare come capotreno, scrivere subito e fissare i tuoi commenti in cima."
-                  : "Il ruolo si sblocca con il codice dedicato al personale di bordo."}
+                {t(
+                  conductorUnlocked
+                    ? "profile.crew.activeBody"
+                    : "profile.crew.lockedBody",
+                )}
               </p>
             </div>
           </div>
@@ -264,7 +336,7 @@ export default function ProfileView({
               className="btn btn--ghost btn--sm"
               onClick={onLockConductor}
             >
-              <LogOut size={15} /> Disattiva
+              <LogOut size={15} /> {t("profile.crew.deactivate")}
             </button>
           )}
         </section>
@@ -272,16 +344,16 @@ export default function ProfileView({
         <section className="panel name-panel" aria-labelledby="name-title">
           <div className="panel-head">
             <div>
-              <span className="panel-kicker">Identità</span>
-              <h2 id="name-title">Il tuo nome</h2>
+              <span className="panel-kicker">{t("profile.name.kicker")}</span>
+              <h2 id="name-title">{t("profile.name.title")}</h2>
             </div>
             {!editing && (
               <button
                 type="button"
                 className="icon-button icon-button--soft"
                 onClick={startEditing}
-                aria-label="Modifica il tuo nome"
-                title="Modifica nome"
+                aria-label={t("profile.name.editAria")}
+                title={t("profile.name.editTitle")}
               >
                 <Pencil size={17} />
               </button>
@@ -291,7 +363,7 @@ export default function ProfileView({
           {editing ? (
             <form className="name-form" onSubmit={handleSubmit}>
               <label className="sr-only" htmlFor="profile-name">
-                Nome visualizzato
+                {t("profile.name.label")}
               </label>
               <input
                 id="profile-name"
@@ -301,26 +373,24 @@ export default function ProfileView({
                 onChange={(event) => setDraft(event.target.value)}
                 maxLength={24}
                 autoFocus
-                placeholder="Nome o nickname"
+                placeholder={t("profile.name.placeholder")}
                 autoComplete="off"
               />
-              <p className="name-form__hint">
-                Comparirà nei commenti che pubblichi. Massimo 24 caratteri.
-              </p>
+              <p className="name-form__hint">{t("profile.name.hint")}</p>
               <div className="name-form__actions">
                 <button
                   type="button"
                   className="btn btn--ghost btn--sm"
                   onClick={cancelEditing}
                 >
-                  Annulla
+                  {t("common.cancel")}
                 </button>
                 <button
                   type="submit"
                   className="btn btn--primary btn--sm"
                   disabled={!draft.trim()}
                 >
-                  <Check size={16} /> Salva
+                  <Check size={16} /> {t("common.save")}
                 </button>
               </div>
             </form>
@@ -328,7 +398,7 @@ export default function ProfileView({
             <div className="name-display">
               <span className="name-display__value">{name}</span>
               <span className="name-display__hint">
-                Nome mostrato sui tuoi commenti
+                {t("profile.name.hintValue")}
               </span>
             </div>
           )}
@@ -337,15 +407,15 @@ export default function ProfileView({
         <section className="panel rules-panel" aria-labelledby="rules-title">
           <div className="panel-head">
             <div>
-              <span className="panel-kicker">Community</span>
-              <h2 id="rules-title">Come funziona</h2>
+              <span className="panel-kicker">{t("profile.rules.kicker")}</span>
+              <h2 id="rules-title">{t("profile.rules.title")}</h2>
             </div>
             <button
               type="button"
               className="btn btn--ghost btn--sm"
               onClick={onOpenInfo}
             >
-              <Info size={15} /> Dettagli
+              <Info size={15} /> {t("profile.rules.details")}
             </button>
           </div>
           <RulesList compact />

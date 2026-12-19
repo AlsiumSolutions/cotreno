@@ -4,9 +4,9 @@ export function scoreOf(comment) {
   return comment.upvotes - comment.downvotes;
 }
 
-export function statusLabel(train) {
-  if (train.status === "soppresso") return "Soppresso";
-  return train.status === "in-partenza" ? "In partenza" : "In viaggio";
+export function statusKey(train) {
+  if (train.status === "soppresso") return "status.cancelled";
+  return train.status === "in-partenza" ? "status.departing" : "status.inTransit";
 }
 
 export function commentLevel(comment, ownLevel = 1) {

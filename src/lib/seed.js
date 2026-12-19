@@ -133,7 +133,7 @@ function buildComment({
     kind: kind === "quick_report" ? "quick_report" : "comment",
     reportType: quickReport?.id ?? null,
     scope,
-    content: quickReport ? quickReport.description : content,
+    content: quickReport ? "" : content,
     createdAt: ago(agoMinutes),
     upvotes,
     downvotes,

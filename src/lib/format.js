@@ -9,54 +9,78 @@ const AVATAR_COLORS = [
   "#4f46e5",
 ];
 
-const timeFormatter = new Intl.DateTimeFormat("it-IT", {
-  hour: "2-digit",
-  minute: "2-digit",
-});
+const LOCALE_TAGS = {
+  it: "it-IT",
+  en: "en-GB",
+};
 
-const shortDateFormatter = new Intl.DateTimeFormat("it-IT", {
-  day: "numeric",
-  month: "short",
-});
+const formatterCache = new Map();
 
-const fullDateFormatter = new Intl.DateTimeFormat("it-IT", {
-  day: "numeric",
-  month: "long",
-  hour: "2-digit",
-  minute: "2-digit",
-});
+function localeTag(language) {
+  const base = String(language ?? "it").split("-")[0];
+  return LOCALE_TAGS[base] ?? LOCALE_TAGS.it;
+}
 
-export function formatTime(value) {
+function cachedFormatter(key, factory) {
+  if (!formatterCache.has(key)) {
+    formatterCache.set(key, factory());
+  }
+  return formatterCache.get(key);
+}
+
+function dateTimeFormatter(locale, options) {
+  return cachedFormatter(
+    `datetime:${locale}:${JSON.stringify(options)}`,
+    () => new Intl.DateTimeFormat(locale, options),
+  );
+}
+
+export function formatTime(value, language = "it") {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "--:--";
-  return timeFormatter.format(date);
+  return dateTimeFormatter(localeTag(language), {
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
 }
 
-export function formatFullDate(value) {
+export function formatFullDate(value, language = "it") {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
-  return fullDateFormatter.format(date);
+  return dateTimeFormatter(localeTag(language), {
+    day: "numeric",
+    month: "long",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
 }
 
-export function timeAgo(value, now = Date.now()) {
+export function timeAgo(value, language = "it", now = Date.now()) {
   const date = new Date(value);
   const timestamp = date.getTime();
   if (Number.isNaN(timestamp)) return "";
 
+  const locale = localeTag(language);
+  const relativeFormatter = cachedFormatter(
+    `relative:${locale}`,
+    () => new Intl.RelativeTimeFormat(locale, { numeric: "auto" }),
+  );
   const diff = Math.max(0, now - timestamp);
   const minutes = Math.floor(diff / 60_000);
 
-  if (minutes < 1) return "adesso";
-  if (minutes < 60) return `${minutes} min fa`;
+  if (minutes < 1) return relativeFormatter.format(0, "second");
+  if (minutes < 60) return relativeFormatter.format(-minutes, "minute");
 
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours} h fa`;
+  if (hours < 24) return relativeFormatter.format(-hours, "hour");
 
   const days = Math.floor(hours / 24);
-  if (days === 1) return "ieri";
-  if (days < 7) return `${days} g fa`;
+  if (days < 7) return relativeFormatter.format(-days, "day");
 
-  return shortDateFormatter.format(date);
+  return dateTimeFormatter(locale, {
+    day: "numeric",
+    month: "short",
+  }).format(date);
 }
 
 export function minutesUntil(value, now = Date.now()) {

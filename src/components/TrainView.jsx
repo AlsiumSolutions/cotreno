@@ -23,6 +23,7 @@ import {
   Star,
   TrainFront,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { QUICK_REPORT_COOLDOWN_MS } from "../lib/config";
 import { formatTime, minutesUntil, timeAgo } from "../lib/format";
 import { countReportsByType } from "../lib/quickReports";
@@ -30,7 +31,7 @@ import { isCommentHidden } from "../lib/spam";
 import {
   latestConductor,
   sortComments,
-  statusLabel,
+  statusKey,
 } from "../lib/thread";
 import AuthSheet from "./AuthSheet";
 import CommentCard from "./CommentCard";
@@ -55,6 +56,7 @@ export default function TrainView({
   notify,
   onOpenInfo,
 }) {
+  const { t, i18n } = useTranslation();
   const [role, setRole] = useState("passenger");
   const [scope, setScope] = useState("train");
   const [highlightedId, setHighlightedId] = useState(null);
@@ -112,18 +114,19 @@ export default function TrainView({
   );
   const durationLabel =
     durationMinutes >= 60
-      ? `${Math.floor(durationMinutes / 60)}h ${String(
-          durationMinutes % 60,
-        ).padStart(2, "0")}m`
-      : `${durationMinutes}m`;
+      ? t("train.durationHoursMinutes", {
+          hours: Math.floor(durationMinutes / 60),
+          minutes: String(durationMinutes % 60).padStart(2, "0"),
+        })
+      : t("train.durationMinutes", { minutes: durationMinutes });
   const minutesToDeparture = minutesUntil(train.departure);
   const progressCaption = isCancelled
-    ? "Circolazione soppressa"
+    ? t("train.cancelledService")
     : train.status === "in-viaggio"
-      ? `Prossima fermata: ${train.nextStop ?? train.to}`
+      ? t("train.nextStopCaption", { stop: train.nextStop ?? train.to })
       : minutesToDeparture > 0
-        ? `Partenza tra ${minutesToDeparture} min`
-        : "In partenza";
+        ? t("train.departureInCaption", { count: minutesToDeparture })
+        : t("status.departing");
 
   useEffect(() => {
     return () => window.clearTimeout(focusTimerRef.current);
@@ -221,8 +224,16 @@ export default function TrainView({
   const handleShare = async () => {
     const url = window.location.href;
     const payload = {
-      title: `${train.categoryName} ${train.number} · CoTreno`,
-      text: `Segui il thread di ${train.categoryName} ${train.number} (${train.from} → ${train.to}) su CoTreno.`,
+      title: t("meta.title.train", {
+        category: train.categoryName,
+        number: train.number,
+      }),
+      text: t("train.shareText", {
+        category: train.categoryName,
+        number: train.number,
+        from: train.from,
+        to: train.to,
+      }),
       url,
     };
 
@@ -237,39 +248,46 @@ export default function TrainView({
 
     try {
       await navigator.clipboard.writeText(url);
-      notify("Link del treno copiato");
+      notify(t("train.shareToast"));
     } catch {
-      notify("Copia link non disponibile su questo browser", "warning");
+      notify(t("train.shareCopyError"), "warning");
     }
   };
 
   const crewTitle = latestCrew
     ? scope === "train"
-      ? "Capotreno a bordo"
-      : "Capotreno sulla tratta"
+      ? t("train.crew.onboardTrain")
+      : t("train.crew.onboardRoute")
     : scope === "train"
-      ? "Nessun capotreno segnalato"
-      : "Nessun capotreno sulla tratta";
+      ? t("train.crew.noneTrain")
+      : t("train.crew.noneRoute");
 
   const conductorCopy = latestCrew
     ? latestCrew.authorId === "me"
-      ? "Il tuo aggiornamento da capotreno è in cima al thread."
-      : `${latestCrew.authorName} ha aggiornato il thread ${timeAgo(latestCrew.createdAt)}.`
+      ? t("train.crew.ownUpdate")
+      : t("train.crew.updatedBy", {
+          name: latestCrew.authorName,
+          time: timeAgo(latestCrew.createdAt, i18n.language),
+        })
     : scope === "train"
-      ? "Se sei a bordo, pubblica come capotreno: il tuo post va in cima al thread."
-      : "Se sei di servizio sulla tratta, pubblica come capotreno: il tuo post va in cima al thread.";
+      ? t("train.crew.ctaTrain")
+      : t("train.crew.ctaRoute");
 
   const scopeSubtitle =
     scope === "train"
-      ? `Solo per ${train.categoryName} ${train.number}`
-      : `Valido per tutti i treni della tratta ${routeLabel}`;
+      ? t("thread.scopeTrain", {
+          category: train.categoryName,
+          number: train.number,
+        })
+      : t("thread.scopeRoute", { route: routeLabel });
 
-  const threadTitle = scope === "train" ? "Thread del treno" : "Thread della tratta";
+  const threadTitle =
+    scope === "train" ? t("thread.titleTrain") : t("thread.titleRoute");
 
   return (
     <div className="detail">
       <div className="detail-topbar">
-        <a href="#/" className="icon-button" aria-label="Torna ai treni">
+        <a href="#/" className="icon-button" aria-label={t("train.backAria")}>
           <ArrowLeft size={20} />
         </a>
         <div className="detail-topbar__title">
@@ -287,10 +305,16 @@ export default function TrainView({
             className={`icon-button ${isFavorite ? "is-active" : ""}`}
             onClick={() => onToggleFavorite(train.id)}
             aria-label={
-              isFavorite ? "Rimuovi il treno dai seguiti" : "Segui il treno"
+              isFavorite
+                ? t("train.favoriteRemoveAria")
+                : t("train.favoriteAddAria")
             }
             aria-pressed={isFavorite}
-            title={isFavorite ? "Rimuovi dai seguiti" : "Segui questo treno"}
+            title={
+              isFavorite
+                ? t("train.favoriteRemoveTitle")
+                : t("train.favoriteAddTitle")
+            }
           >
             <Star
               size={18}
@@ -302,8 +326,8 @@ export default function TrainView({
             type="button"
             className="icon-button"
             onClick={handleShare}
-            aria-label="Condividi questo treno"
-            title="Condividi"
+            aria-label={t("train.shareAria")}
+            title={t("train.shareTitle")}
           >
             <Share2 size={18} />
           </button>
@@ -335,7 +359,7 @@ export default function TrainView({
           </div>
           <span className={`status-pill status-pill--${train.status}`}>
             <span className="status-dot" aria-hidden="true" />
-            {statusLabel(train)}
+            {t(statusKey(train))}
           </span>
         </div>
 
@@ -347,17 +371,20 @@ export default function TrainView({
 
         <div className="train-hero__times">
           <div className="hero-time">
-            <span>Partenza</span>
-            <strong>{formatTime(train.departure)}</strong>
+            <span>{t("train.departure")}</span>
+            <strong>{formatTime(train.departure, i18n.language)}</strong>
           </div>
-          <div className="hero-duration" aria-label={`Durata ${durationLabel}`}>
+          <div
+            className="hero-duration"
+            aria-label={t("train.durationAria", { duration: durationLabel })}
+          >
             <span />
             {durationLabel}
             <span />
           </div>
           <div className="hero-time hero-time--end">
-            <span>Arrivo</span>
-            <strong>{formatTime(train.arrival)}</strong>
+            <span>{t("train.arrival")}</span>
+            <strong>{formatTime(train.arrival, i18n.language)}</strong>
           </div>
         </div>
 
@@ -405,28 +432,30 @@ export default function TrainView({
           {isCancelled ? (
             <span className="hero-chip hero-chip--cancelled">
               <Ban size={13} aria-hidden="true" />
-              Treno soppresso
+              {t("train.cancelledChip")}
             </span>
           ) : delayed ? (
             <span className="hero-chip hero-chip--delay">
               <Clock size={13} aria-hidden="true" />
-              +{train.delayMin} min di ritardo
+              {t("train.delayChip", { minutes: train.delayMin })}
             </span>
           ) : (
             <span className="hero-chip hero-chip--ok">
               <Check size={13} aria-hidden="true" />
-              In orario
+              {t("status.onTime")}
             </span>
           )}
           {train.platform && train.platform !== "—" && (
             <span className="hero-meta">
               <MapPin size={13} aria-hidden="true" />
-              Binario {train.platform}
+              {t("train.platform", { platform: train.platform })}
             </span>
           )}
           <span className="hero-meta">
             <span className="hero-meta__dot" aria-hidden="true" />
-            Aggiornato {timeAgo(train.updatedAt)}
+            {t("train.updated", {
+              time: timeAgo(train.updatedAt, i18n.language),
+            })}
           </span>
         </div>
       </header>
@@ -438,9 +467,13 @@ export default function TrainView({
               <MapPin size={17} />
             </span>
             <span className="stops-summary__text">
-              <strong>Fermate del viaggio</strong>
+              <strong>{t("train.stopsTitle")}</strong>
               <small>
-                {train.stops.length} fermate · {train.from} → {train.to}
+                {t("train.stopsSummary", {
+                  count: train.stops.length,
+                  from: train.from,
+                  to: train.to,
+                })}
               </small>
             </span>
             <ChevronDown
@@ -473,11 +506,15 @@ export default function TrainView({
                   <div className="stop__main">
                     <span className="stop__name">
                       {stop.name}
-                      {isNext && <span className="stop__badge">Prossima</span>}
+                      {isNext && (
+                        <span className="stop__badge">
+                          {t("train.nextBadge")}
+                        </span>
+                      )}
                     </span>
                   </div>
                   <time className="stop__time" dateTime={stop.time}>
-                    {formatTime(stop.time)}
+                    {formatTime(stop.time, i18n.language)}
                   </time>
                 </li>
               );
@@ -508,21 +545,21 @@ export default function TrainView({
             ) : (
               <LockKeyhole size={16} aria-hidden="true" />
             )}
-            Pubblica come capotreno
+            {t("train.crew.publish")}
           </button>
           <p className="conductor-card__note">
             {conductorUnlocked
-              ? "Accesso capotreno attivo"
-              : "Accesso protetto da codice"}
+              ? t("train.crew.active")
+              : t("train.crew.locked")}
           </p>
         </section>
 
         <div className="scope-bar">
-          <span className="scope-bar__label">Stai aggiornando</span>
+          <span className="scope-bar__label">{t("train.scope.label")}</span>
           <div
             className="scope-switch"
             role="group"
-            aria-label="Scegli cosa aggiornare"
+            aria-label={t("train.scope.aria")}
           >
             <button
               type="button"
@@ -531,7 +568,7 @@ export default function TrainView({
               onClick={() => setScope("train")}
             >
               <TrainFront size={15} aria-hidden="true" />
-              Treno {train.number}
+              {t("train.scope.train", { number: train.number })}
             </button>
             <button
               type="button"
@@ -540,7 +577,7 @@ export default function TrainView({
               onClick={() => setScope("route")}
             >
               <Route size={15} aria-hidden="true" />
-              Tratta {routeLabel}
+              {t("train.scope.route", { route: routeLabel })}
             </button>
           </div>
         </div>
@@ -565,10 +602,8 @@ export default function TrainView({
               <span className="section-kicker">{threadTitle}</span>
               <h2 id="thread-title">
                 {comments.length === 0
-                  ? "Ancora nessun aggiornamento"
-                  : comments.length === 1
-                    ? "1 aggiornamento"
-                    : `${comments.length} aggiornamenti`}
+                  ? t("thread.none")
+                  : t("thread.updates", { count: comments.length })}
               </h2>
               <p className="thread-subtitle">{scopeSubtitle}</p>
             </div>
@@ -576,7 +611,7 @@ export default function TrainView({
               type="button"
               className="icon-button icon-button--soft"
               onClick={onOpenInfo}
-              aria-label="Come funzionano ordinamento, voti e moderazione"
+              aria-label={t("thread.infoAria")}
             >
               <Info size={18} />
             </button>
@@ -585,14 +620,14 @@ export default function TrainView({
           <div className="thread-rule">
             <span>
               <Pin size={12} aria-hidden="true" />
-              Capotreno in cima
+              {t("thread.ruleCrew")}
             </span>
             <span className="thread-rule__sep" aria-hidden="true">
               ·
             </span>
             <span>
               <ArrowUpDown size={12} aria-hidden="true" />
-              Priorità: punteggio + livello
+              {t("thread.rulePriority")}
             </span>
           </div>
 
@@ -604,7 +639,11 @@ export default function TrainView({
                   <CommentCard
                     key={comment.id}
                     comment={comment}
-                    authorName={isOwn ? profile.name : comment.authorName || "Utente"}
+                    authorName={
+                      isOwn
+                        ? profile.name
+                        : comment.authorName || t("thread.defaultAuthor")
+                    }
                     isOwn={isOwn}
                     level={isOwn ? levelInfo.level : comment.authorLevel || 1}
                     highlighted={highlightedId === comment.id}
@@ -615,7 +654,7 @@ export default function TrainView({
               })}
               <div className="thread-end">
                 <span />
-                Fine del thread
+                {t("thread.end")}
                 <span />
               </div>
             </div>
@@ -626,12 +665,10 @@ export default function TrainView({
               </span>
               <h3>
                 {scope === "train"
-                  ? "Nessun aggiornamento per questo treno"
-                  : "Nessun aggiornamento per questa tratta"}
+                  ? t("thread.emptyTrain")
+                  : t("thread.emptyRoute")}
               </h3>
-              <p>
-                Usa un messaggio rapido, un quick report o scrivi tu il primo.
-              </p>
+              <p>{t("thread.emptyBody")}</p>
             </div>
           )}
         </section>

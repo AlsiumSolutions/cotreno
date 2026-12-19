@@ -1,15 +1,18 @@
 import { Star, TrainFront, UserRound } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 const ITEMS = [
-  { id: "home", href: "#/", label: "Treni", icon: TrainFront },
-  { id: "favorites", href: "#/seguiti", label: "Seguiti", icon: Star },
-  { id: "profile", href: "#/profilo", label: "Profilo", icon: UserRound },
+  { id: "home", href: "#/", labelKey: "nav.home", icon: TrainFront },
+  { id: "favorites", href: "#/seguiti", labelKey: "nav.favorites", icon: Star },
+  { id: "profile", href: "#/profilo", labelKey: "nav.profile", icon: UserRound },
 ];
 
 export default function BottomNav({ active }) {
+  const { t } = useTranslation();
+
   return (
-    <nav className="bottom-nav" aria-label="Navigazione principale">
-      {ITEMS.map(({ id, href, label, icon: Icon }) => {
+    <nav className="bottom-nav" aria-label={t("nav.ariaLabel")}>
+      {ITEMS.map(({ id, href, labelKey, icon: Icon }) => {
         const isActive = active === id;
         return (
           <a
@@ -21,7 +24,7 @@ export default function BottomNav({ active }) {
             <span className="nav-item__icon">
               <Icon size={20} strokeWidth={isActive ? 2.4 : 1.9} />
             </span>
-            <span>{label}</span>
+            <span>{t(labelKey)}</span>
           </a>
         );
       })}

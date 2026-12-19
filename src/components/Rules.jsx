@@ -6,51 +6,54 @@ import {
   TrainFront,
   Zap,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 export const RULES = [
   {
     icon: TrainFront,
-    title: "Capotreno in cima",
-    text: "Chi pubblica come capotreno, dopo aver inserito il codice, compare sempre in cima al thread.",
+    titleKey: "rules.conductorTop.title",
+    textKey: "rules.conductorTop.text",
   },
   {
     icon: Gauge,
-    title: "Punteggio e livello",
-    text: "Tra gli altri commenti la priorità è punteggio (upvote meno downvote) più livello. A parità vince il più recente.",
+    titleKey: "rules.scoreAndLevel.title",
+    textKey: "rules.scoreAndLevel.text",
   },
   {
     icon: Route,
-    title: "Treno o tratta",
-    text: "Puoi aggiornare il singolo treno oppure l'intera tratta: gli aggiornamenti di tratta valgono per tutti i treni del collegamento.",
+    titleKey: "rules.trainOrRoute.title",
+    textKey: "rules.trainOrRoute.text",
   },
   {
     icon: Radio,
-    title: "Quick report separati",
-    text: "I quick report sono contatori nella sezione dedicata: il numero compare sul pulsante e cresce con ogni segnalazione. Non finiscono nel thread dei commenti.",
+    titleKey: "rules.quickReportsSeparate.title",
+    textKey: "rules.quickReportsSeparate.text",
   },
   {
     icon: Zap,
-    title: "XP, livelli e commenti",
-    text: "Commenti, quick report e upvote fanno crescere il profilo. Prima del livello 4 si pubblicano messaggi rapidi e quick report; i commenti liberi si sbloccano dal livello 4. I capotreno autenticati possono scrivere subito.",
+    titleKey: "rules.xpLevelsComments.title",
+    textKey: "rules.xpLevelsComments.text",
   },
   {
     icon: ShieldAlert,
-    title: "Moderazione",
-    text: "Parolacce e insulti bloccano il commento. Anche link, linguaggio promozionale, testo ripetuto, tutto maiuscolo e invii troppo frequenti vengono fermati. Con 3 segnalazioni spam un commento viene nascosto.",
+    titleKey: "rules.moderation.title",
+    textKey: "rules.moderation.text",
   },
 ];
 
 export function RulesList({ compact = false }) {
+  const { t } = useTranslation();
+
   return (
     <ul className={`rules-list ${compact ? "rules-list--compact" : ""}`}>
-      {RULES.map(({ icon: Icon, title, text }) => (
-        <li className="rule" key={title}>
+      {RULES.map(({ icon: Icon, titleKey, textKey }) => (
+        <li className="rule" key={titleKey}>
           <span className="rule__icon" aria-hidden="true">
             <Icon size={18} strokeWidth={2} />
           </span>
           <div>
-            <strong>{title}</strong>
-            <p>{text}</p>
+            <strong>{t(titleKey)}</strong>
+            <p>{t(textKey)}</p>
           </div>
         </li>
       ))}

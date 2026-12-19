@@ -6,8 +6,9 @@ import {
   MessageCircle,
   Star,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { formatTime, minutesUntil } from "../lib/format";
-import { statusLabel } from "../lib/thread";
+import { statusKey } from "../lib/thread";
 
 export default function TrainCard({
   train,
@@ -15,13 +16,14 @@ export default function TrainCard({
   isFavorite,
   onToggleFavorite,
 }) {
+  const { t, i18n } = useTranslation();
   const delayed = train.delayMin > 0;
   const isCancelled = train.status === "soppresso";
   const progress = Math.max(0, Math.min(1, train.progress));
   const minutesToDeparture = minutesUntil(train.departure);
   const departureNote =
     train.status === "in-partenza" && minutesToDeparture > 0
-      ? `Partenza tra ${minutesToDeparture} min`
+      ? t("trainCard.departureIn", { count: minutesToDeparture })
       : "";
 
   return (
@@ -33,7 +35,12 @@ export default function TrainCard({
       <a
         className="train-card__link"
         href={`#/treno/${train.id}`}
-        aria-label={`Apri il thread di ${train.categoryName} ${train.number}, da ${train.from} a ${train.to}`}
+        aria-label={t("trainCard.openThreadAria", {
+          category: train.categoryName,
+          number: train.number,
+          from: train.from,
+          to: train.to,
+        })}
       >
         <div className="train-card__top">
           <div className="train-identity">
@@ -45,13 +52,15 @@ export default function TrainCard({
           </div>
           <span className={`status-pill status-pill--${train.status}`}>
             <span className="status-dot" aria-hidden="true" />
-            {statusLabel(train)}
+            {t(statusKey(train))}
           </span>
         </div>
 
         <div className="train-route">
           <div className="train-route__station">
-            <span className="train-route__time">{formatTime(train.departure)}</span>
+            <span className="train-route__time">
+              {formatTime(train.departure, i18n.language)}
+            </span>
             <span className="train-route__name">{train.from}</span>
           </div>
 
@@ -73,7 +82,9 @@ export default function TrainCard({
           </div>
 
           <div className="train-route__station train-route__station--end">
-            <span className="train-route__time">{formatTime(train.arrival)}</span>
+            <span className="train-route__time">
+              {formatTime(train.arrival, i18n.language)}
+            </span>
             <span className="train-route__name">{train.to}</span>
           </div>
         </div>
@@ -86,23 +97,23 @@ export default function TrainCard({
           {isCancelled ? (
             <span className="danger-chip">
               <Ban size={12} aria-hidden="true" />
-              Soppresso
+              {t("status.cancelled")}
             </span>
           ) : delayed ? (
             <span className="delay-chip">
               <Clock size={12} aria-hidden="true" />
-              +{train.delayMin} min
+              {t("trainCard.delayChip", { minutes: train.delayMin })}
             </span>
           ) : (
             <span className="ok-chip">
               <Check size={12} aria-hidden="true" />
-              In orario
+              {t("status.onTime")}
             </span>
           )}
           {train.platform && train.platform !== "—" && (
             <span className="meta-item">
               <MapPin size={13} aria-hidden="true" />
-              Bin. {train.platform}
+              {t("trainCard.platformShort", { platform: train.platform })}
             </span>
           )}
           <span className="meta-item">
@@ -118,11 +129,21 @@ export default function TrainCard({
         onClick={() => onToggleFavorite(train.id)}
         aria-label={
           isFavorite
-            ? `Rimuovi ${train.categoryName} ${train.number} dai seguiti`
-            : `Segui ${train.categoryName} ${train.number}`
+            ? t("trainCard.removeFavoriteAria", {
+                category: train.categoryName,
+                number: train.number,
+              })
+            : t("trainCard.addFavoriteAria", {
+                category: train.categoryName,
+                number: train.number,
+              })
         }
         aria-pressed={isFavorite}
-        title={isFavorite ? "Rimuovi dai seguiti" : "Segui questo treno"}
+        title={
+          isFavorite
+            ? t("trainCard.removeFavoriteTitle")
+            : t("trainCard.addFavoriteTitle")
+        }
       >
         <Star
           size={18}

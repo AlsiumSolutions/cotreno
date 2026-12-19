@@ -1,8 +1,10 @@
 import { useEffect, useRef } from "react";
 import { Info, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { RulesList } from "./Rules";
 
 export default function InfoSheet({ open, onClose }) {
+  const { t } = useTranslation();
   const closeButtonRef = useRef(null);
 
   useEffect(() => {
@@ -41,15 +43,15 @@ export default function InfoSheet({ open, onClose }) {
         <div className="sheet-handle" aria-hidden="true" />
         <div className="sheet-head">
           <div>
-            <span className="sheet-kicker">Regole semplici</span>
-            <h2 id="info-title">Come funziona il thread</h2>
+            <span className="sheet-kicker">{t("info.kicker")}</span>
+            <h2 id="info-title">{t("info.title")}</h2>
           </div>
           <button
             ref={closeButtonRef}
             type="button"
             className="icon-button icon-button--soft"
             onClick={onClose}
-            aria-label="Chiudi"
+            aria-label={t("common.close")}
           >
             <X size={19} />
           </button>
@@ -59,14 +61,11 @@ export default function InfoSheet({ open, onClose }) {
 
         <div className="info-callout">
           <Info size={17} aria-hidden="true" />
-          <p>
-            I quick report restano nella loro sezione e non nel thread. Per
-            pubblicare come capotreno serve il codice dedicato.
-          </p>
+          <p>{t("info.callout")}</p>
         </div>
 
         <button type="button" className="btn btn--dark btn--full" onClick={onClose}>
-          Ho capito
+          {t("info.confirm")}
         </button>
       </section>
     </div>

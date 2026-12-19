@@ -1,4 +1,5 @@
 import { ArrowDown, ArrowUp, Flag, Pin, TrainFront } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import {
   avatarColor,
   formatFullDate,
@@ -17,6 +18,7 @@ export default function CommentCard({
   onVote,
   onReportSpam,
 }) {
+  const { t, i18n } = useTranslation();
   const score = scoreOf(comment);
   const scoreLabel = score > 0 ? `+${score}` : `${score}`;
   const spamReports = Number(comment.spamReports) || 0;
@@ -31,7 +33,7 @@ export default function CommentCard({
       {comment.isConductor && (
         <div className="comment-pin">
           <Pin size={12} aria-hidden="true" />
-          Fissato in cima al thread
+          {t("comment.pinned")}
         </div>
       )}
 
@@ -46,37 +48,46 @@ export default function CommentCard({
         <div className="comment-who">
           <div className="comment-name-row">
             <strong>{authorName}</strong>
-            {isOwn && <span className="badge-you">Tu</span>}
+            {isOwn && <span className="badge-you">{t("comment.you")}</span>}
             {comment.isConductor && (
               <span className="badge-conductor">
                 <TrainFront size={12} aria-hidden="true" />
-                Capotreno
+                {t("roles.conductor")}
               </span>
             )}
-            <span className="level-badge" title={`Livello ${level}`}>
-              Lv. {level}
+            <span
+              className="level-badge"
+              title={t("common.level", { level })}
+            >
+              {t("common.levelShort", { level })}
             </span>
           </div>
           <div className="comment-meta-row">
             <time
               className="comment-time"
               dateTime={comment.createdAt}
-              title={formatFullDate(comment.createdAt)}
+              title={formatFullDate(comment.createdAt, i18n.language)}
             >
-              {timeAgo(comment.createdAt)}
+              {timeAgo(comment.createdAt, i18n.language)}
             </time>
             {!isOwn && onReportSpam && (
               <button
                 type="button"
                 className="spam-report-btn"
                 onClick={() => onReportSpam(comment.id)}
-                title={`Segnala come spam (${spamReports}/${SPAM_REPORT_THRESHOLD})`}
-                aria-label={`Segnala come spam. ${spamReports} segnalazioni su ${SPAM_REPORT_THRESHOLD}.`}
+                title={t("comment.reportSpamTitle", {
+                  count: spamReports,
+                  threshold: SPAM_REPORT_THRESHOLD,
+                })}
+                aria-label={t("comment.reportSpamAria", {
+                  count: spamReports,
+                  threshold: SPAM_REPORT_THRESHOLD,
+                })}
               >
                 <Flag size={11} aria-hidden="true" />
                 {spamReports > 0
                   ? `${spamReports}/${SPAM_REPORT_THRESHOLD}`
-                  : "Segnala spam"}
+                  : t("comment.reportSpam")}
               </button>
             )}
           </div>
@@ -89,7 +100,7 @@ export default function CommentCard({
         <div
           className={`vote-group ${isOwn ? "vote-group--disabled" : ""}`}
           role="group"
-          aria-label={`Vota il commento di ${authorName}`}
+          aria-label={t("comment.voteGroupAria", { name: authorName })}
         >
           <button
             type="button"
@@ -98,10 +109,10 @@ export default function CommentCard({
             aria-pressed={comment.userVote === 1}
             aria-label={
               isOwn
-                ? "Non puoi votare un tuo commento"
-                : `Upvote: ${comment.upvotes} voti utili`
+                ? t("comment.ownVoteAria")
+                : t("comment.upvoteAria", { count: comment.upvotes })
             }
-            title={isOwn ? "Non puoi votare un tuo commento" : "Upvote: utile"}
+            title={isOwn ? t("comment.ownVoteTitle") : t("comment.upvoteTitle")}
             disabled={isOwn}
           >
             <ArrowUp size={15} strokeWidth={2.6} aria-hidden="true" />
@@ -114,10 +125,12 @@ export default function CommentCard({
             aria-pressed={comment.userVote === -1}
             aria-label={
               isOwn
-                ? "Non puoi votare un tuo commento"
-                : `Downvote: ${comment.downvotes} voti non utili`
+                ? t("comment.ownVoteAria")
+                : t("comment.downvoteAria", { count: comment.downvotes })
             }
-            title={isOwn ? "Non puoi votare un tuo commento" : "Downvote: non utile"}
+            title={
+              isOwn ? t("comment.ownVoteTitle") : t("comment.downvoteTitle")
+            }
             disabled={isOwn}
           >
             <ArrowDown size={15} strokeWidth={2.6} aria-hidden="true" />
@@ -125,7 +138,7 @@ export default function CommentCard({
           </button>
         </div>
         <span className="comment-score">
-          Punteggio <strong>{scoreLabel}</strong>
+          {t("comment.score")} <strong>{scoreLabel}</strong>
         </span>
       </div>
     </article>

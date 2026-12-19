@@ -1,33 +1,33 @@
 export const PRESET_MESSAGES = [
   {
     id: "confermo-ritardo",
-    label: "Confermo il ritardo",
-    message: "Confermo il ritardo segnalato.",
+    labelKey: "presets.confirmDelay.label",
+    messageKey: "presets.confirmDelay.message",
   },
   {
     id: "tutto-regolare",
-    label: "Tutto regolare",
-    message: "Tutto regolare, nessun ritardo.",
+    labelKey: "presets.allRegular.label",
+    messageKey: "presets.allRegular.message",
   },
   {
     id: "affollato",
-    label: "Molto affollato",
-    message: "C'è molto affollamento.",
+    labelKey: "presets.veryCrowded.label",
+    messageKey: "presets.veryCrowded.message",
   },
   {
     id: "posti-liberi",
-    label: "Posti liberi",
-    message: "Ci sono posti liberi, si viaggia bene.",
+    labelKey: "presets.seatsAvailable.label",
+    messageKey: "presets.seatsAvailable.message",
   },
   {
     id: "binario-cambiato",
-    label: "Binario cambiato",
-    message: "Attenzione: binario cambiato, controllate i display.",
+    labelKey: "presets.platformChanged.label",
+    messageKey: "presets.platformChanged.message",
   },
   {
     id: "fermo-senza-annunci",
-    label: "Fermo senza annunci",
-    message: "Il treno è fermo e non ci sono annunci.",
+    labelKey: "presets.stoppedNoAnnouncements.label",
+    messageKey: "presets.stoppedNoAnnouncements.message",
   },
 ];
 

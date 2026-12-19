@@ -1,9 +1,13 @@
+import { useTranslation } from "react-i18next";
+
 export default function Logo({ light = false }) {
+  const { t } = useTranslation();
+
   return (
     <a
       href="#/"
       className={`logo ${light ? "logo--light" : ""}`}
-      aria-label="CoTreno — torna ai treni"
+      aria-label={t("logo.ariaLabel")}
     >
       <span className="logo__mark" aria-hidden="true">
         <svg viewBox="0 0 48 48" focusable="false">

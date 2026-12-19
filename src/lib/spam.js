@@ -30,19 +30,19 @@ export function detectSpamContent(input) {
   const reasons = [];
 
   if (CONTACT_PATTERN.test(text) || PHONE_PATTERN.test(text)) {
-    reasons.push("link o contatti");
+    reasons.push("spamReasons.contacts");
   }
   if (PROMO_PATTERN.test(text)) {
-    reasons.push("linguaggio promozionale");
+    reasons.push("spamReasons.promotional");
   }
   if (isMostlyUppercase(text)) {
-    reasons.push("testo quasi tutto in maiuscolo");
+    reasons.push("spamReasons.uppercase");
   }
   if (REPEATED_CHARACTERS.test(text) || REPEATED_WORDS.test(text)) {
-    reasons.push("caratteri o parole ripetute");
+    reasons.push("spamReasons.repetition");
   }
   if (EXCESSIVE_PUNCTUATION.test(text)) {
-    reasons.push("punteggiatura eccessiva");
+    reasons.push("spamReasons.punctuation");
   }
 
   return { isSpam: reasons.length > 0, reasons };

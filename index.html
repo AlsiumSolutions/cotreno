@@ -4,16 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#0d0d0c" />
-    <meta
-      name="description"
-      content="CoTreno: quick report, thread per ogni treno e tratta, voti, livelli e capotreno verificato."
-    />
+    <meta name="description" content="" />
     <link rel="icon" type="image/svg+xml" href="./favicon-yellow.svg" />
-    <title>CoTreno — Il tuo treno, in tempo reale</title>
+    <title>CoTreno</title>
     <script>
       try {
         if (localStorage.getItem("cotreno:theme") === "light") {
           document.documentElement.dataset.theme = "light";
+        }
+        const language = localStorage.getItem("cotreno:language");
+        if (language === "it" || language === "en") {
+          document.documentElement.lang = language;
         }
       } catch (error) {}
     </script>

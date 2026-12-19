@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { CONDUCTOR_CODE, QUICK_REPORT_COOLDOWN_MS } from "./lib/config";
 import {
   XP_RULES,
@@ -230,7 +231,7 @@ function checkCommentAntiSpam(state, content) {
     return {
       ok: false,
       rateLimited: true,
-      message: `Aspetta ${Math.ceil(remaining / 1000)} secondi prima di pubblicare un altro commento.`,
+      retryAfterSeconds: Math.ceil(remaining / 1000),
     };
   }
 
@@ -245,7 +246,6 @@ function checkCommentAntiSpam(state, content) {
     return {
       ok: false,
       duplicate: true,
-      message: "Hai già pubblicato questo messaggio da poco.",
     };
   }
 
@@ -270,6 +270,7 @@ function createOwnComment({ content, role, level, scope }) {
 }
 
 export default function App() {
+  const { t, i18n } = useTranslation();
   const [state, setState] = useState(loadState);
   const [route, setRoute] = useState(readRoute);
   const [theme, setTheme] = useState(readTheme);
@@ -305,19 +306,41 @@ export default function App() {
   }, [route.name, route.id]);
 
   useEffect(() => {
-    let title = "CoTreno — Il tuo treno, in tempo reale";
+    let title = t("meta.title.home");
+    let description = t("meta.description.home");
     if (route.name === "train") {
       const train = state.trains.find((item) => item.id === route.id);
-      title = train
-        ? `${train.categoryName} ${train.number} · CoTreno`
-        : "Treno non trovato · CoTreno";
+      if (train) {
+        title = t("meta.title.train", {
+          category: train.categoryName,
+          number: train.number,
+        });
+        description = t("meta.description.train", {
+          category: train.categoryName,
+          number: train.number,
+          from: train.from,
+          to: train.to,
+        });
+      } else {
+        title = t("meta.title.trainNotFound");
+        description = t("meta.description.notFound");
+      }
     } else if (route.name === "favorites") {
-      title = "Treni seguiti · CoTreno";
+      title = t("meta.title.favorites");
+      description = t("meta.description.favorites");
     } else if (route.name === "profile") {
-      title = "Profilo · CoTreno";
+      title = t("meta.title.profile");
+      description = t("meta.description.profile");
     }
     document.title = title;
-  }, [route.name, route.id, state.trains]);
+    let meta = document.querySelector('meta[name="description"]');
+    if (!meta) {
+      meta = document.createElement("meta");
+      meta.setAttribute("name", "description");
+      document.head.appendChild(meta);
+    }
+    meta.setAttribute("content", description);
+  }, [route.name, route.id, state.trains, t, i18n.language]);
 
   useEffect(() => {
     return () => window.clearTimeout(toastTimer.current);
@@ -331,10 +354,16 @@ export default function App() {
 
   useEffect(() => {
     if (levelInfo.level > previousLevelRef.current) {
-      notify(`Livello ${levelInfo.level} raggiunto! ${levelInfo.title}`, "success");
+      notify(
+        t("toasts.levelUp", {
+          level: levelInfo.level,
+          title: t(levelInfo.titleKey),
+        }),
+        "success",
+      );
     }
     previousLevelRef.current = levelInfo.level;
-  }, [levelInfo.level, levelInfo.title, notify]);
+  }, [levelInfo.level, levelInfo.titleKey, notify, t]);
 
   const handleToggleFavorite = useCallback(
     (trainId) => {
@@ -349,11 +378,13 @@ export default function App() {
         };
       });
       notify(
-        wasFavorite ? "Treno rimosso dai seguiti" : "Treno aggiunto ai seguiti",
+        wasFavorite
+          ? t("toasts.favoriteRemoved")
+          : t("toasts.favoriteAdded"),
         wasFavorite ? "info" : "success",
       );
     },
-    [notify, state.favorites],
+    [notify, state.favorites, t],
   );
 
   const handleVote = useCallback(
@@ -363,7 +394,7 @@ export default function App() {
       const target = findComment(state, source, ownerId, commentId);
       if (!target) return;
       if (target.authorId === "me") {
-        notify("Non puoi votare un tuo commento", "info");
+        notify(t("toasts.ownVote"), "info");
         return;
       }
 
@@ -410,7 +441,7 @@ export default function App() {
         return next;
       });
     },
-    [notify, state],
+    [notify, state, t],
   );
 
   const handleAddComment = useCallback(
@@ -419,30 +450,26 @@ export default function App() {
       if (!trimmed) return { ok: false, empty: true };
 
       if (role === "conductor" && !conductorUnlocked) {
-        notify("Accesso capotreno richiesto", "warning");
+        notify(t("toasts.authRequired"), "warning");
         return { ok: false, auth: true };
       }
 
       if (!canWriteFreeText(levelInfo.level, role, conductorUnlocked)) {
-        notify(
-          "I commenti liberi si sbloccano al livello 4. Usa i messaggi rapidi, i quick report o l'accesso capotreno.",
-          "warning",
-        );
+        notify(t("toasts.freeTextLocked"), "warning");
         return { ok: false, locked: true };
       }
 
       if (containsOffensiveLanguage(trimmed)) {
-        notify(
-          "Commento bloccato: linguaggio non consentito. Modificalo e riprova.",
-          "warning",
-        );
+        notify(t("toasts.profanityBlocked"), "warning");
         return { ok: false, blocked: true };
       }
 
       const spam = detectSpamContent(trimmed);
       if (spam.isSpam) {
         notify(
-          `Commento bloccato come spam: ${spam.reasons.join(", ")}.`,
+          t("toasts.spamBlocked", {
+            reasons: spam.reasons.map((reason) => t(reason)).join(", "),
+          }),
           "warning",
         );
         return { ok: false, spam: true };
@@ -450,7 +477,14 @@ export default function App() {
 
       const antiSpam = checkCommentAntiSpam(state, trimmed);
       if (antiSpam) {
-        notify(antiSpam.message, "info");
+        notify(
+          antiSpam.rateLimited
+            ? t("toasts.commentRateLimited", {
+                count: antiSpam.retryAfterSeconds,
+              })
+            : t("toasts.commentDuplicate"),
+          "info",
+        );
         return antiSpam;
       }
 
@@ -470,33 +504,41 @@ export default function App() {
 
       notify(
         role === "conductor"
-          ? "Pubblicato come capotreno · +10 XP"
-          : "Commento pubblicato · +10 XP",
+          ? t("toasts.conductorCommentPublished", { xp: XP_RULES.comment })
+          : t("toasts.commentPublished", { xp: XP_RULES.comment }),
         "success",
       );
       return { ok: true, comment };
     },
-    [conductorUnlocked, levelInfo.level, notify, state],
+    [conductorUnlocked, levelInfo.level, notify, state, t],
   );
 
   const handleAddPresetComment = useCallback(
     (scope, ownerId, presetId, role) => {
       const preset = getPresetMessage(presetId);
       if (!preset) return { ok: false, invalid: true };
+      const message = t(preset.messageKey);
 
       if (role === "conductor" && !conductorUnlocked) {
-        notify("Accesso capotreno richiesto", "warning");
+        notify(t("toasts.authRequired"), "warning");
         return { ok: false, auth: true };
       }
 
-      const antiSpam = checkCommentAntiSpam(state, preset.message);
+      const antiSpam = checkCommentAntiSpam(state, message);
       if (antiSpam) {
-        notify(antiSpam.message, "info");
+        notify(
+          antiSpam.rateLimited
+            ? t("toasts.commentRateLimited", {
+                count: antiSpam.retryAfterSeconds,
+              })
+            : t("toasts.commentDuplicate"),
+          "info",
+        );
         return antiSpam;
       }
 
       const comment = createOwnComment({
-        content: preset.message,
+        content: message,
         role,
         level: levelInfo.level,
         scope,
@@ -511,13 +553,13 @@ export default function App() {
 
       notify(
         role === "conductor"
-          ? "Messaggio rapido pubblicato come capotreno · +10 XP"
-          : "Messaggio rapido pubblicato · +10 XP",
+          ? t("toasts.conductorPresetPublished", { xp: XP_RULES.comment })
+          : t("toasts.presetPublished", { xp: XP_RULES.comment }),
         "success",
       );
       return { ok: true, comment };
     },
-    [conductorUnlocked, levelInfo.level, notify, state],
+    [conductorUnlocked, levelInfo.level, notify, state, t],
   );
 
   const handleAddQuickReport = useCallback(
@@ -534,7 +576,7 @@ export default function App() {
             QUICK_REPORT_COOLDOWN_MS,
       );
       if (alreadySent) {
-        notify("Hai già inviato questo quick report da poco", "info");
+        notify(t("toasts.quickReportDuplicate"), "info");
         return { ok: false, duplicate: true };
       }
 
@@ -549,7 +591,9 @@ export default function App() {
       );
       if (remaining > 0) {
         notify(
-          `Aspetta ${Math.ceil(remaining / 1000)} secondi prima di inviare un altro quick report.`,
+          t("toasts.quickReportRateLimited", {
+            count: Math.ceil(remaining / 1000),
+          }),
           "info",
         );
         return { ok: false, rateLimited: true };
@@ -569,10 +613,16 @@ export default function App() {
         ),
       );
 
-      notify(`Quick report: ${report.label} · +20 XP`, "success");
+      notify(
+        t("toasts.quickReportPublished", {
+          label: t(report.labelKey),
+          xp: XP_RULES.quickReport,
+        }),
+        "success",
+      );
       return { ok: true, report: entry };
     },
-    [notify, state],
+    [notify, state, t],
   );
 
   const handleReportSpam = useCallback(
@@ -580,7 +630,7 @@ export default function App() {
       const target = findComment(state, source, ownerId, commentId);
       if (!target) return;
       if (target.authorId === "me") {
-        notify("Non puoi segnalare un tuo commento", "info");
+        notify(t("toasts.ownSpamReport"), "info");
         return;
       }
 
@@ -593,15 +643,18 @@ export default function App() {
       );
 
       if (nextCount >= SPAM_REPORT_THRESHOLD) {
-        notify("Commento nascosto per spam", "warning");
+        notify(t("toasts.spamHidden"), "warning");
       } else {
         notify(
-          `Segnalazione spam inviata (${nextCount}/${SPAM_REPORT_THRESHOLD})`,
+          t("toasts.spamReported", {
+            count: nextCount,
+            threshold: SPAM_REPORT_THRESHOLD,
+          }),
           "info",
         );
       }
     },
-    [notify, state],
+    [notify, state, t],
   );
 
   const handleRename = useCallback(
@@ -617,10 +670,10 @@ export default function App() {
           ? previous
           : { ...previous, profile: { ...previous.profile, name: clean } },
       );
-      notify("Nome aggiornato");
+      notify(t("toasts.nameUpdated"));
       return true;
     },
-    [notify],
+    [notify, t],
   );
 
   const handleUnlockConductor = useCallback(
@@ -628,17 +681,17 @@ export default function App() {
       if (normalizeCode(code) !== CONDUCTOR_CODE) return false;
       setConductorUnlocked(true);
       writeConductorUnlocked(true);
-      notify("Accesso capotreno attivo", "success");
+      notify(t("toasts.conductorUnlocked"), "success");
       return true;
     },
-    [notify],
+    [notify, t],
   );
 
   const handleLockConductor = useCallback(() => {
     setConductorUnlocked(false);
     writeConductorUnlocked(false);
-    notify("Accesso capotreno disattivato", "info");
-  }, [notify]);
+    notify(t("toasts.conductorLocked"), "info");
+  }, [notify, t]);
 
   const handleToggleTheme = useCallback(() => {
     setTheme((previous) => (previous === "dark" ? "light" : "dark"));

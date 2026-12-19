@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { KeyRound, LockKeyhole, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 export default function AuthSheet({ open, onClose, onUnlock, onSuccess }) {
+  const { t } = useTranslation();
   const inputRef = useRef(null);
   const [code, setCode] = useState("");
-  const [error, setError] = useState("");
+  const [errorKey, setErrorKey] = useState("");
 
   useEffect(() => {
     if (!open) return undefined;
 
     setCode("");
-    setError("");
+    setErrorKey("");
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const frame = requestAnimationFrame(() => inputRef.current?.focus());
@@ -33,18 +35,18 @@ export default function AuthSheet({ open, onClose, onUnlock, onSuccess }) {
     event.preventDefault();
     const value = code.trim();
     if (!value) {
-      setError("Inserisci il codice capotreno.");
+      setErrorKey("empty");
       inputRef.current?.focus();
       return;
     }
 
     if (!onUnlock(value)) {
-      setError("Codice non valido. Controlla e riprova.");
+      setErrorKey("invalid");
       inputRef.current?.select();
       return;
     }
 
-    setError("");
+    setErrorKey("");
     onSuccess();
   };
 
@@ -68,30 +70,27 @@ export default function AuthSheet({ open, onClose, onUnlock, onSuccess }) {
               <KeyRound size={20} />
             </span>
             <div>
-              <span className="sheet-kicker">Personale di bordo</span>
-              <h2 id="auth-title">Accesso capotreno</h2>
+              <span className="sheet-kicker">{t("auth.kicker")}</span>
+              <h2 id="auth-title">{t("auth.title")}</h2>
             </div>
           </div>
           <button
             type="button"
             className="icon-button icon-button--soft"
             onClick={onClose}
-            aria-label="Chiudi"
+            aria-label={t("common.close")}
           >
             <X size={19} />
           </button>
         </div>
 
-        <p className="auth-sheet__intro">
-          Inserisci il codice riservato al personale per pubblicare come
-          capotreno. L'accesso resta attivo per questa sessione.
-        </p>
+        <p className="auth-sheet__intro">{t("auth.intro")}</p>
 
         <form className="auth-form" onSubmit={handleSubmit}>
           <label className="auth-form__label" htmlFor="conductor-code">
-            Codice capotreno
+            {t("auth.label")}
           </label>
-          <div className={`auth-form__field ${error ? "is-invalid" : ""}`}>
+          <div className={`auth-form__field ${errorKey ? "is-invalid" : ""}`}>
             <LockKeyhole size={17} aria-hidden="true" />
             <input
               ref={inputRef}
@@ -100,19 +99,21 @@ export default function AuthSheet({ open, onClose, onUnlock, onSuccess }) {
               value={code}
               onChange={(event) => {
                 setCode(event.target.value);
-                if (error) setError("");
+                if (errorKey) setErrorKey("");
               }}
-              placeholder="Inserisci il codice"
+              placeholder={t("auth.placeholder")}
               autoComplete="off"
               autoCapitalize="characters"
               spellCheck="false"
-              aria-invalid={Boolean(error)}
-              aria-describedby={error ? "conductor-code-error" : undefined}
+              aria-invalid={Boolean(errorKey)}
+              aria-describedby={errorKey ? "conductor-code-error" : undefined}
             />
           </div>
-          {error && (
+          {errorKey && (
             <p className="auth-form__error" id="conductor-code-error" role="alert">
-              {error}
+              {errorKey === "empty"
+                ? t("auth.errorEmpty")
+                : t("auth.errorInvalid")}
             </p>
           )}
 
@@ -122,10 +123,10 @@ export default function AuthSheet({ open, onClose, onUnlock, onSuccess }) {
               className="btn btn--ghost btn--sm"
               onClick={onClose}
             >
-              Annulla
+              {t("common.cancel")}
             </button>
             <button type="submit" className="btn btn--primary btn--sm">
-              Autentica
+              {t("auth.submit")}
             </button>
           </div>
         </form>

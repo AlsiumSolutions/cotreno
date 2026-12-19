@@ -1,0 +1,415 @@
+{
+  "meta": {
+    "title": {
+      "home": "CoTreno — Your train, in real time",
+      "train": "{{category}} {{number}} · CoTreno",
+      "trainNotFound": "Train not found · CoTreno",
+      "favorites": "Followed trains · CoTreno",
+      "profile": "Profile · CoTreno"
+    },
+    "description": {
+      "home": "CoTreno: quick reports, threads for every train and route, voting, levels and authenticated conductors.",
+      "train": "Thread for {{category}} {{number}} from {{from}} to {{to}}: updates, quick reports, votes and community comments.",
+      "favorites": "The trains you follow on CoTreno, with their threads and updates.",
+      "profile": "Your CoTreno profile: level, XP, quick reports, upvotes and preferences.",
+      "notFound": "The train you are looking for is not available on CoTreno."
+    }
+  },
+  "common": {
+    "close": "Close",
+    "cancel": "Cancel",
+    "save": "Save",
+    "live": "Live",
+    "level": "Level {{level}}",
+    "levelShort": "Lv. {{level}}",
+    "xp": "{{amount}} XP",
+    "xpPlus": "+{{amount}} XP"
+  },
+  "logo": {
+    "ariaLabel": "CoTreno — back to trains"
+  },
+  "nav": {
+    "ariaLabel": "Main navigation",
+    "home": "Trains",
+    "favorites": "Following",
+    "profile": "Profile"
+  },
+  "language": {
+    "it": "Italiano",
+    "en": "English"
+  },
+  "roles": {
+    "passenger": "Passenger",
+    "conductor": "Conductor"
+  },
+  "status": {
+    "inTransit": "On the move",
+    "departing": "Departing",
+    "cancelled": "Cancelled",
+    "onTime": "On time"
+  },
+  "filters": {
+    "all": "All",
+    "inTransit": "On the move",
+    "delayed": "Delayed",
+    "departing": "Departing",
+    "cancelled": "Cancelled",
+    "favorites": "Favorites"
+  },
+  "home": {
+    "profileAria": "{{name}}'s profile, level {{level}}",
+    "eyebrow": "Community live",
+    "heroLine1": "Your train,",
+    "heroLine2": "in real time.",
+    "subtitle": "Delays, platforms and tips from people already on board.",
+    "search": {
+      "placeholder": "Search train number or station…",
+      "aria": "Search for a train by number, route or category",
+      "clearAria": "Clear search"
+    },
+    "statsAria": "Network summary",
+    "stats": {
+      "inTransit": "on the move",
+      "delayed": "delayed",
+      "comments": "comments"
+    },
+    "kicker": "Today on the network",
+    "title": "Trains to follow",
+    "trainsAria_one": "{{count}} train",
+    "trainsAria_other": "{{count}} trains",
+    "filtersAria": "Filter trains",
+    "empty": {
+      "noFavoritesTitle": "No followed trains",
+      "noResultsTitle": "No trains found",
+      "noFavoritesBody": "Tap the star on a train to find it here.",
+      "searchBody": "Try another train number or a different station.",
+      "filterBody": "No trains match this filter right now.",
+      "resetSearch": "Clear search and filters",
+      "showAll": "Show all trains"
+    },
+    "tip": "Quick reports and upvotes help you level up."
+  },
+  "trainCard": {
+    "openThreadAria": "Open the thread for {{category}} {{number}}, from {{from}} to {{to}}",
+    "departureIn": "Departs in {{count}} min",
+    "delayChip": "+{{minutes}} min",
+    "platformShort": "Plat. {{platform}}",
+    "removeFavoriteAria": "Remove {{category}} {{number}} from followed trains",
+    "addFavoriteAria": "Follow {{category}} {{number}}",
+    "removeFavoriteTitle": "Remove from followed trains",
+    "addFavoriteTitle": "Follow this train"
+  },
+  "favorites": {
+    "chip_one": "{{count}} followed",
+    "chip_other": "{{count}} followed",
+    "eyebrow": "Your network",
+    "title": "Followed trains",
+    "subtitle": "The threads you want to keep an eye on, without searching again.",
+    "count_one": "{{count}} train followed",
+    "count_other": "{{count}} trains followed",
+    "updated": "Updated by the community",
+    "emptyTitle": "Nothing here yet",
+    "emptyBody": "Tap the star on a train to follow it and find its thread here.",
+    "browse": "Browse trains",
+    "tip": "Follow your trains and keep an eye on their updates."
+  },
+  "notFound": {
+    "eyebrow": "Wrong platform",
+    "title": "Train not found",
+    "subtitle": "This train is no longer on the board.",
+    "heading": "Try again from the board",
+    "body": "Community updates are in the train threads."
+  },
+  "quickReports": {
+    "crowded": "Crowded",
+    "delay": "Delayed",
+    "cancelled": "Cancelled",
+    "on_time": "On time",
+    "seats": "Free seats",
+    "platform_change": "Platform changed"
+  },
+  "presets": {
+    "confirmDelay": {
+      "label": "Confirm delay",
+      "message": "I confirm the reported delay."
+    },
+    "allRegular": {
+      "label": "All good",
+      "message": "Everything is running normally, no delays."
+    },
+    "veryCrowded": {
+      "label": "Very crowded",
+      "message": "It's very crowded."
+    },
+    "seatsAvailable": {
+      "label": "Seats available",
+      "message": "There are free seats, a comfortable ride."
+    },
+    "platformChanged": {
+      "label": "Platform changed",
+      "message": "Attention: platform changed, check the departure boards."
+    },
+    "stoppedNoAnnouncements": {
+      "label": "Stopped, no announcements",
+      "message": "The train is stopped and there are no announcements."
+    }
+  },
+  "composer": {
+    "kicker": "Live thread",
+    "title": "Add an update",
+    "roleLabel": "Comment as",
+    "roleAria": "Publishing role",
+    "roleConductorUnlocked": "Publish as conductor",
+    "roleConductorLocked": "Enter the conductor code",
+    "conductorHintTitle": "Your comments go to the top of the thread",
+    "conductorHintBody": "above everyone else and whatever the score. Conductor access active.",
+    "quickReportsTitle": "Quick report",
+    "quickReportSentTitle": "You already sent this quick report recently",
+    "quickReportSendTitle_one": "{{label}}: 1 report. Tap to add yours.",
+    "quickReportSendTitle_other": "{{label}}: {{count}} reports. Tap to add yours.",
+    "quickReportAria_one": "{{label}}: 1 report. Add your report.",
+    "quickReportAria_other": "{{label}}: {{count}} reports. Add your report.",
+    "divider": "or leave a comment",
+    "presetsTitle": "Quick messages",
+    "presetAria": "Publish: {{message}}",
+    "commentLabel": "Your comment",
+    "charCount": "{{count}}/{{max}}",
+    "placeholderTrain": "Delays, platform, crowding… what's happening on this train?",
+    "placeholderRoute": "How is traffic on this route? Write an update…",
+    "profanityTitle": "Comment blocked.",
+    "profanityBody": "It contains profanity or insults: edit it before publishing.",
+    "spamTitle": "Possible spam.",
+    "spamBody": "Avoid {{reasons}}. Edit the message to publish it.",
+    "publish": "Publish",
+    "publishPinned": "Publish on top",
+    "freeTextLockTitle": "Free-text comments from level {{level}}",
+    "freeTextLockBody": "You need {{xp}} more XP. Meanwhile you can use quick messages or quick reports. Authenticated conductors can write right away."
+  },
+  "spamReasons": {
+    "contacts": "links or contact details",
+    "promotional": "promotional language",
+    "uppercase": "mostly uppercase text",
+    "repetition": "repeated characters or words",
+    "punctuation": "excessive punctuation"
+  },
+  "train": {
+    "backAria": "Back to trains",
+    "favoriteRemoveAria": "Remove the train from followed trains",
+    "favoriteAddAria": "Follow the train",
+    "favoriteRemoveTitle": "Remove from followed trains",
+    "favoriteAddTitle": "Follow this train",
+    "shareAria": "Share this train",
+    "shareTitle": "Share",
+    "shareText": "Follow the thread for {{category}} {{number}} ({{from}} → {{to}}) on CoTreno.",
+    "shareToast": "Train link copied",
+    "shareCopyError": "Could not copy the link in this browser",
+    "departure": "Departure",
+    "arrival": "Arrival",
+    "durationAria": "Duration {{duration}}",
+    "durationHoursMinutes": "{{hours}}h {{minutes}}m",
+    "durationMinutes": "{{minutes}}m",
+    "nextStopCaption": "Next stop: {{stop}}",
+    "departureInCaption": "Departs in {{count}} min",
+    "cancelledService": "Service cancelled",
+    "cancelledChip": "Train cancelled",
+    "delayChip": "+{{minutes}} min delay",
+    "platform": "Platform {{platform}}",
+    "updated": "Updated {{time}}",
+    "stopsTitle": "Journey stops",
+    "stopsSummary_one": "{{count}} stop · {{from}} → {{to}}",
+    "stopsSummary_other": "{{count}} stops · {{from}} → {{to}}",
+    "nextBadge": "Next",
+    "crew": {
+      "onboardTrain": "Conductor on board",
+      "onboardRoute": "Conductor on the route",
+      "noneTrain": "No conductor reported",
+      "noneRoute": "No conductor on this route",
+      "ownUpdate": "Your conductor update is at the top of the thread.",
+      "updatedBy": "{{name}} updated the thread {{time}}.",
+      "ctaTrain": "If you're on board, publish as conductor: your post goes to the top of the thread.",
+      "ctaRoute": "If you're on duty on this route, publish as conductor: your post goes to the top of the thread.",
+      "publish": "Publish as conductor",
+      "active": "Conductor access active",
+      "locked": "Code-protected access"
+    },
+    "scope": {
+      "label": "You're updating",
+      "aria": "Choose what to update",
+      "train": "Train {{number}}",
+      "route": "Route {{route}}"
+    }
+  },
+  "thread": {
+    "titleTrain": "Train thread",
+    "titleRoute": "Route thread",
+    "scopeTrain": "Only for {{category}} {{number}}",
+    "scopeRoute": "Valid for all trains on the {{route}} route",
+    "updates_one": "{{count}} update",
+    "updates_other": "{{count}} updates",
+    "none": "No updates yet",
+    "infoAria": "How sorting, voting and moderation work",
+    "ruleCrew": "Conductor on top",
+    "rulePriority": "Priority: score + level",
+    "end": "End of thread",
+    "emptyTrain": "No updates for this train",
+    "emptyRoute": "No updates for this route",
+    "emptyBody": "Use a quick message, a quick report or be the first to write.",
+    "defaultAuthor": "User"
+  },
+  "comment": {
+    "pinned": "Pinned to the top of the thread",
+    "you": "You",
+    "reportSpam": "Report spam",
+    "reportSpamTitle": "Report as spam ({{count}}/{{threshold}})",
+    "reportSpamAria": "Report as spam. {{count}} of {{threshold}} reports.",
+    "voteGroupAria": "Vote on {{name}}'s comment",
+    "ownVoteAria": "You can't vote on your own comment",
+    "ownVoteTitle": "You can't vote on your own comment",
+    "upvoteAria": "Upvote: {{count}} helpful votes",
+    "downvoteAria": "Downvote: {{count}} unhelpful votes",
+    "upvoteTitle": "Upvote: helpful",
+    "downvoteTitle": "Downvote: not helpful",
+    "score": "Score"
+  },
+  "profile": {
+    "eyebrow": "Your profile",
+    "statsAria": "Your statistics",
+    "stats": {
+      "comments": "comments",
+      "quickReports": "quick reports",
+      "upvotesReceived": "upvotes received",
+      "upvotesGiven": "upvotes given"
+    },
+    "xp": {
+      "kicker": "Progress",
+      "ariaProgress": "Progress towards level {{level}}",
+      "legend": "{{current}}/{{total}} XP",
+      "nextLevel": "You need {{xp}} XP to reach level {{level}}.",
+      "freeTextUnlock": "Free-text comments at level {{level}}: {{xp}} XP still needed.",
+      "rules": {
+        "comment": "Comment",
+        "quickReport": "Quick report",
+        "upvoteReceived": "Upvote received",
+        "upvoteGiven": "Upvote given"
+      }
+    },
+    "theme": {
+      "kicker": "Appearance",
+      "dark": "Dark mode",
+      "light": "Light mode",
+      "darkDescription": "Less light, more comfort. It's the default mode.",
+      "lightDescription": "Brighter, ideal during the day."
+    },
+    "language": {
+      "kicker": "Language",
+      "title": "App language",
+      "description": "Choose the interface language.",
+      "aria": "App language"
+    },
+    "crew": {
+      "activeTitle": "Access active",
+      "lockedTitle": "Access protected",
+      "activeBody": "You can publish as conductor, write right away and pin your comments to the top.",
+      "lockedBody": "The role unlocks with the code reserved for onboard staff.",
+      "deactivate": "Deactivate"
+    },
+    "name": {
+      "kicker": "Identity",
+      "title": "Your name",
+      "editAria": "Edit your name",
+      "editTitle": "Edit name",
+      "label": "Display name",
+      "placeholder": "Name or nickname",
+      "hint": "It will appear on comments you publish. Up to 24 characters.",
+      "hintValue": "Name shown on your comments"
+    },
+    "rules": {
+      "kicker": "Community",
+      "title": "How it works",
+      "details": "Details"
+    }
+  },
+  "rules": {
+    "conductorTop": {
+      "title": "Conductor on top",
+      "text": "Anyone publishing as conductor, after entering the code, always appears at the top of the thread."
+    },
+    "scoreAndLevel": {
+      "title": "Score and level",
+      "text": "For other comments, priority is score (upvotes minus downvotes) plus level. Ties go to the most recent."
+    },
+    "trainOrRoute": {
+      "title": "Train or route",
+      "text": "You can update a single train or the whole route: route updates apply to every train on the connection."
+    },
+    "quickReportsSeparate": {
+      "title": "Separate quick reports",
+      "text": "Quick reports are counters in their own section: the number appears on the button and grows with each report. They don't end up in the comment thread."
+    },
+    "xpLevelsComments": {
+      "title": "XP, levels and comments",
+      "text": "Comments, quick reports and upvotes grow your profile. Before level 4 you can publish quick messages and quick reports; free-text comments unlock at level 4. Authenticated conductors can write right away."
+    },
+    "moderation": {
+      "title": "Moderation",
+      "text": "Profanity and insults block the comment. Links, promotional language, repeated text, all caps and posting too often are stopped too. Three spam reports hide a comment."
+    }
+  },
+  "info": {
+    "kicker": "Simple rules",
+    "title": "How the thread works",
+    "callout": "Quick reports stay in their own section and not in the thread. To publish as conductor you need the dedicated code.",
+    "confirm": "Got it"
+  },
+  "auth": {
+    "kicker": "Onboard staff",
+    "title": "Conductor access",
+    "intro": "Enter the code reserved for staff to publish as conductor. Access stays active for this session.",
+    "label": "Conductor code",
+    "placeholder": "Enter the code",
+    "errorEmpty": "Enter the conductor code.",
+    "errorInvalid": "Invalid code. Check and try again.",
+    "submit": "Sign in"
+  },
+  "toasts": {
+    "levelUp": "Level {{level}} reached! {{title}}",
+    "favoriteRemoved": "Train removed from followed trains",
+    "favoriteAdded": "Train added to followed trains",
+    "ownVote": "You can't vote on your own comment",
+    "authRequired": "Conductor access required",
+    "freeTextLocked": "Free-text comments unlock at level 4. Use quick messages, quick reports or conductor access in the meantime.",
+    "profanityBlocked": "Comment blocked: language not allowed. Edit it and try again.",
+    "spamBlocked": "Comment blocked as spam: {{reasons}}.",
+    "commentRateLimited_one": "Wait {{count}} second before publishing another comment.",
+    "commentRateLimited_other": "Wait {{count}} seconds before publishing another comment.",
+    "commentDuplicate": "You already published this message recently.",
+    "commentPublished": "Comment published · +{{xp}} XP",
+    "conductorCommentPublished": "Published as conductor · +{{xp}} XP",
+    "presetPublished": "Quick message published · +{{xp}} XP",
+    "conductorPresetPublished": "Quick message published as conductor · +{{xp}} XP",
+    "quickReportDuplicate": "You already sent this quick report recently",
+    "quickReportRateLimited_one": "Wait {{count}} second before sending another quick report.",
+    "quickReportRateLimited_other": "Wait {{count}} seconds before sending another quick report.",
+    "quickReportPublished": "Quick report: {{label}} · +{{xp}} XP",
+    "ownSpamReport": "You can't report your own comment",
+    "spamHidden": "Comment hidden as spam",
+    "spamReported": "Spam report sent ({{count}}/{{threshold}})",
+    "nameUpdated": "Name updated",
+    "conductorUnlocked": "Conductor access active",
+    "conductorLocked": "Conductor access deactivated",
+    "linkCopied": "Train link copied",
+    "linkCopyUnavailable": "Could not copy the link in this browser"
+  },
+  "levels": {
+    "titles": {
+      "newcomer": "Newcomer",
+      "traveler": "Traveler",
+      "eagleEye": "Eagle eye",
+      "reporter": "Reporter",
+      "lineExpert": "Line expert",
+      "communityVoice": "Community voice",
+      "trackCaptain": "Track captain",
+      "legend": "CoTreno legend"
+    }
+  }
+}

@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { containsOffensiveLanguage } from "../src/lib/moderation.js";
 import {
   latestConductor,
@@ -7,14 +8,17 @@ import {
   scoreOf,
   sortComments,
   sortTrainsForBoard,
+  statusKey,
 } from "../src/lib/thread.js";
 import { createSeedState } from "../src/lib/seed.js";
 import {
   FREE_TEXT_MIN_LEVEL,
+  LEVEL_TITLE_KEYS,
   XP_RULES,
   canWriteFreeText,
   getLevelInfo,
   levelForXp,
+  titleKeyForLevel,
   xpRequiredForLevel,
 } from "../src/lib/levels.js";
 import {
@@ -40,6 +44,33 @@ import {
   isCommentHidden,
   normalizeForDuplicate,
 } from "../src/lib/spam.js";
+
+const localeFiles = ["it", "en"];
+const locales = Object.fromEntries(
+  localeFiles.map((code) => [
+    code,
+    JSON.parse(
+      fs.readFileSync(
+        new URL(`../src/i18n/locales/${code}.json`, import.meta.url),
+        "utf8",
+      ),
+    ),
+  ]),
+);
+
+function getByPath(object, path) {
+  return path.split(".").reduce((value, part) => value?.[part], object);
+}
+
+function flattenKeys(object, prefix = "") {
+  return Object.entries(object).flatMap(([key, value]) => {
+    const fullKey = prefix ? `${prefix}.${key}` : key;
+    if (value && typeof value === "object" && !Array.isArray(value)) {
+      return flattenKeys(value, fullKey);
+    }
+    return [fullKey];
+  });
+}
 
 test("moderazione: rileva parolacce, insulti e frasi intere", () => {
   assert.equal(containsOffensiveLanguage("Che cazzo, questo treno non parte"), true);
@@ -274,8 +305,8 @@ test("tabellone: in viaggio, poi in partenza, poi soppressi", () => {
 test("quick report: sei azioni e conteggi per tipo", () => {
   assert.equal(QUICK_REPORTS.length, 6);
   assert.equal(new Set(QUICK_REPORTS.map((report) => report.id)).size, 6);
-  assert.equal(getQuickReport("crowded").label, "Affollato");
-  assert.equal(getQuickReport("cancelled").label, "Soppresso");
+  assert.equal(getQuickReport("crowded").labelKey, "quickReports.crowded");
+  assert.equal(getQuickReport("cancelled").labelKey, "quickReports.cancelled");
   assert.equal(getQuickReport("sconosciuto"), null);
 
   const counts = countReportsByType([
@@ -293,10 +324,17 @@ test("quick report: sei azioni e conteggi per tipo", () => {
 test("messaggi rapidi: sei preimpostati e nessun testo bloccato", () => {
   assert.equal(PRESET_MESSAGES.length, 6);
   assert.equal(new Set(PRESET_MESSAGES.map((preset) => preset.id)).size, 6);
-  assert.equal(getPresetMessage("tutto-regolare").message, "Tutto regolare, nessun ritardo.");
+  assert.equal(
+    getPresetMessage("tutto-regolare").messageKey,
+    "presets.allRegular.message",
+  );
   for (const preset of PRESET_MESSAGES) {
-    assert.equal(containsOffensiveLanguage(preset.message), false);
-    assert.equal(detectSpamContent(preset.message).isSpam, false);
+    for (const locale of Object.values(locales)) {
+      const message = getByPath(locale, preset.messageKey);
+      assert.equal(typeof message, "string");
+      assert.equal(containsOffensiveLanguage(message), false);
+      assert.equal(detectSpamContent(message).isSpam, false);
+    }
   }
 });
 
@@ -312,6 +350,8 @@ test("livelli: soglie XP e blocco del testo libero", () => {
   assert.equal(xpRequiredForLevel(3), 250);
   assert.equal(xpRequiredForLevel(4), 450);
   assert.equal(getLevelInfo(186).xpToNextLevel, 64);
+  assert.equal(titleKeyForLevel(1), LEVEL_TITLE_KEYS[0]);
+  assert.equal(titleKeyForLevel(8), LEVEL_TITLE_KEYS.at(-1));
 
   assert.equal(FREE_TEXT_MIN_LEVEL, 4);
   assert.equal(canWriteFreeText(3, "passenger", false), false);
@@ -319,6 +359,12 @@ test("livelli: soglie XP e blocco del testo libero", () => {
   assert.equal(canWriteFreeText(2, "passenger", true), false);
   assert.equal(canWriteFreeText(2, "conductor", false), false);
   assert.equal(canWriteFreeText(2, "conductor", true), true);
+});
+
+test("status: etichette tradotte per ogni stato del treno", () => {
+  assert.equal(statusKey({ status: "in-viaggio" }), "status.inTransit");
+  assert.equal(statusKey({ status: "in-partenza" }), "status.departing");
+  assert.equal(statusKey({ status: "soppresso" }), "status.cancelled");
 });
 
 test("dati: 16 treni, 8 tratte, 52 commenti e 172 quick report", () => {
@@ -405,4 +451,85 @@ test("commenti nascosti: esclusi dalle statistiche e dal conteggio", () => {
   const before = getAllComments(state).length;
   state.trains[0].comments[0].spamReports = SPAM_REPORT_THRESHOLD;
   assert.equal(getAllComments(state).length, before - 1);
+});
+
+test("i18n: le lingue hanno le stesse chiavi e gli stessi segnaposto", () => {
+  const itKeys = flattenKeys(locales.it);
+  const enKeys = flattenKeys(locales.en);
+  assert.deepEqual([...itKeys].sort(), [...enKeys].sort());
+
+  for (const key of itKeys) {
+    const itValue = getByPath(locales.it, key);
+    const enValue = getByPath(locales.en, key);
+    assert.equal(typeof itValue, "string", `testo mancante in it: ${key}`);
+    assert.equal(typeof enValue, "string", `testo mancante in en: ${key}`);
+    assert.ok(itValue.trim(), `testo vuoto in it: ${key}`);
+    assert.ok(enValue.trim(), `testo vuoto in en: ${key}`);
+    const placeholders = (value) =>
+      [...value.matchAll(/\{\{\s*([^}]+?)\s*\}\}/g)]
+        .map((match) => match[1].trim())
+        .sort();
+    assert.deepEqual(
+      placeholders(itValue),
+      placeholders(enValue),
+      `segnaposto diversi per ${key}`,
+    );
+  }
+});
+
+test("i18n: tutte le chiavi usate nel codice esistono in entrambe le lingue", () => {
+  const keys = new Set();
+  const attrPattern =
+    /(?:titleKey|textKey|labelKey|messageKey|nameKey):\s*"([^"]+)"/g;
+
+  function collectFiles(dir) {
+    return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const fullPath = new URL(`${entry.name}${entry.isDirectory() ? "/" : ""}`, dir);
+      if (entry.isDirectory()) return collectFiles(fullPath);
+      return /\.(jsx?|mjs)$/.test(entry.name) ? [fullPath] : [];
+    });
+  }
+
+  for (const file of collectFiles(new URL("../src/", import.meta.url))) {
+    const source = fs.readFileSync(file, "utf8");
+    for (const match of source.matchAll(/\bt\(\s*["']([^"']+)["']/g)) {
+      keys.add(match[1]);
+    }
+    for (const match of source.matchAll(attrPattern)) {
+      keys.add(match[1]);
+    }
+  }
+  for (const key of LEVEL_TITLE_KEYS) keys.add(key);
+  for (const status of ["in-viaggio", "in-partenza", "soppresso"]) {
+    keys.add(statusKey({ status }));
+  }
+
+  for (const locale of Object.values(locales)) {
+    for (const key of keys) {
+      const pluralValues = ["one", "other"].map((suffix) =>
+        getByPath(locale, `${key}_${suffix}`),
+      );
+      const hasMessage =
+        typeof getByPath(locale, key) === "string" ||
+        pluralValues.every((value) => typeof value === "string");
+      assert.equal(
+        hasMessage,
+        true,
+        `chiave i18n mancante: ${key}`,
+      );
+    }
+  }
+});
+
+test("i18n: i motivi anti-spam sono testi tradotti", () => {
+  const result = detectSpamContent(
+    "Visita https://promo.example per un'offerta GRATIS",
+  );
+  assert.ok(result.isSpam);
+  assert.ok(result.reasons.length > 0);
+  for (const reason of result.reasons) {
+    for (const locale of Object.values(locales)) {
+      assert.equal(typeof getByPath(locale, reason), "string");
+    }
+  }
 });

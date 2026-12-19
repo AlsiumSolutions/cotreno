@@ -1,10 +1,12 @@
 import { Star, Zap } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { sortTrainsForBoard } from "../lib/thread";
 import { isCommentHidden } from "../lib/spam";
 import Logo from "./Logo";
 import TrainCard from "./TrainCard";
 
 export default function FavoritesView({ state, onToggleFavorite }) {
+  const { t } = useTranslation();
   const favoriteTrains = sortTrainsForBoard(
     state.favorites
       .map((id) => state.trains.find((train) => train.id === id))
@@ -18,23 +20,25 @@ export default function FavoritesView({ state, onToggleFavorite }) {
           <Logo light />
           <span className="header-chip">
             <Star size={12} aria-hidden="true" />
-            {favoriteTrains.length} seguiti
+            {t("favorites.chip", { count: favoriteTrains.length })}
           </span>
         </div>
         <span className="eyebrow eyebrow--light">
           <Star size={13} aria-hidden="true" />
-          La tua rete
+          {t("favorites.eyebrow")}
         </span>
-        <h1>Treni seguiti</h1>
-        <p>I thread che vuoi tenere d'occhio, senza rifare la ricerca.</p>
+        <h1>{t("favorites.title")}</h1>
+        <p>{t("favorites.subtitle")}</p>
       </header>
 
       <main className="page-content">
         {favoriteTrains.length > 0 ? (
           <>
             <div className="list-caption">
-              <span>{favoriteTrains.length === 1 ? "1 treno seguito" : `${favoriteTrains.length} treni seguiti`}</span>
-              <span>Aggiornati dalla community</span>
+              <span>
+                {t("favorites.count", { count: favoriteTrains.length })}
+              </span>
+              <span>{t("favorites.updated")}</span>
             </div>
             <div className="train-list">
               {favoriteTrains.map((train) => (
@@ -59,20 +63,17 @@ export default function FavoritesView({ state, onToggleFavorite }) {
             <span className="empty-state__icon" aria-hidden="true">
               <Star size={26} />
             </span>
-            <h2>Qui è tutto vuoto</h2>
-            <p>
-              Tocca la stella su un treno per seguirlo e ritrovare qui il suo
-              thread.
-            </p>
+            <h2>{t("favorites.emptyTitle")}</h2>
+            <p>{t("favorites.emptyBody")}</p>
             <a className="btn btn--primary" href="#/">
-              Esplora i treni
+              {t("favorites.browse")}
             </a>
           </div>
         )}
 
         <p className="home-tip">
           <Zap size={13} aria-hidden="true" />
-          Segui i tuoi treni e tieni d'occhio i loro aggiornamenti.
+          {t("favorites.tip")}
         </p>
       </main>
     </div>

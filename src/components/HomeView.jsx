@@ -8,6 +8,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { avatarColor, initials, normalizeSearch } from "../lib/format";
 import { getAllComments } from "../lib/profile";
 import { isCommentHidden } from "../lib/spam";
@@ -19,35 +20,36 @@ import Logo from "./Logo";
 import TrainCard from "./TrainCard";
 
 const FILTERS = [
-  { id: "all", label: "Tutti", match: () => true },
+  { id: "all", labelKey: "filters.all", match: () => true },
   {
     id: "in-viaggio",
-    label: "In viaggio",
+    labelKey: "filters.inTransit",
     match: (train) => train.status === "in-viaggio",
   },
   {
     id: "delayed",
-    label: "In ritardo",
+    labelKey: "filters.delayed",
     match: (train) => train.delayMin > 0,
   },
   {
     id: "departing",
-    label: "In partenza",
+    labelKey: "filters.departing",
     match: (train) => train.status === "in-partenza",
   },
   {
     id: "cancelled",
-    label: "Soppresso",
+    labelKey: "filters.cancelled",
     match: (train) => train.status === "soppresso",
   },
   {
     id: "favorites",
-    label: "Preferiti",
+    labelKey: "filters.favorites",
     match: (train, favorites) => favorites.includes(train.id),
   },
 ];
 
 export default function HomeView({ state, levelInfo, onToggleFavorite }) {
+  const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const [filterId, setFilterId] = useState("all");
 
@@ -113,7 +115,10 @@ export default function HomeView({ state, levelInfo, onToggleFavorite }) {
           <a
             href="#/profilo"
             className="hero-user"
-            aria-label={`Profilo di ${profile.name}, livello ${levelInfo.level}`}
+            aria-label={t("home.profileAria", {
+              name: profile.name,
+              level: levelInfo.level,
+            })}
           >
             <span
               className="avatar hero-user__avatar"
@@ -122,21 +127,23 @@ export default function HomeView({ state, levelInfo, onToggleFavorite }) {
             >
               {initials(profile.name)}
             </span>
-            <span className="hero-user__level">Lv. {levelInfo.level}</span>
+            <span className="hero-user__level">
+              {t("common.levelShort", { level: levelInfo.level })}
+            </span>
           </a>
         </div>
 
         <div className="home-hero__copy">
           <span className="eyebrow eyebrow--light">
             <span className="live-dot" aria-hidden="true" />
-            Community live
+            {t("home.eyebrow")}
           </span>
           <h1>
-            Il tuo treno,
+            {t("home.heroLine1")}
             <br />
-            <span>in tempo reale.</span>
+            <span>{t("home.heroLine2")}</span>
           </h1>
-          <p>Ritardi, binari e dritti da chi è già a bordo.</p>
+          <p>{t("home.subtitle")}</p>
         </div>
       </header>
 
@@ -147,8 +154,8 @@ export default function HomeView({ state, levelInfo, onToggleFavorite }) {
             type="text"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Cerca numero o stazione…"
-            aria-label="Cerca un treno per numero, tratta o categoria"
+            placeholder={t("home.search.placeholder")}
+            aria-label={t("home.search.aria")}
             autoComplete="off"
             spellCheck="false"
             enterKeyHint="search"
@@ -158,21 +165,21 @@ export default function HomeView({ state, levelInfo, onToggleFavorite }) {
               type="button"
               className="search-clear"
               onClick={() => setQuery("")}
-              aria-label="Cancella ricerca"
+              aria-label={t("home.search.clearAria")}
             >
               <X size={16} />
             </button>
           )}
         </div>
 
-        <section className="stats-card" aria-label="Riepilogo della rete">
+        <section className="stats-card" aria-label={t("home.statsAria")}>
           <div className="stat">
             <span className="stat__icon stat__icon--green" aria-hidden="true">
               <TrainFront size={16} />
             </span>
             <div>
               <strong>{liveCount}</strong>
-              <span>in viaggio</span>
+              <span>{t("home.stats.inTransit")}</span>
             </div>
           </div>
           <div className="stat">
@@ -181,7 +188,7 @@ export default function HomeView({ state, levelInfo, onToggleFavorite }) {
             </span>
             <div>
               <strong>{delayedCount}</strong>
-              <span>in ritardo</span>
+              <span>{t("home.stats.delayed")}</span>
             </div>
           </div>
           <div className="stat">
@@ -190,7 +197,7 @@ export default function HomeView({ state, levelInfo, onToggleFavorite }) {
             </span>
             <div>
               <strong>{reportCount}</strong>
-              <span>commenti</span>
+              <span>{t("home.stats.comments")}</span>
             </div>
           </div>
         </section>
@@ -198,15 +205,24 @@ export default function HomeView({ state, levelInfo, onToggleFavorite }) {
         <section className="trains-section" aria-labelledby="trains-title">
           <div className="section-heading">
             <div>
-              <span className="section-kicker">Oggi in rete</span>
-              <h2 id="trains-title">Treni da seguire</h2>
+              <span className="section-kicker">{t("home.kicker")}</span>
+              <h2 id="trains-title">{t("home.title")}</h2>
             </div>
-            <span className="section-count" aria-label={`${filteredTrains.length} treni`}>
+            <span
+              className="section-count"
+              aria-label={t("home.trainsAria", {
+                count: filteredTrains.length,
+              })}
+            >
               {filteredTrains.length}
             </span>
           </div>
 
-          <div className="filter-row" role="group" aria-label="Filtra i treni">
+          <div
+            className="filter-row"
+            role="group"
+            aria-label={t("home.filtersAria")}
+          >
             {FILTERS.map((filter) => (
               <button
                 key={filter.id}
@@ -215,7 +231,7 @@ export default function HomeView({ state, levelInfo, onToggleFavorite }) {
                 onClick={() => setFilterId(filter.id)}
                 aria-pressed={filterId === filter.id}
               >
-                {filter.label}
+                {t(filter.labelKey)}
               </button>
             ))}
           </div>
@@ -245,15 +261,15 @@ export default function HomeView({ state, levelInfo, onToggleFavorite }) {
               </span>
               <h3>
                 {emptyFavorites
-                  ? "Nessun treno seguito"
-                  : "Nessun treno trovato"}
+                  ? t("home.empty.noFavoritesTitle")
+                  : t("home.empty.noResultsTitle")}
               </h3>
               <p>
                 {emptyFavorites
-                  ? "Tocca la stella su un treno per ritrovarlo qui."
+                  ? t("home.empty.noFavoritesBody")
                   : normalizedQuery
-                    ? "Prova con un altro numero di treno o una stazione diversa."
-                    : "Nessun treno corrisponde a questo filtro al momento."}
+                    ? t("home.empty.searchBody")
+                    : t("home.empty.filterBody")}
               </p>
               {hasFilters && (
                 <button
@@ -261,7 +277,9 @@ export default function HomeView({ state, levelInfo, onToggleFavorite }) {
                   className="btn btn--primary btn--sm"
                   onClick={resetFilters}
                 >
-                  {normalizedQuery ? "Azzera ricerca e filtri" : "Mostra tutti i treni"}
+                  {normalizedQuery
+                    ? t("home.empty.resetSearch")
+                    : t("home.empty.showAll")}
                 </button>
               )}
             </div>
@@ -270,7 +288,7 @@ export default function HomeView({ state, levelInfo, onToggleFavorite }) {
 
         <p className="home-tip">
           <Zap size={13} aria-hidden="true" />
-          I quick report e gli upvote fanno crescere il tuo livello.
+          {t("home.tip")}
         </p>
       </main>
     </div>

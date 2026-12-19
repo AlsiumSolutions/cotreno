@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource-variable/manrope";
 import "@fontsource-variable/bricolage-grotesque";
+import "./i18n";
 import "./styles.css";
 import App from "./App";
 

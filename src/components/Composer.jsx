@@ -8,8 +8,10 @@ import {
   UserRound,
   Zap,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import {
   FREE_TEXT_MIN_LEVEL,
+  XP_RULES,
   canWriteFreeText,
   xpRequiredForLevel,
 } from "../lib/levels";
@@ -34,6 +36,7 @@ export default function Composer({
   conductorUnlocked,
   levelInfo,
 }) {
+  const { t } = useTranslation();
   const [text, setText] = useState("");
   const fieldId = useId();
   const trimmed = text.trim();
@@ -54,8 +57,11 @@ export default function Composer({
   );
   const placeholder =
     scope === "route"
-      ? "Com'è la circolazione sulla tratta? Scrivi un aggiornamento…"
-      : "Ritardo, binario, affollamento… cosa succede su questo treno?";
+      ? t("composer.placeholderRoute")
+      : t("composer.placeholderTrain");
+  const spamReasonLabel = spamCheck.reasons
+    .map((reason) => t(reason))
+    .join(", ");
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -71,18 +77,22 @@ export default function Composer({
     >
       <div className="composer__top">
         <div>
-          <span className="panel-kicker">Thread live</span>
-          <h2>Aggiungi un aggiornamento</h2>
+          <span className="panel-kicker">{t("composer.kicker")}</span>
+          <h2>{t("composer.title")}</h2>
         </div>
         <span className="composer__live">
           <span className="live-dot live-dot--small" aria-hidden="true" />
-          Live
+          {t("common.live")}
         </span>
       </div>
 
       <div className="role-block">
-        <span className="role-label">Commenta come</span>
-        <div className="role-switch" role="group" aria-label="Ruolo di pubblicazione">
+        <span className="role-label">{t("composer.roleLabel")}</span>
+        <div
+          className="role-switch"
+          role="group"
+          aria-label={t("composer.roleAria")}
+        >
           <button
             type="button"
             className={`role-switch__btn ${!isConductor ? "is-active" : ""}`}
@@ -90,7 +100,7 @@ export default function Composer({
             onClick={() => onRoleChange("passenger")}
           >
             <UserRound size={15} aria-hidden="true" />
-            Passeggero
+            {t("roles.passenger")}
           </button>
           <button
             type="button"
@@ -101,8 +111,8 @@ export default function Composer({
             onClick={() => onRoleChange("conductor")}
             title={
               conductorUnlocked
-                ? "Pubblica come capotreno"
-                : "Inserisci il codice capotreno"
+                ? t("composer.roleConductorUnlocked")
+                : t("composer.roleConductorLocked")
             }
           >
             {conductorUnlocked ? (
@@ -110,7 +120,7 @@ export default function Composer({
             ) : (
               <LockKeyhole size={15} aria-hidden="true" />
             )}
-            Capotreno
+            {t("roles.conductor")}
           </button>
         </div>
       </div>
@@ -119,24 +129,27 @@ export default function Composer({
         <div className="conductor-hint">
           <Pin size={15} aria-hidden="true" />
           <p>
-            <strong>I tuoi commenti vanno in cima al thread</strong>, sopra a
-            tutti e con qualsiasi punteggio. Accesso capotreno attivo.
+            <strong>{t("composer.conductorHintTitle")}</strong>{" "}
+            {t("composer.conductorHintBody")}
           </p>
         </div>
       )}
 
       <div className="quick-reports">
         <div className="quick-reports__head">
-          <span className="quick-reports__title">Quick report</span>
+          <span className="quick-reports__title">
+            {t("composer.quickReportsTitle")}
+          </span>
           <span className="xp-pill">
             <Zap size={11} aria-hidden="true" />
-            +20 XP
+            {t("common.xpPlus", { amount: XP_RULES.quickReport })}
           </span>
         </div>
         <div className="quick-report-grid">
           {QUICK_REPORTS.map((report) => {
             const sent = quickReportsDisabled?.has(report.id);
             const count = quickReportCounts?.[report.id] ?? 0;
+            const label = t(report.labelKey);
             return (
               <button
                 key={report.id}
@@ -148,15 +161,15 @@ export default function Composer({
                 disabled={sent}
                 title={
                   sent
-                    ? `Hai già inviato questo quick report da poco (${count} segnalazioni)`
-                    : `${report.label}: ${count} segnalazioni. Tocca per aggiungere la tua.`
+                    ? t("composer.quickReportSentTitle")
+                    : t("composer.quickReportSendTitle", { label, count })
                 }
-                aria-label={`${report.label}: ${count} segnalazioni. Aggiungi la tua segnalazione.`}
+                aria-label={t("composer.quickReportAria", { label, count })}
               >
                 <span className="quick-report-btn__icon" aria-hidden="true">
                   <QuickReportIcon name={report.icon} size={17} />
                 </span>
-                <span className="quick-report-btn__label">{report.label}</span>
+                <span className="quick-report-btn__label">{label}</span>
                 <span className="quick-report-btn__count" aria-hidden="true">
                   {count}
                 </span>
@@ -167,30 +180,35 @@ export default function Composer({
       </div>
 
       <div className="composer__divider">
-        <span>oppure lascia un commento</span>
+        <span>{t("composer.divider")}</span>
       </div>
 
       <div className="preset-messages">
         <div className="preset-messages__head">
-          <span className="quick-reports__title">Messaggi rapidi</span>
+          <span className="quick-reports__title">
+            {t("composer.presetsTitle")}
+          </span>
           <span className="xp-pill">
             <Zap size={11} aria-hidden="true" />
-            +10 XP
+            {t("common.xpPlus", { amount: XP_RULES.comment })}
           </span>
         </div>
         <div className="preset-message-row">
-          {PRESET_MESSAGES.map((preset) => (
-            <button
-              key={preset.id}
-              type="button"
-              className="preset-chip"
-              onClick={() => onPresetMessage(preset.id)}
-              title={preset.message}
-              aria-label={`Pubblica: ${preset.message}`}
-            >
-              {preset.label}
-            </button>
-          ))}
+          {PRESET_MESSAGES.map((preset) => {
+            const message = t(preset.messageKey);
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                className="preset-chip"
+                onClick={() => onPresetMessage(preset.id)}
+                title={message}
+                aria-label={t("composer.presetAria", { message })}
+              >
+                {t(preset.labelKey)}
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -198,7 +216,7 @@ export default function Composer({
         <>
           <div className="composer__field">
             <label className="sr-only" htmlFor={fieldId}>
-              Il tuo commento
+              {t("composer.commentLabel")}
             </label>
             <textarea
               ref={textareaRef}
@@ -214,7 +232,10 @@ export default function Composer({
               aria-describedby={`${fieldId}-limit`}
             />
             <span id={`${fieldId}-limit`} className="char-count">
-              {text.length}/{MAX_LENGTH}
+              {t("composer.charCount", {
+                count: text.length,
+                max: MAX_LENGTH,
+              })}
             </span>
           </div>
 
@@ -222,8 +243,8 @@ export default function Composer({
             <div className="moderation-error" role="alert">
               <ShieldAlert size={15} aria-hidden="true" />
               <p>
-                <strong>Commento bloccato.</strong> Contiene parolacce o
-                insulti: modificalo per poterlo pubblicare.
+                <strong>{t("composer.profanityTitle")}</strong>{" "}
+                {t("composer.profanityBody")}
               </p>
             </div>
           )}
@@ -232,9 +253,8 @@ export default function Composer({
             <div className="moderation-error" role="alert">
               <ShieldAlert size={15} aria-hidden="true" />
               <p>
-                <strong>Possibile spam.</strong> Evita{" "}
-                {spamCheck.reasons.join(", ")}. Modifica il messaggio per
-                pubblicarlo.
+                <strong>{t("composer.spamTitle")}</strong>{" "}
+                {t("composer.spamBody", { reasons: spamReasonLabel })}
               </p>
             </div>
           )}
@@ -242,7 +262,7 @@ export default function Composer({
           <div className="composer__footer">
             <span className="composer__reward">
               <Zap size={12} aria-hidden="true" />
-              +10 XP
+              {t("common.xpPlus", { amount: XP_RULES.comment })}
             </span>
             <button
               type="submit"
@@ -250,7 +270,7 @@ export default function Composer({
               disabled={!trimmed || blocked}
             >
               <Send size={16} aria-hidden="true" />
-              {isConductor ? "Pubblica in cima" : "Pubblica"}
+              {isConductor ? t("composer.publishPinned") : t("composer.publish")}
             </button>
           </div>
         </>
@@ -261,13 +281,11 @@ export default function Composer({
           </span>
           <div>
             <strong>
-              Commenti liberi dal livello {FREE_TEXT_MIN_LEVEL}
+              {t("composer.freeTextLockTitle", {
+                level: FREE_TEXT_MIN_LEVEL,
+              })}
             </strong>
-            <p>
-              Ti mancano {xpToFreeText} XP. Intanto puoi usare i messaggi
-              rapidi o i quick report. I capotreno autenticati possono
-              scrivere subito.
-            </p>
+            <p>{t("composer.freeTextLockBody", { xp: xpToFreeText })}</p>
           </div>
         </div>
       )}

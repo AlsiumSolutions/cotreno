@@ -7,19 +7,21 @@ export const XP_RULES = {
 
 export const FREE_TEXT_MIN_LEVEL = 4;
 
-export const LEVEL_TITLES = [
-  "Nuovo arrivato",
-  "Viaggiatore",
-  "Occhio attento",
-  "Segnalatore",
-  "Esperto di linea",
-  "Voce della community",
-  "Capitano dei binari",
-  "Leggenda CoTreno",
+export const LEVEL_TITLE_KEYS = [
+  "levels.titles.newcomer",
+  "levels.titles.traveler",
+  "levels.titles.eagleEye",
+  "levels.titles.reporter",
+  "levels.titles.lineExpert",
+  "levels.titles.communityVoice",
+  "levels.titles.trackCaptain",
+  "levels.titles.legend",
 ];
 
-export function titleForLevel(level) {
-  return LEVEL_TITLES[Math.min(Math.max(1, level), LEVEL_TITLES.length) - 1];
+export function titleKeyForLevel(level) {
+  return LEVEL_TITLE_KEYS[
+    Math.min(Math.max(1, level), LEVEL_TITLE_KEYS.length) - 1
+  ];
 }
 
 /**
@@ -44,7 +46,7 @@ export function getLevelInfo(xp) {
 
   return {
     level,
-    title: titleForLevel(level),
+    titleKey: titleKeyForLevel(level),
     xp: totalXp,
     floorXp,
     xpIntoLevel,

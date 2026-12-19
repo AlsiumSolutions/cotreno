@@ -1,0 +1,415 @@
+{
+  "meta": {
+    "title": {
+      "home": "CoTreno — Il tuo treno, in tempo reale",
+      "train": "{{category}} {{number}} · CoTreno",
+      "trainNotFound": "Treno non trovato · CoTreno",
+      "favorites": "Treni seguiti · CoTreno",
+      "profile": "Profilo · CoTreno"
+    },
+    "description": {
+      "home": "CoTreno: quick report, thread per ogni treno e tratta, voti, livelli e capotreno autenticato.",
+      "train": "Thread di {{category}} {{number}} da {{from}} a {{to}}: aggiornamenti, quick report, voti e commenti della community.",
+      "favorites": "I treni che segui su CoTreno, con i loro thread e aggiornamenti.",
+      "profile": "Il tuo profilo CoTreno: livello, XP, quick report, upvote e preferenze.",
+      "notFound": "Il treno cercato non è disponibile su CoTreno."
+    }
+  },
+  "common": {
+    "close": "Chiudi",
+    "cancel": "Annulla",
+    "save": "Salva",
+    "live": "Live",
+    "level": "Livello {{level}}",
+    "levelShort": "Lv. {{level}}",
+    "xp": "{{amount}} XP",
+    "xpPlus": "+{{amount}} XP"
+  },
+  "logo": {
+    "ariaLabel": "CoTreno — torna ai treni"
+  },
+  "nav": {
+    "ariaLabel": "Navigazione principale",
+    "home": "Treni",
+    "favorites": "Seguiti",
+    "profile": "Profilo"
+  },
+  "language": {
+    "it": "Italiano",
+    "en": "English"
+  },
+  "roles": {
+    "passenger": "Passeggero",
+    "conductor": "Capotreno"
+  },
+  "status": {
+    "inTransit": "In viaggio",
+    "departing": "In partenza",
+    "cancelled": "Soppresso",
+    "onTime": "In orario"
+  },
+  "filters": {
+    "all": "Tutti",
+    "inTransit": "In viaggio",
+    "delayed": "In ritardo",
+    "departing": "In partenza",
+    "cancelled": "Soppresso",
+    "favorites": "Preferiti"
+  },
+  "home": {
+    "profileAria": "Profilo di {{name}}, livello {{level}}",
+    "eyebrow": "Community live",
+    "heroLine1": "Il tuo treno,",
+    "heroLine2": "in tempo reale.",
+    "subtitle": "Ritardi, binari e dritti da chi è già a bordo.",
+    "search": {
+      "placeholder": "Cerca numero o stazione…",
+      "aria": "Cerca un treno per numero, tratta o categoria",
+      "clearAria": "Cancella ricerca"
+    },
+    "statsAria": "Riepilogo della rete",
+    "stats": {
+      "inTransit": "in viaggio",
+      "delayed": "in ritardo",
+      "comments": "commenti"
+    },
+    "kicker": "Oggi in rete",
+    "title": "Treni da seguire",
+    "trainsAria_one": "{{count}} treno",
+    "trainsAria_other": "{{count}} treni",
+    "filtersAria": "Filtra i treni",
+    "empty": {
+      "noFavoritesTitle": "Nessun treno seguito",
+      "noResultsTitle": "Nessun treno trovato",
+      "noFavoritesBody": "Tocca la stella su un treno per ritrovarlo qui.",
+      "searchBody": "Prova con un altro numero di treno o una stazione diversa.",
+      "filterBody": "Nessun treno corrisponde a questo filtro al momento.",
+      "resetSearch": "Azzera ricerca e filtri",
+      "showAll": "Mostra tutti i treni"
+    },
+    "tip": "I quick report e gli upvote fanno crescere il tuo livello."
+  },
+  "trainCard": {
+    "openThreadAria": "Apri il thread di {{category}} {{number}}, da {{from}} a {{to}}",
+    "departureIn": "Partenza tra {{count}} min",
+    "delayChip": "+{{minutes}} min",
+    "platformShort": "Bin. {{platform}}",
+    "removeFavoriteAria": "Rimuovi {{category}} {{number}} dai seguiti",
+    "addFavoriteAria": "Segui {{category}} {{number}}",
+    "removeFavoriteTitle": "Rimuovi dai seguiti",
+    "addFavoriteTitle": "Segui questo treno"
+  },
+  "favorites": {
+    "chip_one": "{{count}} seguito",
+    "chip_other": "{{count}} seguiti",
+    "eyebrow": "La tua rete",
+    "title": "Treni seguiti",
+    "subtitle": "I thread che vuoi tenere d'occhio, senza rifare la ricerca.",
+    "count_one": "{{count}} treno seguito",
+    "count_other": "{{count}} treni seguiti",
+    "updated": "Aggiornati dalla community",
+    "emptyTitle": "Qui è tutto vuoto",
+    "emptyBody": "Tocca la stella su un treno per seguirlo e ritrovare qui il suo thread.",
+    "browse": "Esplora i treni",
+    "tip": "Segui i tuoi treni e tieni d'occhio i loro aggiornamenti."
+  },
+  "notFound": {
+    "eyebrow": "Binario sbagliato",
+    "title": "Treno non trovato",
+    "subtitle": "Questo treno non è più nel tabellone.",
+    "heading": "Riprova dal tabellone",
+    "body": "Gli aggiornamenti della community sono nei thread dei treni."
+  },
+  "quickReports": {
+    "crowded": "Affollato",
+    "delay": "Ritardo",
+    "cancelled": "Soppresso",
+    "on_time": "In orario",
+    "seats": "Posti liberi",
+    "platform_change": "Binario cambiato"
+  },
+  "presets": {
+    "confirmDelay": {
+      "label": "Confermo il ritardo",
+      "message": "Confermo il ritardo segnalato."
+    },
+    "allRegular": {
+      "label": "Tutto regolare",
+      "message": "Tutto regolare, nessun ritardo."
+    },
+    "veryCrowded": {
+      "label": "Molto affollato",
+      "message": "C'è molto affollamento."
+    },
+    "seatsAvailable": {
+      "label": "Posti liberi",
+      "message": "Ci sono posti liberi, si viaggia bene."
+    },
+    "platformChanged": {
+      "label": "Binario cambiato",
+      "message": "Attenzione: binario cambiato, controllate i display."
+    },
+    "stoppedNoAnnouncements": {
+      "label": "Fermo senza annunci",
+      "message": "Il treno è fermo e non ci sono annunci."
+    }
+  },
+  "composer": {
+    "kicker": "Thread live",
+    "title": "Aggiungi un aggiornamento",
+    "roleLabel": "Commenta come",
+    "roleAria": "Ruolo di pubblicazione",
+    "roleConductorUnlocked": "Pubblica come capotreno",
+    "roleConductorLocked": "Inserisci il codice capotreno",
+    "conductorHintTitle": "I tuoi commenti vanno in cima al thread",
+    "conductorHintBody": "sopra a tutti e con qualsiasi punteggio. Accesso capotreno attivo.",
+    "quickReportsTitle": "Quick report",
+    "quickReportSentTitle": "Hai già inviato questo quick report da poco",
+    "quickReportSendTitle_one": "{{label}}: 1 segnalazione. Tocca per aggiungere la tua.",
+    "quickReportSendTitle_other": "{{label}}: {{count}} segnalazioni. Tocca per aggiungere la tua.",
+    "quickReportAria_one": "{{label}}: 1 segnalazione. Aggiungi la tua segnalazione.",
+    "quickReportAria_other": "{{label}}: {{count}} segnalazioni. Aggiungi la tua segnalazione.",
+    "divider": "oppure lascia un commento",
+    "presetsTitle": "Messaggi rapidi",
+    "presetAria": "Pubblica: {{message}}",
+    "commentLabel": "Il tuo commento",
+    "charCount": "{{count}}/{{max}}",
+    "placeholderTrain": "Ritardo, binario, affollamento… cosa succede su questo treno?",
+    "placeholderRoute": "Com'è la circolazione sulla tratta? Scrivi un aggiornamento…",
+    "profanityTitle": "Commento bloccato.",
+    "profanityBody": "Contiene parolacce o insulti: modificalo per poterlo pubblicare.",
+    "spamTitle": "Possibile spam.",
+    "spamBody": "Evita {{reasons}}. Modifica il messaggio per pubblicarlo.",
+    "publish": "Pubblica",
+    "publishPinned": "Pubblica in cima",
+    "freeTextLockTitle": "Commenti liberi dal livello {{level}}",
+    "freeTextLockBody": "Ti mancano {{xp}} XP. Intanto puoi usare i messaggi rapidi o i quick report. I capotreno autenticati possono scrivere subito."
+  },
+  "spamReasons": {
+    "contacts": "link o contatti",
+    "promotional": "linguaggio promozionale",
+    "uppercase": "testo quasi tutto in maiuscolo",
+    "repetition": "caratteri o parole ripetute",
+    "punctuation": "punteggiatura eccessiva"
+  },
+  "train": {
+    "backAria": "Torna ai treni",
+    "favoriteRemoveAria": "Rimuovi il treno dai seguiti",
+    "favoriteAddAria": "Segui il treno",
+    "favoriteRemoveTitle": "Rimuovi dai seguiti",
+    "favoriteAddTitle": "Segui questo treno",
+    "shareAria": "Condividi questo treno",
+    "shareTitle": "Condividi",
+    "shareText": "Segui il thread di {{category}} {{number}} ({{from}} → {{to}}) su CoTreno.",
+    "shareToast": "Link del treno copiato",
+    "shareCopyError": "Copia link non disponibile su questo browser",
+    "departure": "Partenza",
+    "arrival": "Arrivo",
+    "durationAria": "Durata {{duration}}",
+    "durationHoursMinutes": "{{hours}}h {{minutes}}m",
+    "durationMinutes": "{{minutes}}m",
+    "nextStopCaption": "Prossima fermata: {{stop}}",
+    "departureInCaption": "Partenza tra {{count}} min",
+    "cancelledService": "Circolazione soppressa",
+    "cancelledChip": "Treno soppresso",
+    "delayChip": "+{{minutes}} min di ritardo",
+    "platform": "Binario {{platform}}",
+    "updated": "Aggiornato {{time}}",
+    "stopsTitle": "Fermate del viaggio",
+    "stopsSummary_one": "{{count}} fermata · {{from}} → {{to}}",
+    "stopsSummary_other": "{{count}} fermate · {{from}} → {{to}}",
+    "nextBadge": "Prossima",
+    "crew": {
+      "onboardTrain": "Capotreno a bordo",
+      "onboardRoute": "Capotreno sulla tratta",
+      "noneTrain": "Nessun capotreno segnalato",
+      "noneRoute": "Nessun capotreno sulla tratta",
+      "ownUpdate": "Il tuo aggiornamento da capotreno è in cima al thread.",
+      "updatedBy": "{{name}} ha aggiornato il thread {{time}}.",
+      "ctaTrain": "Se sei a bordo, pubblica come capotreno: il tuo post va in cima al thread.",
+      "ctaRoute": "Se sei di servizio sulla tratta, pubblica come capotreno: il tuo post va in cima al thread.",
+      "publish": "Pubblica come capotreno",
+      "active": "Accesso capotreno attivo",
+      "locked": "Accesso protetto da codice"
+    },
+    "scope": {
+      "label": "Stai aggiornando",
+      "aria": "Scegli cosa aggiornare",
+      "train": "Treno {{number}}",
+      "route": "Tratta {{route}}"
+    }
+  },
+  "thread": {
+    "titleTrain": "Thread del treno",
+    "titleRoute": "Thread della tratta",
+    "scopeTrain": "Solo per {{category}} {{number}}",
+    "scopeRoute": "Valido per tutti i treni della tratta {{route}}",
+    "updates_one": "{{count}} aggiornamento",
+    "updates_other": "{{count}} aggiornamenti",
+    "none": "Ancora nessun aggiornamento",
+    "infoAria": "Come funzionano ordinamento, voti e moderazione",
+    "ruleCrew": "Capotreno in cima",
+    "rulePriority": "Priorità: punteggio + livello",
+    "end": "Fine del thread",
+    "emptyTrain": "Nessun aggiornamento per questo treno",
+    "emptyRoute": "Nessun aggiornamento per questa tratta",
+    "emptyBody": "Usa un messaggio rapido, un quick report o scrivi tu il primo.",
+    "defaultAuthor": "Utente"
+  },
+  "comment": {
+    "pinned": "Fissato in cima al thread",
+    "you": "Tu",
+    "reportSpam": "Segnala spam",
+    "reportSpamTitle": "Segnala come spam ({{count}}/{{threshold}})",
+    "reportSpamAria": "Segnala come spam. {{count}} segnalazioni su {{threshold}}.",
+    "voteGroupAria": "Vota il commento di {{name}}",
+    "ownVoteAria": "Non puoi votare un tuo commento",
+    "ownVoteTitle": "Non puoi votare un tuo commento",
+    "upvoteAria": "Upvote: {{count}} voti utili",
+    "downvoteAria": "Downvote: {{count}} voti non utili",
+    "upvoteTitle": "Upvote: utile",
+    "downvoteTitle": "Downvote: non utile",
+    "score": "Punteggio"
+  },
+  "profile": {
+    "eyebrow": "Il tuo profilo",
+    "statsAria": "Le tue statistiche",
+    "stats": {
+      "comments": "commenti",
+      "quickReports": "quick report",
+      "upvotesReceived": "upvote ricevuti",
+      "upvotesGiven": "upvote dati"
+    },
+    "xp": {
+      "kicker": "Progressi",
+      "ariaProgress": "Progresso verso il livello {{level}}",
+      "legend": "{{current}}/{{total}} XP",
+      "nextLevel": "Ti mancano {{xp}} XP per il livello {{level}}.",
+      "freeTextUnlock": "Commenti liberi al livello {{level}}: mancano {{xp}} XP.",
+      "rules": {
+        "comment": "Commento",
+        "quickReport": "Quick report",
+        "upvoteReceived": "Upvote ricevuto",
+        "upvoteGiven": "Upvote dato"
+      }
+    },
+    "theme": {
+      "kicker": "Aspetto",
+      "dark": "Modalità scura",
+      "light": "Modalità chiara",
+      "darkDescription": "Meno luce, più comfort. È la modalità predefinita.",
+      "lightDescription": "Più luminosa, ideale di giorno."
+    },
+    "language": {
+      "kicker": "Lingua",
+      "title": "Lingua dell'app",
+      "description": "Scegli la lingua dell'interfaccia.",
+      "aria": "Lingua dell'app"
+    },
+    "crew": {
+      "activeTitle": "Accesso attivo",
+      "lockedTitle": "Accesso protetto",
+      "activeBody": "Puoi pubblicare come capotreno, scrivere subito e fissare i tuoi commenti in cima.",
+      "lockedBody": "Il ruolo si sblocca con il codice dedicato al personale di bordo.",
+      "deactivate": "Disattiva"
+    },
+    "name": {
+      "kicker": "Identità",
+      "title": "Il tuo nome",
+      "editAria": "Modifica il tuo nome",
+      "editTitle": "Modifica nome",
+      "label": "Nome visualizzato",
+      "placeholder": "Nome o nickname",
+      "hint": "Comparirà nei commenti che pubblichi. Massimo 24 caratteri.",
+      "hintValue": "Nome mostrato sui tuoi commenti"
+    },
+    "rules": {
+      "kicker": "Community",
+      "title": "Come funziona",
+      "details": "Dettagli"
+    }
+  },
+  "rules": {
+    "conductorTop": {
+      "title": "Capotreno in cima",
+      "text": "Chi pubblica come capotreno, dopo aver inserito il codice, compare sempre in cima al thread."
+    },
+    "scoreAndLevel": {
+      "title": "Punteggio e livello",
+      "text": "Tra gli altri commenti la priorità è punteggio (upvote meno downvote) più livello. A parità vince il più recente."
+    },
+    "trainOrRoute": {
+      "title": "Treno o tratta",
+      "text": "Puoi aggiornare il singolo treno oppure l'intera tratta: gli aggiornamenti di tratta valgono per tutti i treni del collegamento."
+    },
+    "quickReportsSeparate": {
+      "title": "Quick report separati",
+      "text": "I quick report sono contatori nella sezione dedicata: il numero compare sul pulsante e cresce con ogni segnalazione. Non finiscono nel thread dei commenti."
+    },
+    "xpLevelsComments": {
+      "title": "XP, livelli e commenti",
+      "text": "Commenti, quick report e upvote fanno crescere il profilo. Prima del livello 4 si pubblicano messaggi rapidi e quick report; i commenti liberi si sbloccano dal livello 4. I capotreno autenticati possono scrivere subito."
+    },
+    "moderation": {
+      "title": "Moderazione",
+      "text": "Parolacce e insulti bloccano il commento. Anche link, linguaggio promozionale, testo ripetuto, tutto maiuscolo e invii troppo frequenti vengono fermati. Con 3 segnalazioni spam un commento viene nascosto."
+    }
+  },
+  "info": {
+    "kicker": "Regole semplici",
+    "title": "Come funziona il thread",
+    "callout": "I quick report restano nella loro sezione e non nel thread. Per pubblicare come capotreno serve il codice dedicato.",
+    "confirm": "Ho capito"
+  },
+  "auth": {
+    "kicker": "Personale di bordo",
+    "title": "Accesso capotreno",
+    "intro": "Inserisci il codice riservato al personale per pubblicare come capotreno. L'accesso resta attivo per questa sessione.",
+    "label": "Codice capotreno",
+    "placeholder": "Inserisci il codice",
+    "errorEmpty": "Inserisci il codice capotreno.",
+    "errorInvalid": "Codice non valido. Controlla e riprova.",
+    "submit": "Autentica"
+  },
+  "toasts": {
+    "levelUp": "Livello {{level}} raggiunto! {{title}}",
+    "favoriteRemoved": "Treno rimosso dai seguiti",
+    "favoriteAdded": "Treno aggiunto ai seguiti",
+    "ownVote": "Non puoi votare un tuo commento",
+    "authRequired": "Accesso capotreno richiesto",
+    "freeTextLocked": "I commenti liberi si sbloccano al livello 4. Usa i messaggi rapidi, i quick report o l'accesso capotreno.",
+    "profanityBlocked": "Commento bloccato: linguaggio non consentito. Modificalo e riprova.",
+    "spamBlocked": "Commento bloccato come spam: {{reasons}}.",
+    "commentRateLimited_one": "Aspetta {{count}} secondo prima di pubblicare un altro commento.",
+    "commentRateLimited_other": "Aspetta {{count}} secondi prima di pubblicare un altro commento.",
+    "commentDuplicate": "Hai già pubblicato questo messaggio da poco.",
+    "commentPublished": "Commento pubblicato · +{{xp}} XP",
+    "conductorCommentPublished": "Pubblicato come capotreno · +{{xp}} XP",
+    "presetPublished": "Messaggio rapido pubblicato · +{{xp}} XP",
+    "conductorPresetPublished": "Messaggio rapido pubblicato come capotreno · +{{xp}} XP",
+    "quickReportDuplicate": "Hai già inviato questo quick report da poco",
+    "quickReportRateLimited_one": "Aspetta {{count}} secondo prima di inviare un altro quick report.",
+    "quickReportRateLimited_other": "Aspetta {{count}} secondi prima di inviare un altro quick report.",
+    "quickReportPublished": "Quick report: {{label}} · +{{xp}} XP",
+    "ownSpamReport": "Non puoi segnalare un tuo commento",
+    "spamHidden": "Commento nascosto per spam",
+    "spamReported": "Segnalazione spam inviata ({{count}}/{{threshold}})",
+    "nameUpdated": "Nome aggiornato",
+    "conductorUnlocked": "Accesso capotreno attivo",
+    "conductorLocked": "Accesso capotreno disattivato",
+    "linkCopied": "Link del treno copiato",
+    "linkCopyUnavailable": "Copia link non disponibile su questo browser"
+  },
+  "levels": {
+    "titles": {
+      "newcomer": "Nuovo arrivato",
+      "traveler": "Viaggiatore",
+      "eagleEye": "Occhio attento",
+      "reporter": "Segnalatore",
+      "lineExpert": "Esperto di linea",
+      "communityVoice": "Voce della community",
+      "trackCaptain": "Capitano dei binari",
+      "legend": "Leggenda CoTreno"
+    }
+  }
+}
