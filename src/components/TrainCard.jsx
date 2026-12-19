@@ -7,7 +7,7 @@ import {
   Star,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { formatTime, minutesUntil } from "../lib/format";
+import { formatRelativeDay, formatTime, minutesUntil } from "../lib/format";
 import { statusKey } from "../lib/thread";
 
 export default function TrainCard({
@@ -23,8 +23,17 @@ export default function TrainCard({
   const minutesToDeparture = minutesUntil(train.departure);
   const departureNote =
     train.status === "in-partenza" && minutesToDeparture > 0
-      ? t("trainCard.departureIn", { count: minutesToDeparture })
+      ? minutesToDeparture >= 60
+        ? t("trainCard.departureInLong", {
+            duration: t("train.durationHoursMinutes", {
+              hours: Math.floor(minutesToDeparture / 60),
+              minutes: String(minutesToDeparture % 60).padStart(2, "0"),
+            }),
+          })
+        : t("trainCard.departureIn", { count: minutesToDeparture })
       : "";
+  const departureDayLabel = formatRelativeDay(train.departure, i18n.language);
+  const arrivalDayLabel = formatRelativeDay(train.arrival, i18n.language);
 
   return (
     <article
@@ -61,6 +70,9 @@ export default function TrainCard({
             <span className="train-route__time">
               {formatTime(train.departure, i18n.language)}
             </span>
+            {departureDayLabel && (
+              <span className="train-route__day">{departureDayLabel}</span>
+            )}
             <span className="train-route__name">{train.from}</span>
           </div>
 
@@ -85,6 +97,9 @@ export default function TrainCard({
             <span className="train-route__time">
               {formatTime(train.arrival, i18n.language)}
             </span>
+            {arrivalDayLabel && (
+              <span className="train-route__day">{arrivalDayLabel}</span>
+            )}
             <span className="train-route__name">{train.to}</span>
           </div>
         </div>

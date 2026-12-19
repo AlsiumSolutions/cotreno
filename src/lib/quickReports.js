@@ -270,8 +270,6 @@ export const QUICK_REPORTS = [
   },
 ];
 
-export const QUICK_REPORT_PAGE_SIZE = 6;
-
 export const QUICK_REPORT_BY_ID = Object.fromEntries(
   QUICK_REPORTS.map((report) => [report.id, report]),
 );

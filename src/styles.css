@@ -2838,10 +2838,28 @@ summary {
   white-space: nowrap;
 }
 
-.quick-report-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+.quick-report-scroll {
+  display: flex;
   gap: 7px;
+  margin: 0 -2px;
+  padding: 2px 2px 6px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+
+.quick-report-scroll::-webkit-scrollbar {
+  height: 4px;
+}
+
+.quick-report-scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--line-strong);
+}
+
+.quick-report-scroll .quick-report-btn {
+  flex: 0 0 96px;
+  scroll-snap-align: start;
 }
 
 .quick-report-btn {
@@ -3958,6 +3976,14 @@ summary {
   background: #0f766e;
 }
 
+.type-badge--reg {
+  background: #b87327;
+}
+
+.type-dot--reg {
+  background: #b87327;
+}
+
 .status-pill--arrivato {
   background: var(--card-2);
   color: var(--muted);
@@ -4375,4 +4401,40 @@ summary {
 
 .composer__reward--earned {
   color: var(--muted);
+}
+
+.train-route__day {
+  margin-top: -1px;
+  color: var(--muted);
+  font-size: 8px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hero-time__day {
+  color: var(--hero-faint);
+  font-size: 8px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hero-board-context {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 6px 9px;
+  border: 1px solid var(--hero-border);
+  border-radius: 999px;
+  background: var(--hero-surface);
+  color: var(--hero-muted);
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.2;
 }

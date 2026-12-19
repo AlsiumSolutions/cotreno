@@ -7,7 +7,7 @@ import {
   fetchFl5Board,
   fetchFl5Trip,
   getFl5Station,
-  isFl5TripLeg,
+  isSupportedTripLeg,
   normalizeFl5Trip,
   toBoardTrain,
 } from "./lib/fl5";
@@ -187,7 +187,7 @@ async function resolveBoardTrains(entries, knownTrains, signal) {
 
       try {
         const leg = await fetchFl5Trip(entry.tripId, { signal });
-        return leg && isFl5TripLeg(leg)
+        return leg && isSupportedTripLeg(leg)
           ? normalizeFl5Trip(leg, entry)
           : null;
       } catch (error) {
@@ -559,7 +559,7 @@ export default function App() {
           signal: controller.signal,
         });
         if (!active) return;
-        if (!isFl5TripLeg(leg)) {
+        if (!isSupportedTripLeg(leg)) {
           setTrainLookup({ id: route.id, status: "not-found" });
           return;
         }
@@ -1069,6 +1069,9 @@ export default function App() {
     const trainRoute = train
       ? state.routes.find((item) => item.id === train.routeId)
       : null;
+    const boardContext = train
+      ? boardTrains.find((item) => item.id === train.id) ?? null
+      : null;
     const lookupFinished =
       trainLookup.id === route.id &&
       (trainLookup.status === "not-found" || trainLookup.status === "done");
@@ -1077,6 +1080,7 @@ export default function App() {
         key={train.id}
         train={train}
         route={trainRoute}
+        boardContext={boardContext}
         routeComments={state.routeComments[train.routeId] ?? []}
         routeReports={state.routeReports[train.routeId] ?? []}
         profile={state.profile}

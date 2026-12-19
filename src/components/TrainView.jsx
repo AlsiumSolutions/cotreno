@@ -24,7 +24,12 @@ import {
   TrainFront,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { formatTime, minutesUntil, timeAgo } from "../lib/format";
+import {
+  formatRelativeDay,
+  formatTime,
+  minutesUntil,
+  timeAgo,
+} from "../lib/format";
 import {
   countReportsByType,
   getQuickReport,
@@ -43,6 +48,7 @@ import Composer from "./Composer";
 export default function TrainView({
   train,
   route,
+  boardContext,
   routeComments,
   routeReports,
   profile,
@@ -127,20 +133,45 @@ export default function TrainView({
         60_000,
     ),
   );
-  const durationLabel =
-    durationMinutes >= 60
+  const formatDuration = (minutes) =>
+    minutes >= 60
       ? t("train.durationHoursMinutes", {
-          hours: Math.floor(durationMinutes / 60),
-          minutes: String(durationMinutes % 60).padStart(2, "0"),
+          hours: Math.floor(minutes / 60),
+          minutes: String(minutes % 60).padStart(2, "0"),
         })
-      : t("train.durationMinutes", { minutes: durationMinutes });
+      : t("train.durationMinutes", { minutes });
+  const durationLabel = formatDuration(durationMinutes);
   const minutesToDeparture = minutesUntil(train.departure);
+  const countdownLabel =
+    minutesToDeparture >= 60
+      ? t("train.departureInCaptionLong", {
+          duration: formatDuration(minutesToDeparture),
+        })
+      : t("train.departureInCaption", { count: minutesToDeparture });
+  const departureDayLabel = formatRelativeDay(train.departure, i18n.language);
+  const arrivalDayLabel = formatRelativeDay(train.arrival, i18n.language);
+  const boardDepartureDayLabel = boardContext?.boardDeparture
+    ? formatRelativeDay(boardContext.boardDeparture, i18n.language)
+    : "";
+  const boardDepartureLabel = boardContext?.boardDeparture
+    ? [
+        formatTime(boardContext.boardDeparture, i18n.language),
+        boardDepartureDayLabel,
+      ]
+        .filter(Boolean)
+        .join(" · ")
+    : "";
+  const showBoardContext = Boolean(
+    boardContext?.boardStationName &&
+      boardContext?.boardDeparture &&
+      boardContext.boardStationName !== train.from,
+  );
   const progressCaption = isCancelled
     ? t("train.cancelledService")
     : train.status === "in-viaggio"
       ? t("train.nextStopCaption", { stop: train.nextStop ?? train.to })
       : minutesToDeparture > 0
-        ? t("train.departureInCaption", { count: minutesToDeparture })
+        ? countdownLabel
         : t("status.departing");
 
   useEffect(() => {
@@ -388,6 +419,9 @@ export default function TrainView({
           <div className="hero-time">
             <span>{t("train.departure")}</span>
             <strong>{formatTime(train.departure, i18n.language)}</strong>
+            {departureDayLabel && (
+              <small className="hero-time__day">{departureDayLabel}</small>
+            )}
           </div>
           <div
             className="hero-duration"
@@ -400,8 +434,21 @@ export default function TrainView({
           <div className="hero-time hero-time--end">
             <span>{t("train.arrival")}</span>
             <strong>{formatTime(train.arrival, i18n.language)}</strong>
+            {arrivalDayLabel && (
+              <small className="hero-time__day">{arrivalDayLabel}</small>
+            )}
           </div>
         </div>
+
+        {showBoardContext && (
+          <p className="hero-board-context">
+            <MapPin size={12} aria-hidden="true" />
+            {t("train.boardContext", {
+              station: boardContext.boardStationName,
+              time: boardDepartureLabel,
+            })}
+          </p>
+        )}
 
         <div className="hero-progress">
           <div className="hero-progress__track" aria-hidden="true">

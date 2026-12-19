@@ -2,7 +2,7 @@
   "name": "cotreno",
   "version": "0.1.0",
   "private": true,
-  "description": "CoTreno — il Waze dei treni. FL5 Lazio in tempo reale, quick report, thread, profili e livelli.",
+  "description": "CoTreno — il Waze dei treni. FL5 e regionali del Lazio in tempo reale, quick report, thread, profili e livelli.",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",

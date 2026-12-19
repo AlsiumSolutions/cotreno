@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import { FL5_STATIONS } from "../lib/fl5";
 import {
   avatarColor,
+  formatFullDate,
   initials,
   normalizeSearch,
   timeAgo,
@@ -37,7 +38,14 @@ const FILTERS = [
   {
     id: "toward-civitavecchia",
     labelKey: "filters.towardCivitavecchia",
-    match: (train) => normalizeSearch(train.to).includes("civitavecchia"),
+    match: (train) => {
+      const destination = normalizeSearch(train.to);
+      return (
+        destination.includes("civitavecchia") ||
+        destination.includes("pisa") ||
+        destination.includes("grosseto")
+      );
+    },
   },
   {
     id: "delayed",
@@ -269,7 +277,16 @@ export default function HomeView({
             {t("home.live.refresh")}
           </button>
         </div>
-        <div className="board-status" role="status" aria-live="polite">
+        <div
+          className="board-status"
+          role="status"
+          aria-live="polite"
+          title={
+            boardUpdatedAt
+              ? formatFullDate(boardUpdatedAt, i18n.language)
+              : undefined
+          }
+        >
           <span className="live-dot live-dot--small" aria-hidden="true" />
           <span>{liveStatusLabel}</span>
         </div>

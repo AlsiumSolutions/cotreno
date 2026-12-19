@@ -2,6 +2,8 @@ export const FL5_LINE = {
   id: "fl5-lazio",
   label: "FL5 Lazio",
   shortLabel: "FL5",
+  category: "FL5",
+  categoryName: "Lazio",
 };
 
 export const FL5_ROUTE = {
@@ -10,7 +12,39 @@ export const FL5_ROUTE = {
   shortLabel: "FL5",
   from: "Roma Termini",
   to: "Civitavecchia",
+  category: "FL5",
+  categoryName: "Lazio",
 };
+
+const ROMA_PISA_ROUTE = {
+  id: "roma-pisa",
+  label: "Roma–Pisa",
+  shortLabel: "Pisa",
+  from: "Roma Termini",
+  to: "Pisa Centrale",
+  category: "REG",
+  categoryName: "Roma–Pisa",
+};
+
+const ROMA_GROSSETO_ROUTE = {
+  id: "roma-grosseto",
+  label: "Roma–Grosseto",
+  shortLabel: "Grosseto",
+  from: "Roma Termini",
+  to: "Grosseto",
+  category: "REG",
+  categoryName: "Roma–Grosseto",
+};
+
+export const RAIL_LINES = [
+  FL5_ROUTE,
+  ROMA_PISA_ROUTE,
+  ROMA_GROSSETO_ROUTE,
+];
+
+const RAIL_LINE_BY_ID = new Map(
+  RAIL_LINES.map((line) => [line.id, line]),
+);
 
 export const FL5_STATIONS = [
   {
@@ -88,7 +122,15 @@ const STATION_BY_QUERY_ID = new Map(
 const STATION_BY_CODE = new Map(
   FL5_STATIONS.map((station) => [station.code, station]),
 );
-const FL5_ROMAN_ENDPOINTS = new Set(["ROMA TERMINI", "ROMA TIBURTINA"]);
+const ROMAN_ENDPOINTS = new Set([
+  "ROMA TERMINI",
+  "ROMA TIBURTINA",
+  "ROMA TUSCOLANA",
+]);
+const FL5_LOCAL_ENDPOINTS = new Set([
+  "CIVITAVECCHIA",
+  "LADISPOLI-CERVETERI",
+]);
 const API_BASE = "https://api.transitous.org/api/v1";
 
 export function getFl5Station(stationIdOrCode) {
@@ -121,25 +163,70 @@ export function stationDisplayName(stop) {
     .join(" ");
 }
 
-export function isFl5StopTime(stopTime) {
-  if (!stopTime || stopTime.mode !== "REGIONAL_RAIL") return false;
-  const from = String(stopTime.tripFrom?.name ?? "").toUpperCase();
-  const to = String(stopTime.tripTo?.name ?? "").toUpperCase();
+function endpointName(value) {
+  if (typeof value === "string") return value.trim().toUpperCase();
+  return String(value?.name ?? "").trim().toUpperCase();
+}
+
+function isFl5Pair(from, to) {
   return (
-    (from === "CIVITAVECCHIA" && FL5_ROMAN_ENDPOINTS.has(to)) ||
-    (FL5_ROMAN_ENDPOINTS.has(from) && to === "CIVITAVECCHIA")
+    (FL5_LOCAL_ENDPOINTS.has(from) && ROMAN_ENDPOINTS.has(to)) ||
+    (ROMAN_ENDPOINTS.has(from) && FL5_LOCAL_ENDPOINTS.has(to))
   );
 }
 
-export function isFl5TripLeg(leg) {
-  if (!leg) return false;
-  const from = String(leg.from?.name ?? leg.tripFrom ?? "").toUpperCase();
-  const to = String(leg.to?.name ?? leg.tripTo ?? "").toUpperCase();
-  if (!from || !to || from === to) return false;
+/**
+ * Riconosce le linee regionali che servono Ladispoli-Cerveteri: FL5 (incluse
+ * le corse che terminano a Tiburtina/Tuscolana) e i regionali Roma–Pisa e
+ * Roma–Grosseto.
+ */
+export function getRailLineForNames(fromValue, toValue) {
+  const from = endpointName(fromValue);
+  const to = endpointName(toValue);
+  if (!from || !to || from === to) return null;
+  if (isFl5Pair(from, to)) return FL5_ROUTE;
+  if (
+    (from === "PISA CENTRALE" && ROMAN_ENDPOINTS.has(to)) ||
+    (ROMAN_ENDPOINTS.has(from) && to === "PISA CENTRALE")
+  ) {
+    return ROMA_PISA_ROUTE;
+  }
+  if (
+    (from === "GROSSETO" && ROMAN_ENDPOINTS.has(to)) ||
+    (ROMAN_ENDPOINTS.has(from) && to === "GROSSETO")
+  ) {
+    return ROMA_GROSSETO_ROUTE;
+  }
+  return null;
+}
+
+function getRailLineForStopTime(stopTime) {
+  if (!stopTime || stopTime.mode !== "REGIONAL_RAIL") return null;
+  return getRailLineForNames(stopTime.tripFrom, stopTime.tripTo);
+}
+
+function getRailLineForLeg(leg) {
+  if (!leg) return null;
   return (
-    (from === "CIVITAVECCHIA" && FL5_ROMAN_ENDPOINTS.has(to)) ||
-    (FL5_ROMAN_ENDPOINTS.has(from) && to === "CIVITAVECCHIA")
+    getRailLineForNames(leg.from, leg.to) ??
+    getRailLineForNames(leg.tripFrom, leg.tripTo)
   );
+}
+
+export function isSupportedStopTime(stopTime) {
+  return Boolean(getRailLineForStopTime(stopTime));
+}
+
+export function isFl5StopTime(stopTime) {
+  return getRailLineForStopTime(stopTime)?.id === FL5_LINE.id;
+}
+
+export function isSupportedTripLeg(leg) {
+  return Boolean(getRailLineForLeg(leg));
+}
+
+export function isFl5TripLeg(leg) {
+  return getRailLineForLeg(leg)?.id === FL5_LINE.id;
 }
 
 function delayMinutes(actual, scheduled) {
@@ -150,6 +237,7 @@ function delayMinutes(actual, scheduled) {
 }
 
 function normalizeBoardEntry(stopTime, station) {
+  const line = getRailLineForStopTime(stopTime);
   const scheduledDeparture = stopTime.place?.scheduledDeparture ?? null;
   const departure =
     stopTime.place?.departure ?? stopTime.place?.scheduledDeparture ?? null;
@@ -162,6 +250,7 @@ function normalizeBoardEntry(stopTime, station) {
   return {
     tripId: stopTime.tripId,
     number: stopTime.tripShortName ?? stopTime.displayName ?? "",
+    lineId: line?.id ?? null,
     boardStationId: station.queryId,
     boardStationName: station.name,
     scheduledDeparture,
@@ -175,8 +264,9 @@ function normalizeBoardEntry(stopTime, station) {
 }
 
 /**
- * Legge il tabellone Transitous di una stazione FL5 e restituisce solo le corse
- * regionali Roma Termini/Tiburtina ↔ Civitavecchia, ordinate per partenza.
+ * Legge il tabellone Transitous di una stazione e restituisce le corse
+ * regionali supportate (FL5 e regionali Roma–Pisa/Roma–Grosseto), ordinate
+ * per partenza.
  */
 export async function fetchFl5Board(stationId, { signal, limit = 8 } = {}) {
   const station = getFl5Station(stationId) ?? getFl5Station(DEFAULT_STATION_ID);
@@ -195,7 +285,7 @@ export async function fetchFl5Board(stationId, { signal, limit = 8 } = {}) {
   const byTrip = new Map();
 
   for (const stopTime of payload.stopTimes ?? []) {
-    if (!isFl5StopTime(stopTime) || byTrip.has(stopTime.tripId)) continue;
+    if (!isSupportedStopTime(stopTime) || byTrip.has(stopTime.tripId)) continue;
     byTrip.set(stopTime.tripId, normalizeBoardEntry(stopTime, station));
   }
 
@@ -281,6 +371,11 @@ export function normalizeFl5Trip(
   entry,
   { routeId = FL5_ROUTE.id, now = Date.now() } = {},
 ) {
+  const line =
+    getRailLineForLeg(leg) ??
+    RAIL_LINE_BY_ID.get(entry?.lineId) ??
+    RAIL_LINE_BY_ID.get(routeId) ??
+    FL5_ROUTE;
   const stops = buildStops(leg);
   const progress = tripProgress(leg, entry, now);
   const departure =
@@ -298,9 +393,9 @@ export function normalizeFl5Trip(
     id: leg.tripId,
     tripId: leg.tripId,
     number: leg.tripShortName || entry?.number || "",
-    category: "FL5",
-    categoryName: "Lazio",
-    routeId,
+    category: line.category,
+    categoryName: line.categoryName,
+    routeId: line.id,
     from: stationDisplayName(leg.from),
     to: stationDisplayName(leg.to),
     origin: stationDisplayName(leg.from),

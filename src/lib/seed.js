@@ -4,7 +4,7 @@ import {
   isReportActive,
   optionsForType,
 } from "./quickReports.js";
-import { FL5_ROUTE } from "./fl5.js";
+import { FL5_ROUTE, RAIL_LINES, getRailLineForNames } from "./fl5.js";
 
 export const STATE_VERSION = 4;
 export const STATE_KEY = "cotreno:v4";
@@ -49,7 +49,7 @@ const NORMAL_COMMENTS = [
   "Tutto regolare, si parte.",
   "Controllate il binario, a volte cambia all'ultimo.",
   "C'è un po' di confusione in stazione ma il treno è confermato.",
-  "Confermo, oggi la FL5 viaggia bene.",
+  "Confermo, oggi il treno viaggia bene.",
   "Poco affollamento, si trova posto facilmente.",
   "Le porte si aprono solo sul lato giusto, fate attenzione.",
 ];
@@ -355,44 +355,44 @@ function seedTrainContent(train) {
   return { comments, reports };
 }
 
-function seedRouteContent() {
-  const seed = stableHash(FL5_ROUTE.id);
+function seedRouteContent(line = FL5_ROUTE) {
+  const seed = stableHash(line.id);
   const now = Date.now();
   const conductor = pick(CONDUCTORS, seed + 5);
   const passengers = pickDistinct(PASSENGERS, seed + 9, 2);
   const comments = [
     makeComment({
-      id: "fl5-route-seed-c0",
+      id: `${line.id}-route-seed-c0`,
       authorId: conductor.id,
       authorName: conductor.name,
       authorLevel: conductor.level,
       isConductor: true,
       scope: "route",
       content:
-        "Circolazione regolare sulla FL5 Lazio. Seguite i display in stazione per eventuali aggiornamenti.",
+        `Circolazione regolare sulla linea ${line.label}. Seguite i display in stazione per eventuali aggiornamenti.`,
       createdAt: minutesAgo(9, now),
       upvotes: 13,
       downvotes: 1,
     }),
     makeComment({
-      id: "fl5-route-seed-c1",
+      id: `${line.id}-route-seed-c1`,
       authorId: passengers[0].id,
       authorName: passengers[0].name,
       authorLevel: passengers[0].level,
       scope: "route",
       content:
-        "Oggi la FL5 è abbastanza puntuale, almeno nella tratta Roma–Ladispoli.",
+        `Oggi la linea ${line.label} è abbastanza puntuale.`,
       createdAt: minutesAgo(14, now),
       upvotes: 6,
     }),
     makeComment({
-      id: "fl5-route-seed-c2",
+      id: `${line.id}-route-seed-c2`,
       authorId: passengers[1].id,
       authorName: passengers[1].name,
       authorLevel: passengers[1].level,
       scope: "route",
       content:
-        "Ricordatevi che in alcuni orari i treni sono più affollati verso Civitavecchia.",
+        "Ricordatevi che in alcuni orari i treni sono più affollati.",
       createdAt: minutesAgo(21, now),
       upvotes: 4,
     }),
@@ -404,17 +404,17 @@ function seedRouteContent() {
     comments,
     reports: [
       makeReport({
-        id: "fl5-route-seed-r-crowding-old",
+        id: `${line.id}-route-seed-r-crowding-old`,
         reportType: crowdingPrevious,
         authorId: passengers[0].id,
         authorName: passengers[0].name,
         authorLevel: passengers[0].level,
         createdAt: minutesAgo(38, now),
         removedAt: minutesAgo(8, now),
-        replacedBy: "fl5-route-seed-r-crowding",
+        replacedBy: `${line.id}-route-seed-r-crowding`,
       }),
       makeReport({
-        id: "fl5-route-seed-r-crowding",
+        id: `${line.id}-route-seed-r-crowding`,
         reportType: crowdingOption,
         authorId: passengers[0].id,
         authorName: passengers[0].name,
@@ -422,7 +422,7 @@ function seedRouteContent() {
         createdAt: minutesAgo(7, now),
       }),
       makeReport({
-        id: "fl5-route-seed-r-weather",
+        id: `${line.id}-route-seed-r-weather`,
         reportType: "rain",
         authorId: passengers[1].id,
         authorName: passengers[1].name,
@@ -430,7 +430,7 @@ function seedRouteContent() {
         createdAt: minutesAgo(11, now),
       }),
       makeReport({
-        id: "fl5-route-seed-r-conductor",
+        id: `${line.id}-route-seed-r-conductor`,
         reportType: "announcements_ok",
         authorId: conductor.id,
         authorName: conductor.name,
@@ -441,9 +441,47 @@ function seedRouteContent() {
   };
 }
 
-export function createInitialState({ profileName } = {}) {
-  const routeSeed = seedRouteContent();
+function ensureRoutes(state) {
+  const routes = RAIL_LINES.map((line) => ({ ...line }));
+  const routeComments = {};
+  const routeReports = {};
+  let changed = !state.seed?.route;
+
+  for (const line of RAIL_LINES) {
+    const existingComments = Array.isArray(state.routeComments?.[line.id])
+      ? state.routeComments[line.id].map(repairComment).filter(Boolean)
+      : [];
+    const existingReports = Array.isArray(state.routeReports?.[line.id])
+      ? state.routeReports[line.id].map(repairReport).filter(Boolean)
+      : [];
+
+    if (existingComments.length > 0 || existingReports.length > 0) {
+      routeComments[line.id] = existingComments;
+      routeReports[line.id] = existingReports;
+    } else {
+      const seed = seedRouteContent(line);
+      routeComments[line.id] = seed.comments;
+      routeReports[line.id] = seed.reports;
+      changed = true;
+    }
+  }
+
+  const hasAllRoutes = RAIL_LINES.every((line) =>
+    state.routes?.some((route) => route.id === line.id),
+  );
+  if (!changed && hasAllRoutes) return state;
+
   return {
+    ...state,
+    routes,
+    routeComments,
+    routeReports,
+    seed: { ...state.seed, route: true },
+  };
+}
+
+export function createInitialState({ profileName } = {}) {
+  return ensureRoutes({
     version: STATE_VERSION,
     profile: {
       name: profileName || DEFAULT_PROFILE_NAME,
@@ -451,13 +489,13 @@ export function createInitialState({ profileName } = {}) {
       rewardedUpvotes: [],
     },
     favorites: [],
-    routes: [FL5_ROUTE],
-    routeComments: { [FL5_ROUTE.id]: routeSeed.comments },
-    routeReports: { [FL5_ROUTE.id]: routeSeed.reports },
+    routes: [],
+    routeComments: {},
+    routeReports: {},
     trains: [],
     users: SAMPLE_USERS,
-    seed: { own: false, route: true },
-  };
+    seed: { own: false, route: false },
+  });
 }
 
 function readLegacyProfileName() {
@@ -531,45 +569,41 @@ function repairState(state) {
   const users = Array.isArray(state.users) ? state.users : SAMPLE_USERS;
   const trains = state.trains
     .filter((train) => train && typeof train.id === "string")
-    .map((train) => ({
-      ...train,
-      category: train.category || "FL5",
-      categoryName: train.categoryName || "Lazio",
-      routeId: FL5_ROUTE.id,
-      comments: Array.isArray(train.comments)
-        ? train.comments.map(repairComment).filter(Boolean)
-        : [],
-      reports: Array.isArray(train.reports)
-        ? train.reports.map(repairReport).filter(Boolean)
-        : [],
-      seeded: Boolean(train.seeded),
-    }));
-
-  const routeComments = {
-    [FL5_ROUTE.id]: Array.isArray(state.routeComments?.[FL5_ROUTE.id])
-      ? state.routeComments[FL5_ROUTE.id].map(repairComment).filter(Boolean)
-      : [],
-  };
-  const routeReports = {
-    [FL5_ROUTE.id]: Array.isArray(state.routeReports?.[FL5_ROUTE.id])
-      ? state.routeReports[FL5_ROUTE.id].map(repairReport).filter(Boolean)
-      : [],
-  };
-
-  if (
-    routeComments[FL5_ROUTE.id].length === 0 &&
-    routeReports[FL5_ROUTE.id].length === 0
-  ) {
-    const seed = seedRouteContent();
-    routeComments[FL5_ROUTE.id] = seed.comments;
-    routeReports[FL5_ROUTE.id] = seed.reports;
-  }
+    .filter(
+      (train) =>
+        !train.from ||
+        !train.to ||
+        String(train.from).trim().toUpperCase() !==
+          String(train.to).trim().toUpperCase(),
+    )
+    .map((train) => {
+      const line =
+        getRailLineForNames(
+          train.origin ?? train.from,
+          train.destination ?? train.to,
+        ) ??
+        RAIL_LINES.find((item) => item.id === train.routeId) ??
+        FL5_ROUTE;
+      return {
+        ...train,
+        category: line.category,
+        categoryName: line.categoryName,
+        routeId: line.id,
+        comments: Array.isArray(train.comments)
+          ? train.comments.map(repairComment).filter(Boolean)
+          : [],
+        reports: Array.isArray(train.reports)
+          ? train.reports.map(repairReport).filter(Boolean)
+          : [],
+        seeded: Boolean(train.seeded),
+      };
+    });
 
   const favorites = Array.isArray(state.favorites)
     ? state.favorites.filter((id) => typeof id === "string")
     : [];
 
-  return {
+  return ensureRoutes({
     version: STATE_VERSION,
     profile: {
       name:
@@ -582,16 +616,16 @@ function repairState(state) {
         : [],
     },
     favorites,
-    routes: [FL5_ROUTE],
-    routeComments,
-    routeReports,
+    routes: RAIL_LINES,
+    routeComments: state.routeComments ?? {},
+    routeReports: state.routeReports ?? {},
     trains,
     users,
     seed: {
       own: Boolean(state.seed?.own),
       route: Boolean(state.seed?.route),
     },
-  };
+  });
 }
 
 export function loadState() {
@@ -753,46 +787,19 @@ export function mergeLiveTrains(state, incomingTrains) {
   }
 
   let next = changed ? { ...state, trains: nextTrains } : state;
-
-  if (!next.seed.route) {
-    const routeSeed = seedRouteContent();
-    next = {
-      ...next,
-      routes: [FL5_ROUTE],
-      routeComments: {
-        ...next.routeComments,
-        [FL5_ROUTE.id]:
-          next.routeComments?.[FL5_ROUTE.id]?.length
-            ? next.routeComments[FL5_ROUTE.id]
-            : routeSeed.comments,
-      },
-      routeReports: {
-        ...next.routeReports,
-        [FL5_ROUTE.id]:
-          next.routeReports?.[FL5_ROUTE.id]?.length
-            ? next.routeReports[FL5_ROUTE.id]
-            : routeSeed.reports,
-      },
-      seed: { ...next.seed, route: true },
-    };
-  }
+  next = ensureRoutes(next);
 
   return seedOwnContent(next);
 }
 
 export function ensureInitialSeed(state) {
-  return seedOwnContent({
-    ...state,
-    routes: state.routes?.length ? state.routes : [FL5_ROUTE],
-    routeComments: state.routeComments ?? {
-      [FL5_ROUTE.id]: seedRouteContent().comments,
-    },
-    routeReports: state.routeReports ?? {
-      [FL5_ROUTE.id]: seedRouteContent().reports,
-    },
-    users: state.users ?? SAMPLE_USERS,
-    seed: state.seed ?? { own: false },
-  });
+  return seedOwnContent(
+    ensureRoutes({
+      ...state,
+      users: state.users ?? SAMPLE_USERS,
+      seed: state.seed ?? { own: false, route: false },
+    }),
+  );
 }
 
 export function getSampleUser(userId) {

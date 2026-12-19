@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": {
-      "home": "CoTreno — FL5 Lazio in tempo reale",
+      "home": "CoTreno — FL5 e regionali del Lazio in tempo reale",
       "train": "{{category}} {{number}} · CoTreno",
       "trainNotFound": "Treno non trovato · CoTreno",
       "favorites": "Treni seguiti · CoTreno",
@@ -10,7 +10,7 @@
       "userNotFound": "Profilo non trovato · CoTreno"
     },
     "description": {
-      "home": "FL5 Lazio: partenze reali da Roma Termini a Civitavecchia, quick report, thread e profili della community. Dati treni: Transitous, BusOne e Trenitalia.",
+      "home": "FL5 e regionali del Lazio: partenze reali da Roma Termini a Civitavecchia, Pisa e Grosseto, quick report, thread e profili della community. Dati treni: Transitous, BusOne e Trenitalia.",
       "train": "Thread di {{category}} {{number}} da {{from}} a {{to}}: aggiornamenti reali, quick report, voti e commenti della community.",
       "favorites": "I treni che segui su CoTreno, con i loro thread e aggiornamenti.",
       "profile": "Il tuo profilo CoTreno: livello, XP, quick report, upvote e preferenze.",
@@ -65,10 +65,10 @@
   },
   "home": {
     "profileAria": "Profilo di {{name}}, livello {{level}}",
-    "eyebrow": "FL5 Lazio · community live",
-    "heroLine1": "La FL5,",
+    "eyebrow": "FL5 e regionali · community live",
+    "heroLine1": "FL5 e regionali,",
     "heroLine2": "in tempo reale.",
-    "subtitle": "Partenze reali e aggiornamenti della community sulla Roma–Civitavecchia.",
+    "subtitle": "Partenze reali sulla Roma–Civitavecchia e oltre, con gli aggiornamenti della community.",
     "search": {
       "placeholder": "Cerca numero o destinazione…",
       "aria": "Cerca un treno per numero o destinazione",
@@ -81,7 +81,7 @@
       "delayed": "in ritardo",
       "comments": "commenti"
     },
-    "kicker": "Oggi sulla FL5",
+    "kicker": "Oggi sulla linea",
     "title": "Prossime partenze",
     "trainsAria_one": "{{count}} treno",
     "trainsAria_other": "{{count}} treni",
@@ -89,23 +89,23 @@
     "empty": {
       "noFavoritesTitle": "Nessun treno seguito",
       "noResultsTitle": "Nessun treno trovato",
-      "noTrainsTitle": "Nessuna partenza FL5",
+      "noTrainsTitle": "Nessuna partenza",
       "noFavoritesBody": "Tocca la stella su un treno per ritrovarlo qui.",
       "searchBody": "Prova con un altro numero di treno o una stazione diversa.",
       "filterBody": "Nessun treno corrisponde a questo filtro al momento.",
-      "noTrainsBody": "In questo momento non ci sono treni FL5 in partenza da questa stazione.",
+      "noTrainsBody": "In questo momento non ci sono treni in partenza da questa stazione.",
       "resetSearch": "Azzera ricerca e filtri",
       "showAll": "Mostra tutti i treni"
     },
     "station": {
-      "label": "Stazione FL5",
-      "aria": "Scegli la stazione FL5"
+      "label": "Stazione",
+      "aria": "Scegli la stazione"
     },
     "live": {
       "refresh": "Aggiorna",
       "refreshing": "Aggiornamento…",
       "updated": "Aggiornato {{time}}",
-      "loading": "Caricamento dei treni FL5…",
+      "loading": "Caricamento dei treni…",
       "error": "Impossibile caricare i dati reali dei treni. Riprova.",
       "errorTitle": "Dati treni non disponibili",
       "errorShort": "Errore di aggiornamento",
@@ -118,6 +118,7 @@
   "trainCard": {
     "openThreadAria": "Apri il thread di {{category}} {{number}}, da {{from}} a {{to}}",
     "departureIn": "Partenza tra {{count}} min",
+    "departureInLong": "Partenza tra {{duration}}",
     "delayChip": "+{{minutes}} min",
     "platformShort": "Bin. {{platform}}",
     "removeFavoriteAria": "Rimuovi {{category}} {{number}} dai seguiti",
@@ -200,13 +201,37 @@
       "label": "Tutto regolare",
       "message": "Tutto regolare, nessun ritardo."
     },
+    "delay10": {
+      "label": "Ritardo 10 min",
+      "message": "Il treno è in ritardo di circa 10 minuti."
+    },
+    "cancelled": {
+      "label": "Treno soppresso",
+      "message": "Il treno è stato soppresso."
+    },
+    "onBoard": {
+      "label": "Sono a bordo",
+      "message": "Sono a bordo del treno."
+    },
+    "arriving": {
+      "label": "In arrivo",
+      "message": "Il treno è in arrivo."
+    },
     "veryCrowded": {
       "label": "Molto affollato",
       "message": "C'è molto affollamento."
     },
+    "standing": {
+      "label": "Si viaggia in piedi",
+      "message": "C'è molta gente, si viaggia in piedi."
+    },
     "seatsAvailable": {
       "label": "Posti liberi",
       "message": "Ci sono posti liberi, si viaggia bene."
+    },
+    "clearAnnouncements": {
+      "label": "Annunci chiari",
+      "message": "Gli annunci in stazione sono chiari."
     },
     "platformChanged": {
       "label": "Binario cambiato",
@@ -230,9 +255,6 @@
     "quickReportAllTypes": "Tutte",
     "quickReportTypesAria": "Tipo di segnalazione",
     "quickReportActiveTitle": "{{label}}: già attiva per te",
-    "quickReportPage": "Pagina {{current}} di {{total}}",
-    "quickReportPrev": "Pagina precedente",
-    "quickReportNext": "Pagina successiva",
     "quickReportXpHint": "XP solo per la prima azione di ogni tipo in questo thread.",
     "xpAlreadyEarned": "XP già ottenuta",
     "quickReportSentTitle": "Hai già inviato questo quick report da poco",
@@ -265,6 +287,7 @@
   },
   "train": {
     "scheduledChip": "Programmato",
+    "boardContext": "Dal tabellone di {{station}}: partenza {{time}}",
     "backAria": "Torna ai treni",
     "favoriteRemoveAria": "Rimuovi il treno dai seguiti",
     "favoriteAddAria": "Segui il treno",
@@ -282,6 +305,7 @@
     "durationMinutes": "{{minutes}}m",
     "nextStopCaption": "Prossima fermata: {{stop}}",
     "departureInCaption": "Partenza tra {{count}} min",
+    "departureInCaptionLong": "Partenza tra {{duration}}",
     "cancelledService": "Circolazione soppressa",
     "cancelledChip": "Treno soppresso",
     "delayChip": "+{{minutes}} min di ritardo",

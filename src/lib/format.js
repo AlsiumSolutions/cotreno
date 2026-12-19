@@ -14,6 +14,10 @@ const LOCALE_TAGS = {
   en: "en-GB",
 };
 
+// Gli orari ferroviari sono sempre quelli italiani, anche se il dispositivo
+// dell'utente si trova in un altro fuso.
+const TRAIN_TIME_ZONE = "Europe/Rome";
+
 const formatterCache = new Map();
 
 function localeTag(language) {
@@ -31,7 +35,18 @@ function cachedFormatter(key, factory) {
 function dateTimeFormatter(locale, options) {
   return cachedFormatter(
     `datetime:${locale}:${JSON.stringify(options)}`,
-    () => new Intl.DateTimeFormat(locale, options),
+    () =>
+      new Intl.DateTimeFormat(locale, {
+        timeZone: TRAIN_TIME_ZONE,
+        ...options,
+      }),
+  );
+}
+
+function relativeFormatterFor(locale) {
+  return cachedFormatter(
+    `relative:${locale}`,
+    () => new Intl.RelativeTimeFormat(locale, { numeric: "auto" }),
   );
 }
 
@@ -64,10 +79,7 @@ export function timeAgo(value, language = "it", now = Date.now()) {
   if (Number.isNaN(timestamp)) return "";
 
   const locale = localeTag(language);
-  const relativeFormatter = cachedFormatter(
-    `relative:${locale}`,
-    () => new Intl.RelativeTimeFormat(locale, { numeric: "auto" }),
-  );
+  const relativeFormatter = relativeFormatterFor(locale);
   const diff = Math.max(0, now - timestamp);
   const minutes = Math.floor(diff / 60_000);
 
@@ -84,6 +96,39 @@ export function timeAgo(value, language = "it", now = Date.now()) {
     day: "numeric",
     month: "short",
   }).format(date);
+}
+
+/**
+ * Etichetta relativa per il giorno di una corsa: vuota se è oggi (ora
+ * italiana), "domani" se è il giorno successivo, altrimenti il giorno
+ * relativo localizzato.
+ */
+export function formatRelativeDay(value, language = "it", now = Date.now()) {
+  if (value === null || value === undefined || value === "") return "";
+  const date = new Date(value);
+  const current = new Date(now);
+  if (Number.isNaN(date.getTime()) || Number.isNaN(current.getTime())) return "";
+
+  const dayKeyFormatter = cachedFormatter(
+    "day-key",
+    () =>
+      new Intl.DateTimeFormat("en-CA", {
+        timeZone: TRAIN_TIME_ZONE,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }),
+  );
+  const targetKey = dayKeyFormatter.format(date);
+  const currentKey = dayKeyFormatter.format(current);
+  if (targetKey === currentKey) return "";
+
+  const dayDifference = Math.round(
+    (Date.parse(`${targetKey}T00:00:00Z`) -
+      Date.parse(`${currentKey}T00:00:00Z`)) /
+      86_400_000,
+  );
+  return relativeFormatterFor(localeTag(language)).format(dayDifference, "day");
 }
 
 export function minutesUntil(value, now = Date.now()) {

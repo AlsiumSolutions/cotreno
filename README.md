@@ -1,22 +1,27 @@
 # CoTreno
 
-**Il Waze dei treni.** Un'app mobile-first per seguire la **FL5 Lazio** in
-tempo reale, condividere quick report e aggiornamenti, guadagnare XP e
-crescere di livello.
+**Il Waze dei treni.** Un'app mobile-first per seguire la **FL5 Lazio** e le
+linee regionali che passano per Ladispoli-Cerveteri in tempo reale,
+condividere quick report e aggiornamenti, guadagnare XP e crescere di livello.
 
 **Online:** <https://alsiumsolutions.github.io/cotreno/>  
 **Repository:** <https://github.com/AlsiumSolutions/cotreno>
 
-![CoTreno — home FL5](docs/preview-home.png)
+![CoTreno — home FL5 e regionali](docs/preview-home.png)
 
 ## Funzionalità
 
-- **FL5 Lazio in tempo reale**: tabellone con i prossimi treni regionali
-  Roma Termini ↔ Civitavecchia, selezionatore tra 13 stazioni, ricerca,
-  filtri per direzione/ritardo/soppressione/preferiti e aggiornamento manuale.
-- **Quick report per tipo e in pagine**: 36 azioni in 5 tipi
+- **FL5 e regionali in tempo reale**: tabellone con FL5, regionali
+  Roma–Pisa e Roma–Grosseto (incluse le corse FL5 che terminano a Tiburtina o
+  partono da Tuscolana), selezionatore tra 13 stazioni, ricerca, filtri per
+  direzione/ritardo/soppressione/preferiti e aggiornamento manuale.
+- **Orari sempre in ora italiana**: anche se il dispositivo è in un altro fuso,
+  le partenze e gli arrivi restano quelli italiani. Il giorno relativo appare
+  per le corse oltre la mezzanotte e il countdown usa ore e minuti.
+- **Quick report per tipo, scorrevoli**: 36 azioni in 5 tipi
   (*Affollamento*, *Puntualità*, *Meteo*, *Servizi*, *Informazioni*), con
-  etichette, icone e contatori. Le azioni sono divise in pagine da 6.
+  etichette, icone e contatori. Le azioni scorrono orizzontalmente, senza
+  pagine.
 - **Sostituzione con storico**: se scegli un'altra azione dello stesso tipo
   per lo stesso treno o tratta, la tua precedente viene sostituita. Le azioni
   sostituite restano nello storico del profilo, insieme a quelle attive.
@@ -24,12 +29,12 @@ crescere di livello.
   rapida di ogni tipo su un treno o una tratta. Le azioni successive restano
   pubblicabili ma senza XP.
 - **Thread del treno e della tratta**: commenti sul singolo treno o sull'intera
-  FL5, con messaggi rapidi preimpostati e accesso ai profili pubblici.
+  linea, con 12 messaggi rapidi preimpostati e accesso ai profili pubblici.
 - **Profili pubblici**: da ogni commento apri il profilo dell'autore. Il
   profilo mostra livello, statistiche e le ultime segnalazioni, comprese quelle
   sostituite.
 - **Community di esempio**: 20 utenti di esempio (di cui 2 capotreno) con
-  commenti e quick report collegati ai treni reali della FL5.
+  commenti e quick report collegati ai treni reali delle linee coperte.
 - **Voti e priorità**: upvote e downvote sono reversibili. La priorità nel
   thread è `punteggio + livello`; i capotreno restano sempre in cima.
 - **Capotreno autenticato**: per pubblicare come capotreno serve un codice.
@@ -39,7 +44,7 @@ crescere di livello.
   livello e sbloccano nuovi titoli. Il profilo mostra anche upvote ricevuti e
   dati.
 - **Commenti progressivi**: prima del livello 4 si pubblicano solo quick report
-  e messaggi rapidi preimpostati (6). Dal livello 4 si sbloccano i commenti
+  e messaggi rapidi preimpostati (12). Dal livello 4 si sbloccano i commenti
   liberi. I capotreno autenticati possono scrivere subito.
 - **Tema scuro e tema chiaro**: il tema scuro è quello predefinito; dal profilo
   si passa al tema chiaro con un interruttore.
@@ -57,6 +62,8 @@ crescere di livello.
 - **Altro**: nickname, link condivisibili, copia del link e aggiornamenti con
   orari e fermate.
 
+![CoTreno — tabellone Ladispoli-Cerveteri con FL5, Roma–Pisa e Roma–Grosseto](docs/preview-ladispoli.png)
+
 ## Dati treni, fonti e limiti
 
 I dati arrivano dall'API pubblica di [Transitous](https://transitous.org/),
@@ -68,15 +75,18 @@ nuovi del tabellone.
 - **Attribuzione**: i crediti a Transitous, BusOne/Trenitalia e OpenStreetMap
   sono visibili nel footer della home e nella scheda informativa.
 - **Contatto**: il link al repository GitHub è nel footer della home.
-- **Stazioni FL5 coperte**: Roma Termini, Roma Tuscolana, Roma Ostiense, Roma
+- **Stazioni coperte**: Roma Termini, Roma Tuscolana, Roma Ostiense, Roma
   Trastevere, Roma San Pietro, Roma Aurelia, Maccarese-Fregene, Torre in
   Pietra-Palidoro, Ladispoli-Cerveteri, Marina di Cerveteri, Santa Severa,
   Santa Marinella e Civitavecchia.
 - **Tempo reale**: in alcuni orari (soprattutto di notte o per corse lontane)
   Transitous restituisce solo l'orario programmato. In quel caso l'app mostra
   **Programmato** invece di **In orario**.
+- **Linee coperte**: FL5 Lazio e tutte le linee regionali che passano per
+  Ladispoli-Cerveteri: Roma–Pisa, Roma–Grosseto e le corse FL5 con capolinea
+  Tiburtina/Tuscolana.
 - **Limiti dei dati**: il binario non è presente nei dati Transitous testati;
-  Italo non è incluso. I treni mostrati sono corse regionali FL5.
+  Italo non è incluso. I treni mostrati sono corse regionali.
 
 Riferimenti: [fonti Transitous](https://transitous.org/sources/),
 [OpenStreetMap](https://www.openstreetmap.org/copyright).
@@ -93,7 +103,7 @@ Apri l'URL mostrato da Vite (di default `http://localhost:5173`).
 ```bash
 npm run build     # build di produzione in dist/
 npm run preview   # anteprima della build
-npm test          # test di moderazione, antispam, livelli, seed, FL5 e i18n
+npm test          # test di moderazione, antispam, livelli, seed, linee e i18n
 ```
 
 ## Codice capotreno
@@ -174,7 +184,7 @@ La configurazione è in `vercel.json`.
 
 ```text
 src/
-  App.jsx                  # routing, stato, XP, voti, dati live FL5, accesso capotreno e tema
+  App.jsx                  # routing, stato, XP, voti, dati live, accesso capotreno e tema
   components/              # viste, card, composer, thread, profili, sheet e crediti
   i18n/
     index.js               # configurazione i18next e lingue supportate
@@ -182,7 +192,7 @@ src/
       it.json              # stringhe italiane
       en.json              # stringhe inglesi
   lib/
-    fl5.js                 # stazioni, API Transitous e normalizzazione corse FL5
+    fl5.js                 # stazioni, API Transitous e normalizzazione corse regionali
     seed.js                # community di esempio collegata ai treni reali
     quickReports.js        # 36 azioni in 5 tipi, conteggi e sostituzione
     presetMessages.js      # messaggi rapidi per i livelli bassi
@@ -197,6 +207,7 @@ tests/
   logic.test.mjs
 docs/
   preview-home.png
+  preview-ladispoli.png
   preview-thread.png
   preview-profile.png
   preview-light.png

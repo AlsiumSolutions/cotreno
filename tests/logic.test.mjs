@@ -40,7 +40,14 @@ import {
   isReportActive,
   replaceActiveReportsOfType,
 } from "../src/lib/quickReports.js";
-import { isFl5StopTime, isFl5TripLeg } from "../src/lib/fl5.js";
+import {
+  getRailLineForNames,
+  isFl5StopTime,
+  isFl5TripLeg,
+  isSupportedStopTime,
+  isSupportedTripLeg,
+} from "../src/lib/fl5.js";
+import { formatRelativeDay, formatTime } from "../src/lib/format.js";
 import {
   PRESET_MESSAGES,
   getPresetMessage,
@@ -424,9 +431,9 @@ test("quick report: 36 opzioni in 5 tipi, conteggi attivi e sostituzione", () =>
   assert.equal(replaced.find((item) => item.id === "r4").removedAt, undefined);
 });
 
-test("messaggi rapidi: sei preimpostati e nessun testo bloccato", () => {
-  assert.equal(PRESET_MESSAGES.length, 6);
-  assert.equal(new Set(PRESET_MESSAGES.map((preset) => preset.id)).size, 6);
+test("messaggi rapidi: dodici preimpostati e nessun testo bloccato", () => {
+  assert.equal(PRESET_MESSAGES.length, 12);
+  assert.equal(new Set(PRESET_MESSAGES.map((preset) => preset.id)).size, 12);
   assert.equal(
     getPresetMessage("tutto-regolare").messageKey,
     "presets.allRegular.message",
@@ -477,8 +484,10 @@ test("community FL5: seed iniziale, statistiche e report sostituiti", () => {
   const comments = getAllComments(state);
   const reports = getAllQuickReports(state);
 
-  assert.equal(state.routes.length, 1);
+  assert.equal(state.routes.length, 3);
   assert.equal(state.routes[0].id, "fl5-lazio");
+  assert.ok(state.routes.some((route) => route.id === "roma-pisa"));
+  assert.ok(state.routes.some((route) => route.id === "roma-grosseto"));
   assert.equal(state.seed.own, true);
   assert.equal(stats.textComments, 3);
   assert.equal(stats.quickReports, 3);
@@ -497,6 +506,10 @@ test("community FL5: seed iniziale, statistiche e report sostituiti", () => {
   assert.ok(state.trains.some((train) => train.status === "soppresso"));
   assert.ok(state.routeComments["fl5-lazio"].length > 0);
   assert.ok(state.routeReports["fl5-lazio"].length > 0);
+  assert.ok(state.routeComments["roma-pisa"].length > 0);
+  assert.ok(state.routeReports["roma-pisa"].length > 0);
+  assert.ok(state.routeComments["roma-grosseto"].length > 0);
+  assert.ok(state.routeReports["roma-grosseto"].length > 0);
   assert.ok(reports.every((report) => getQuickReport(report.reportType)));
   assert.ok(reports.some((report) => report.removedAt && report.replacedBy));
   assert.ok(
@@ -587,7 +600,7 @@ test("community FL5: il merge non duplica contenuti e aggiorna i dati live", () 
   assert.equal(getProfileStats(extended).textComments, 3);
 });
 
-test("FL5: vengono accettate solo le corse regionali Roma–Civitavecchia", () => {
+test("linee: vengono accettate FL5 e regionali Roma–Pisa/Roma–Grosseto", () => {
   const regional = {
     mode: "REGIONAL_RAIL",
     tripFrom: { name: "CIVITAVECCHIA" },
@@ -597,6 +610,36 @@ test("FL5: vengono accettate solo le corse regionali Roma–Civitavecchia", () =
   assert.equal(isFl5StopTime({ ...regional, mode: "HIGHSPEED_RAIL" }), false);
   assert.equal(
     isFl5StopTime({ ...regional, tripTo: { name: "MILANO CENTRALE" } }),
+    false,
+  );
+  const pisa = {
+    mode: "REGIONAL_RAIL",
+    tripFrom: { name: "PISA CENTRALE" },
+    tripTo: { name: "ROMA TERMINI" },
+  };
+  const grosseto = {
+    mode: "REGIONAL_RAIL",
+    tripFrom: { name: "GROSSETO" },
+    tripTo: { name: "ROMA TERMINI" },
+  };
+  assert.equal(isFl5StopTime(pisa), false);
+  assert.equal(isSupportedStopTime(pisa), true);
+  assert.equal(isSupportedStopTime(grosseto), true);
+  assert.equal(getRailLineForNames("PISA CENTRALE", "ROMA TERMINI").id, "roma-pisa");
+  assert.equal(getRailLineForNames("GROSSETO", "ROMA TERMINI").id, "roma-grosseto");
+  assert.equal(getRailLineForNames("ROMA TERMINI", "PISA CENTRALE").id, "roma-pisa");
+  assert.equal(
+    isSupportedTripLeg({
+      from: { name: "PISA CENTRALE" },
+      to: { name: "ROMA TERMINI" },
+    }),
+    true,
+  );
+  assert.equal(
+    isSupportedTripLeg({
+      from: { name: "MILANO CENTRALE" },
+      to: { name: "LECCE" },
+    }),
     false,
   );
   assert.equal(
@@ -610,6 +653,21 @@ test("FL5: vengono accettate solo le corse regionali Roma–Civitavecchia", () =
   assert.equal(
     isFl5TripLeg({ from: { name: "CIVITAVECCHIA" }, to: { name: "CIVITAVECCHIA" } }),
     false,
+  );
+});
+
+test("orari: ora italiana e giorno relativo", () => {
+  assert.equal(formatTime("2026-12-19T05:42:00.000Z", "it"), "06:42");
+  assert.equal(formatTime("2026-12-19T05:42:00.000Z", "en"), "06:42");
+  const now = Date.parse("2026-12-19T04:00:00.000Z");
+  assert.equal(formatRelativeDay("2026-12-19T05:42:00.000Z", "it", now), "");
+  assert.equal(
+    formatRelativeDay("2026-12-20T05:42:00.000Z", "it", now),
+    "domani",
+  );
+  assert.equal(
+    formatRelativeDay("2026-12-20T05:42:00.000Z", "en", now),
+    "tomorrow",
   );
 });
 

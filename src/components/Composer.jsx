@@ -1,7 +1,5 @@
 import { useId, useState } from "react";
 import {
-  ChevronLeft,
-  ChevronRight,
   LockKeyhole,
   Pin,
   Send,
@@ -21,7 +19,6 @@ import { containsOffensiveLanguage } from "../lib/moderation";
 import { PRESET_MESSAGES } from "../lib/presetMessages";
 import {
   QUICK_REPORTS,
-  QUICK_REPORT_PAGE_SIZE,
   QUICK_REPORT_TYPES,
 } from "../lib/quickReports";
 import { detectSpamContent } from "../lib/spam";
@@ -47,7 +44,6 @@ export default function Composer({
   const { t } = useTranslation();
   const [text, setText] = useState("");
   const [quickType, setQuickType] = useState("all");
-  const [quickPage, setQuickPage] = useState(0);
   const fieldId = useId();
   const trimmed = text.trim();
   const isConductor = role === "conductor";
@@ -76,15 +72,6 @@ export default function Composer({
     quickType === "all"
       ? QUICK_REPORTS
       : QUICK_REPORTS.filter((report) => report.type === quickType);
-  const quickPageCount = Math.max(
-    1,
-    Math.ceil(quickOptions.length / QUICK_REPORT_PAGE_SIZE),
-  );
-  const safeQuickPage = Math.min(quickPage, quickPageCount - 1);
-  const visibleQuickOptions = quickOptions.slice(
-    safeQuickPage * QUICK_REPORT_PAGE_SIZE,
-    safeQuickPage * QUICK_REPORT_PAGE_SIZE + QUICK_REPORT_PAGE_SIZE,
-  );
   const hasUnrewardedQuickType =
     quickType === "all"
       ? QUICK_REPORT_TYPES.some(
@@ -95,7 +82,6 @@ export default function Composer({
 
   const selectQuickType = (nextType) => {
     setQuickType(nextType);
-    setQuickPage(0);
   };
 
   const handleSubmit = (event) => {
@@ -209,43 +195,11 @@ export default function Composer({
             </button>
           ))}
         </div>
-        {quickPageCount > 1 && (
-          <div className="quick-report-pager">
-            <button
-              type="button"
-              className="quick-report-pager__btn"
-              disabled={safeQuickPage === 0}
-              aria-label={t("composer.quickReportPrev")}
-              onClick={() =>
-                setQuickPage((page) => Math.max(0, page - 1))
-              }
-            >
-              <ChevronLeft size={14} aria-hidden="true" />
-            </button>
-            <span>
-              {t("composer.quickReportPage", {
-                current: safeQuickPage + 1,
-                total: quickPageCount,
-              })}
-            </span>
-            <button
-              type="button"
-              className="quick-report-pager__btn"
-              disabled={safeQuickPage >= quickPageCount - 1}
-              aria-label={t("composer.quickReportNext")}
-              onClick={() =>
-                setQuickPage((page) => Math.min(quickPageCount - 1, page + 1))
-              }
-            >
-              <ChevronRight size={14} aria-hidden="true" />
-            </button>
-          </div>
-        )}
         <p className="quick-report-hint">
           {t("composer.quickReportXpHint")}
         </p>
-        <div className="quick-report-grid">
-          {visibleQuickOptions.map((report) => {
+        <div className="quick-report-scroll" key={quickType}>
+          {quickOptions.map((report) => {
             const active = activeQuickReportIds?.has(report.id);
             const count = quickReportCounts?.[report.id] ?? 0;
             const label = t(report.labelKey);
