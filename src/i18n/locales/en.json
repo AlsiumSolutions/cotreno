@@ -1,21 +1,25 @@
 {
   "meta": {
     "title": {
-      "home": "CoTreno — Your train, in real time",
+      "home": "CoTreno — FL5 Lazio in real time",
       "train": "{{category}} {{number}} · CoTreno",
       "trainNotFound": "Train not found · CoTreno",
       "favorites": "Followed trains · CoTreno",
-      "profile": "Profile · CoTreno"
+      "profile": "Profile · CoTreno",
+      "user": "{{name}} · CoTreno",
+      "userNotFound": "Profile not found · CoTreno"
     },
     "description": {
-      "home": "CoTreno: quick reports, threads for every train and route, voting, levels and authenticated conductors.",
-      "train": "Thread for {{category}} {{number}} from {{from}} to {{to}}: updates, quick reports, votes and community comments.",
+      "home": "FL5 Lazio: live departures from Roma Termini to Civitavecchia, quick reports, threads and community profiles. Train data: Transitous, BusOne and Trenitalia.",
+      "train": "Thread for {{category}} {{number}} from {{from}} to {{to}}: live updates, quick reports, votes and community comments.",
       "favorites": "The trains you follow on CoTreno, with their threads and updates.",
       "profile": "Your CoTreno profile: level, XP, quick reports, upvotes and preferences.",
-      "notFound": "The train you are looking for is not available on CoTreno."
+      "notFound": "The train you are looking for is not available on CoTreno.",
+      "user": "Public profile of {{name}} on CoTreno: level, comments and latest reports."
     }
   },
   "common": {
+    "back": "Go back",
     "close": "Close",
     "cancel": "Cancel",
     "save": "Save",
@@ -46,10 +50,13 @@
     "inTransit": "On the move",
     "departing": "Departing",
     "cancelled": "Cancelled",
-    "onTime": "On time"
+    "onTime": "On time",
+    "arrived": "Arrived"
   },
   "filters": {
     "all": "All",
+    "towardRome": "To Rome",
+    "towardCivitavecchia": "To Civitavecchia",
     "inTransit": "On the move",
     "delayed": "Delayed",
     "departing": "Departing",
@@ -58,34 +65,53 @@
   },
   "home": {
     "profileAria": "{{name}}'s profile, level {{level}}",
-    "eyebrow": "Community live",
-    "heroLine1": "Your train,",
+    "eyebrow": "FL5 Lazio · live community",
+    "heroLine1": "The FL5,",
     "heroLine2": "in real time.",
-    "subtitle": "Delays, platforms and tips from people already on board.",
+    "subtitle": "Live departures and community updates on the Rome–Civitavecchia line.",
     "search": {
-      "placeholder": "Search train number or station…",
-      "aria": "Search for a train by number, route or category",
+      "placeholder": "Search train number or destination…",
+      "aria": "Search for a train by number or destination",
       "clearAria": "Clear search"
     },
     "statsAria": "Network summary",
     "stats": {
       "inTransit": "on the move",
+      "departing": "departing",
       "delayed": "delayed",
       "comments": "comments"
     },
-    "kicker": "Today on the network",
-    "title": "Trains to follow",
+    "kicker": "Today on FL5",
+    "title": "Next departures",
     "trainsAria_one": "{{count}} train",
     "trainsAria_other": "{{count}} trains",
     "filtersAria": "Filter trains",
     "empty": {
       "noFavoritesTitle": "No followed trains",
       "noResultsTitle": "No trains found",
+      "noTrainsTitle": "No FL5 departures",
       "noFavoritesBody": "Tap the star on a train to find it here.",
       "searchBody": "Try another train number or a different station.",
       "filterBody": "No trains match this filter right now.",
+      "noTrainsBody": "There are no FL5 trains departing from this station right now.",
       "resetSearch": "Clear search and filters",
       "showAll": "Show all trains"
+    },
+    "station": {
+      "label": "FL5 station",
+      "aria": "Choose the FL5 station"
+    },
+    "live": {
+      "refresh": "Refresh",
+      "refreshing": "Refreshing…",
+      "updated": "Updated {{time}}",
+      "loading": "Loading FL5 trains…",
+      "error": "Could not load live train data. Try again.",
+      "errorTitle": "Train data unavailable",
+      "errorShort": "Update error",
+      "detailsUnavailable": "Train details are unavailable right now.",
+      "retry": "Try again",
+      "stale": "Data may be stale: you might be offline."
     },
     "tip": "Quick reports and upvotes help you level up."
   },
@@ -120,13 +146,50 @@
     "heading": "Try again from the board",
     "body": "Community updates are in the train threads."
   },
+  "quickReportTypes": {
+    "crowding": "Crowding",
+    "punctuality": "Punctuality",
+    "weather": "Weather",
+    "services": "Services",
+    "info": "Information"
+  },
   "quickReports": {
-    "crowded": "Crowded",
-    "delay": "Delayed",
-    "cancelled": "Cancelled",
-    "on_time": "On time",
     "seats": "Free seats",
-    "platform_change": "Platform changed"
+    "good_ride": "Comfortable ride",
+    "crowded": "Crowded",
+    "very_crowded": "Very crowded",
+    "standing": "Standing room only",
+    "full_carriage": "Full carriage",
+    "on_time": "On time",
+    "delay_5": "5 min delay",
+    "delay_10": "10 min delay",
+    "delay_20": "20 min delay",
+    "delay_30_plus": "Over 30 min delay",
+    "cancelled": "Cancelled",
+    "sunny": "Sunny",
+    "rain": "Rain",
+    "snow": "Snow",
+    "fog": "Fog",
+    "wind": "Strong wind",
+    "hot": "Intense heat",
+    "cold": "Intense cold",
+    "wifi_ok": "Wi-Fi works",
+    "wifi_off": "Wi-Fi not working",
+    "power_ok": "Power sockets work",
+    "power_off": "Power sockets not working",
+    "toilet_ok": "Clean toilet",
+    "toilet_off": "Dirty toilet",
+    "bar_open": "Bar open",
+    "bar_closed": "Bar closed",
+    "ac_ok": "Air conditioning works",
+    "ac_broken": "Air conditioning broken",
+    "announcements_ok": "Clear announcements",
+    "no_announcements": "No announcements",
+    "displays_ok": "Displays working",
+    "displays_off": "Displays not working",
+    "platform_confirmed": "Platform confirmed",
+    "platform_changed": "Platform changed",
+    "staff_helpful": "Helpful staff"
   },
   "presets": {
     "confirmDelay": {
@@ -164,6 +227,14 @@
     "conductorHintTitle": "Your comments go to the top of the thread",
     "conductorHintBody": "above everyone else and whatever the score. Conductor access active.",
     "quickReportsTitle": "Quick report",
+    "quickReportAllTypes": "All",
+    "quickReportTypesAria": "Report type",
+    "quickReportActiveTitle": "{{label}}: already active for you",
+    "quickReportPage": "Page {{current}} of {{total}}",
+    "quickReportPrev": "Previous page",
+    "quickReportNext": "Next page",
+    "quickReportXpHint": "XP only for the first action of each type in this thread.",
+    "xpAlreadyEarned": "XP already earned",
     "quickReportSentTitle": "You already sent this quick report recently",
     "quickReportSendTitle_one": "{{label}}: 1 report. Tap to add yours.",
     "quickReportSendTitle_other": "{{label}}: {{count}} reports. Tap to add yours.",
@@ -193,6 +264,7 @@
     "punctuation": "excessive punctuation"
   },
   "train": {
+    "scheduledChip": "Scheduled",
     "backAria": "Back to trains",
     "favoriteRemoveAria": "Remove the train from followed trains",
     "favoriteAddAria": "Follow the train",
@@ -257,6 +329,7 @@
     "defaultAuthor": "User"
   },
   "comment": {
+    "openProfile": "Open {{name}}'s profile",
     "pinned": "Pinned to the top of the thread",
     "you": "You",
     "reportSpam": "Report spam",
@@ -292,6 +365,11 @@
         "upvoteReceived": "Upvote received",
         "upvoteGiven": "Upvote given"
       }
+    },
+    "reports": {
+      "kicker": "Reports",
+      "title": "Latest reports",
+      "description": "Your latest reports, including replaced ones."
     },
     "theme": {
       "kicker": "Appearance",
@@ -343,12 +421,12 @@
       "text": "You can update a single train or the whole route: route updates apply to every train on the connection."
     },
     "quickReportsSeparate": {
-      "title": "Separate quick reports",
-      "text": "Quick reports are counters in their own section: the number appears on the button and grows with each report. They don't end up in the comment thread."
+      "title": "Quick reports by type",
+      "text": "Quick reports are grouped by type and split into pages. The number on the button counts active reports. If you choose another option of the same type, your previous one is replaced but stays in your profile history."
     },
     "xpLevelsComments": {
       "title": "XP, levels and comments",
-      "text": "Comments, quick reports and upvotes grow your profile. Before level 4 you can publish quick messages and quick reports; free-text comments unlock at level 4. Authenticated conductors can write right away."
+      "text": "You earn XP for the first comment on a train or route and for the first quick action of each type. Later actions can still be published, but without XP. Quick reports and upvotes raise your level; before level 4 you can publish quick messages and quick reports, and free-text comments unlock at level 4. Authenticated conductors can write right away."
     },
     "moderation": {
       "title": "Moderation",
@@ -358,7 +436,7 @@
   "info": {
     "kicker": "Simple rules",
     "title": "How the thread works",
-    "callout": "Quick reports stay in their own section and not in the thread. To publish as conductor you need the dedicated code.",
+    "callout": "Quick reports stay in their own section and not in the thread. Train data is real and comes from Transitous / BusOne and Trenitalia. To publish as conductor you need the dedicated code.",
     "confirm": "Got it"
   },
   "auth": {
@@ -384,13 +462,19 @@
     "commentRateLimited_other": "Wait {{count}} seconds before publishing another comment.",
     "commentDuplicate": "You already published this message recently.",
     "commentPublished": "Comment published · +{{xp}} XP",
+    "commentPublishedNoXp": "Comment published.",
     "conductorCommentPublished": "Published as conductor · +{{xp}} XP",
+    "conductorCommentPublishedNoXp": "Published as conductor.",
     "presetPublished": "Quick message published · +{{xp}} XP",
+    "presetPublishedNoXp": "Quick message published.",
     "conductorPresetPublished": "Quick message published as conductor · +{{xp}} XP",
+    "conductorPresetPublishedNoXp": "Quick message published as conductor.",
     "quickReportDuplicate": "You already sent this quick report recently",
     "quickReportRateLimited_one": "Wait {{count}} second before sending another quick report.",
     "quickReportRateLimited_other": "Wait {{count}} seconds before sending another quick report.",
     "quickReportPublished": "Quick report: {{label}} · +{{xp}} XP",
+    "quickReportPublishedNoXp": "Quick report: {{label}}.",
+    "quickReportAlreadyActive": "This quick report is already active. Choose another option of the same type to replace it.",
     "ownSpamReport": "You can't report your own comment",
     "spamHidden": "Comment hidden as spam",
     "spamReported": "Spam report sent ({{count}}/{{threshold}})",
@@ -399,6 +483,30 @@
     "conductorLocked": "Conductor access deactivated",
     "linkCopied": "Train link copied",
     "linkCopyUnavailable": "Could not copy the link in this browser"
+  },
+  "reports": {
+    "empty": "No recent reports.",
+    "status": {
+      "active": "Active",
+      "replaced": "Replaced"
+    },
+    "replacedBy": "Replaced by {{label}}"
+  },
+  "userProfile": {
+    "eyebrow": "Public profile",
+    "statsAria": "{{name}}'s statistics",
+    "stats": {
+      "reports": "reports",
+      "activeReports": "active"
+    },
+    "reportsDescription": "{{name}}'s latest reports, including replaced ones.",
+    "notFoundTitle": "Profile not found",
+    "notFoundBody": "This user is not available."
+  },
+  "attribution": {
+    "data": "Train data:",
+    "note": "Trenitalia data via Transitous / BusOne. Non-commercial use.",
+    "contact": "Contact: GitHub"
   },
   "levels": {
     "titles": {

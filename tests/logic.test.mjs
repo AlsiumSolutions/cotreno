@@ -10,7 +10,7 @@ import {
   sortTrainsForBoard,
   statusKey,
 } from "../src/lib/thread.js";
-import { createSeedState } from "../src/lib/seed.js";
+import { createInitialState, mergeLiveTrains } from "../src/lib/seed.js";
 import {
   FREE_TEXT_MIN_LEVEL,
   LEVEL_TITLE_KEYS,
@@ -23,15 +23,24 @@ import {
 } from "../src/lib/levels.js";
 import {
   calculateXpFromContributions,
+  findUserRecord,
   getAllComments,
   getAllQuickReports,
   getProfileStats,
+  getRecentReportsForUser,
+  getUserStats,
 } from "../src/lib/profile.js";
 import {
   QUICK_REPORTS,
+  QUICK_REPORT_TYPES,
   countReportsByType,
   getQuickReport,
+  getQuickReportType,
+  hasUsedQuickReportType,
+  isReportActive,
+  replaceActiveReportsOfType,
 } from "../src/lib/quickReports.js";
+import { isFl5StopTime, isFl5TripLeg } from "../src/lib/fl5.js";
 import {
   PRESET_MESSAGES,
   getPresetMessage,
@@ -70,6 +79,45 @@ function flattenKeys(object, prefix = "") {
     }
     return [fullKey];
   });
+}
+
+function makeLiveTrain(id, { index = 0, status = "in-partenza", delayMin = 0 } = {}) {
+  const departure = new Date(Date.UTC(2026, 11, 19, 10 + index * 0.5, 0)).toISOString();
+  const arrival = new Date(Date.UTC(2026, 11, 19, 11 + index * 0.5, 0)).toISOString();
+  return {
+    id,
+    tripId: id,
+    number: String(12500 + index),
+    category: "FL5",
+    categoryName: "Lazio",
+    routeId: "fl5-lazio",
+    from: "Roma Termini",
+    to: "Civitavecchia",
+    origin: "Roma Termini",
+    destination: "Civitavecchia",
+    departure,
+    arrival,
+    status,
+    delayMin,
+    hasRealtime: delayMin > 0,
+    progress: 0,
+    stops: [
+      { name: "Roma Termini", time: departure, fraction: 0 },
+      { name: "Civitavecchia", time: arrival, fraction: 1 },
+    ],
+    nextStop: "Civitavecchia",
+    updatedAt: departure,
+    detailsLoaded: true,
+  };
+}
+
+function makeLiveState() {
+  return mergeLiveTrains(createInitialState(), [
+    makeLiveTrain("trip-a", { index: 0 }),
+    makeLiveTrain("trip-b", { index: 1, delayMin: 5 }),
+    makeLiveTrain("trip-c", { index: 2 }),
+    makeLiveTrain("trip-d", { index: 3, status: "soppresso" }),
+  ]);
 }
 
 test("moderazione: rileva parolacce, insulti e frasi intere", () => {
@@ -302,23 +350,78 @@ test("tabellone: in viaggio, poi in partenza, poi soppressi", () => {
   );
 });
 
-test("quick report: sei azioni e conteggi per tipo", () => {
-  assert.equal(QUICK_REPORTS.length, 6);
-  assert.equal(new Set(QUICK_REPORTS.map((report) => report.id)).size, 6);
+test("quick report: 36 opzioni in 5 tipi, conteggi attivi e sostituzione", () => {
+  assert.equal(QUICK_REPORT_TYPES.length, 5);
+  assert.equal(QUICK_REPORTS.length, 36);
+  assert.equal(new Set(QUICK_REPORTS.map((report) => report.id)).size, 36);
+  for (const type of QUICK_REPORT_TYPES) {
+    assert.ok(
+      QUICK_REPORTS.filter((report) => report.type === type.id).length >= 6,
+      `tipo con poche opzioni: ${type.id}`,
+    );
+  }
+  for (const report of QUICK_REPORTS) {
+    for (const locale of Object.values(locales)) {
+      assert.equal(typeof getByPath(locale, report.labelKey), "string");
+    }
+  }
   assert.equal(getQuickReport("crowded").labelKey, "quickReports.crowded");
-  assert.equal(getQuickReport("cancelled").labelKey, "quickReports.cancelled");
+  assert.equal(getQuickReport("cold").type, "weather");
+  assert.equal(getQuickReportType("cold").id, "weather");
   assert.equal(getQuickReport("sconosciuto"), null);
 
-  const counts = countReportsByType([
-    { reportType: "crowded" },
-    { reportType: "crowded" },
-    { reportType: "seats" },
-    { reportType: "sconosciuto" },
-  ]);
+  const reports = [
+    {
+      id: "r1",
+      reportType: "crowded",
+      authorId: "me",
+      createdAt: "2026-01-01T10:00:00.000Z",
+    },
+    {
+      id: "r2",
+      reportType: "seats",
+      authorId: "me",
+      createdAt: "2026-01-01T09:00:00.000Z",
+      removedAt: "2026-01-01T09:30:00.000Z",
+      replacedBy: "r1",
+    },
+    {
+      id: "r3",
+      reportType: "cold",
+      authorId: "me",
+      createdAt: "2026-01-01T10:05:00.000Z",
+    },
+    {
+      id: "r4",
+      reportType: "crowded",
+      authorId: "other",
+      createdAt: "2026-01-01T10:10:00.000Z",
+    },
+  ];
+
+  const counts = countReportsByType(reports);
   assert.equal(counts.crowded, 2);
-  assert.equal(counts.seats, 1);
-  assert.equal(counts.delay, 0);
+  assert.equal(counts.seats, 0);
+  assert.equal(counts.cold, 1);
   assert.equal(Object.keys(counts).length, QUICK_REPORTS.length);
+  assert.equal(isReportActive(reports[0]), true);
+  assert.equal(isReportActive(reports[1]), false);
+  assert.equal(hasUsedQuickReportType(reports, "crowding", "me"), true);
+  assert.equal(hasUsedQuickReportType(reports, "weather", "me"), true);
+  assert.equal(hasUsedQuickReportType(reports, "services", "me"), false);
+
+  const replaced = replaceActiveReportsOfType(
+    reports,
+    "crowding",
+    "me",
+    "new-id",
+    "2026-01-01T11:00:00.000Z",
+  );
+  assert.equal(replaced.find((item) => item.id === "r1").removedAt, "2026-01-01T11:00:00.000Z");
+  assert.equal(replaced.find((item) => item.id === "r1").replacedBy, "new-id");
+  assert.equal(replaced.find((item) => item.id === "r2").replacedBy, "r1");
+  assert.equal(replaced.find((item) => item.id === "r3").removedAt, undefined);
+  assert.equal(replaced.find((item) => item.id === "r4").removedAt, undefined);
 });
 
 test("messaggi rapidi: sei preimpostati e nessun testo bloccato", () => {
@@ -365,66 +468,87 @@ test("status: etichette tradotte per ogni stato del treno", () => {
   assert.equal(statusKey({ status: "in-viaggio" }), "status.inTransit");
   assert.equal(statusKey({ status: "in-partenza" }), "status.departing");
   assert.equal(statusKey({ status: "soppresso" }), "status.cancelled");
+  assert.equal(statusKey({ status: "arrivato" }), "status.arrived");
 });
 
-test("dati: 16 treni, 8 tratte, 52 commenti e 172 quick report", () => {
-  const state = createSeedState();
+test("community FL5: seed iniziale, statistiche e report sostituiti", () => {
+  const state = makeLiveState();
+  const stats = getProfileStats(state);
   const comments = getAllComments(state);
   const reports = getAllQuickReports(state);
-  const trainComments = state.trains.reduce(
-    (total, train) => total + train.comments.length,
-    0,
-  );
-  const routeComments = Object.values(state.routeComments).reduce(
-    (total, list) => total + list.length,
-    0,
-  );
 
-  assert.equal(state.trains.length, 16);
-  assert.equal(state.routes.length, 8);
-  assert.equal(trainComments, 42);
-  assert.equal(routeComments, 10);
-  assert.equal(comments.length, 52);
-  assert.equal(reports.length, 172);
-  assert.ok(state.trains.every((train) => state.routes.some((route) => route.id === train.routeId)));
-  assert.ok(state.trains.every((train) => train.comments.length >= 1));
-  assert.ok(state.trains.every((train) => Array.isArray(train.reports) && train.reports.length > 0));
-  assert.ok(state.trains.every((train) => train.comments.every((comment) => comment.kind === undefined && comment.reportType === undefined)));
-  assert.ok(state.trains.some((train) => train.status === "soppresso"));
-
-  const stats = getProfileStats(state);
+  assert.equal(state.routes.length, 1);
+  assert.equal(state.routes[0].id, "fl5-lazio");
+  assert.equal(state.seed.own, true);
   assert.equal(stats.textComments, 3);
   assert.equal(stats.quickReports, 3);
   assert.equal(stats.upvotesReceived, 18);
   assert.equal(stats.upvotesGiven, 3);
-  assert.equal(state.profile.xp, calculateXpFromContributions(stats));
   assert.equal(state.profile.xp, 186);
+  assert.equal(calculateXpFromContributions(stats), 186);
   assert.equal(levelForXp(state.profile.xp), 2);
   assert.equal(state.profile.rewardedUpvotes.length, 3);
-});
 
-test("dati: i quick report iniziali sono conteggiati per tipo", () => {
-  const state = createSeedState();
-  const train = state.trains.find((item) => item.id === "fr-9608");
-  const counts = countReportsByType(train.reports);
-
-  assert.ok(counts.crowded > 0);
-  assert.ok(counts.delay > 0);
-  assert.equal(counts.cancelled, 0);
-
-  const cancelledTrain = state.trains.find((item) => item.id === "r-2149");
-  assert.ok(countReportsByType(cancelledTrain.reports).cancelled > 0);
-  assert.equal(
-    Object.values(countReportsByType(state.routeReports["roma-milano"])).reduce(
-      (total, count) => total + count,
-      0,
-    ),
-    state.routeReports["roma-milano"].length,
+  assert.ok(comments.some((comment) => comment.isConductor));
+  assert.ok(comments.some((comment) => comment.authorId === "me"));
+  assert.ok(comments.every((comment) => comment.authorId));
+  assert.ok(state.trains.every((train) => train.comments.length > 0));
+  assert.ok(state.trains.every((train) => train.reports.length > 0));
+  assert.ok(state.trains.some((train) => train.status === "soppresso"));
+  assert.ok(state.routeComments["fl5-lazio"].length > 0);
+  assert.ok(state.routeReports["fl5-lazio"].length > 0);
+  assert.ok(reports.every((report) => getQuickReport(report.reportType)));
+  assert.ok(reports.some((report) => report.removedAt && report.replacedBy));
+  assert.ok(
+    reports.filter((report) => report.authorId === "me").length === 3,
+    "il profilo iniziale deve avere tre azioni rapide",
   );
+
+  const ownTypes = new Set(
+    state.trains
+      .flatMap((train) => train.reports)
+      .filter((report) => report.authorId === "me")
+      .map((report) => getQuickReportType(report.reportType)?.id),
+  );
+  assert.equal(ownTypes.size, 3);
 });
 
-test("dati: niente linguaggio volgare o spam nei contenuti iniziali", () => {
-  const state = createSeedState();
+test("community FL5: profili pubblici con storico e segnalazioni sostituite", () => {
+  const state = makeLiveState();
+  const authorIds = new Set(
+    getAllComments(state).map((comment) => comment.authorId),
+  );
+
+  for (const authorId of authorIds) {
+    const user = findUserRecord(state, authorId);
+    assert.ok(user, `profilo mancante per ${authorId}`);
+    const reports = getRecentReportsForUser(state, authorId, 50);
+    assert.ok(reports.length > 0, `nessuna segnalazione per ${authorId}`);
+    assert.ok(reports.every((report) => report.scopeLabel));
+    assert.ok(getUserStats(state, authorId).comments > 0);
+  }
+
+  const passengerIds = [...authorIds].filter((id) => {
+    const user = findUserRecord(state, id);
+    return !user?.isConductor;
+  });
+  assert.ok(
+    passengerIds.some((id) =>
+      getRecentReportsForUser(state, id, 50).some(
+        (report) => report.removedAt && report.replacedBy,
+      ),
+    ),
+    "deve esserci almeno una segnalazione sostituita visibile nel profilo",
+  );
+
+  const sampleUser = findUserRecord(state, passengerIds.find((id) => id !== "me"));
+  assert.ok(sampleUser?.name);
+  assert.ok(sampleUser?.level >= 1);
+  assert.ok(sampleUser?.id);
+});
+
+test("community FL5: contenuti di esempio puliti e report validi", () => {
+  const state = makeLiveState();
   for (const comment of getAllComments(state)) {
     assert.equal(
       containsOffensiveLanguage(comment.content),
@@ -437,6 +561,52 @@ test("dati: niente linguaggio volgare o spam nei contenuti iniziali", () => {
       `spam rilevato in ${comment.id}`,
     );
   }
+  for (const report of getAllQuickReports(state)) {
+    assert.ok(report.authorId);
+    assert.ok(getQuickReport(report.reportType));
+  }
+});
+
+test("community FL5: il merge non duplica contenuti e aggiorna i dati live", () => {
+  const state = makeLiveState();
+  const beforeComments = getAllComments(state).length;
+  const beforeReports = getAllQuickReports(state).length;
+  const updated = mergeLiveTrains(state, [
+    makeLiveTrain("trip-a", { delayMin: 12 }),
+  ]);
+
+  assert.equal(updated.trains.length, state.trains.length);
+  assert.equal(getAllComments(updated).length, beforeComments);
+  assert.equal(getAllQuickReports(updated).length, beforeReports);
+  assert.equal(updated.trains.find((train) => train.id === "trip-a").delayMin, 12);
+
+  const extended = mergeLiveTrains(state, [makeLiveTrain("trip-e", { index: 4 })]);
+  assert.equal(extended.trains.length, state.trains.length + 1);
+  assert.ok(extended.trains.at(-1).comments.length > 0);
+  assert.ok(extended.trains.at(-1).reports.length > 0);
+  assert.equal(getProfileStats(extended).textComments, 3);
+});
+
+test("FL5: vengono accettate solo le corse regionali Roma–Civitavecchia", () => {
+  const regional = {
+    mode: "REGIONAL_RAIL",
+    tripFrom: { name: "CIVITAVECCHIA" },
+    tripTo: { name: "ROMA TERMINI" },
+  };
+  assert.equal(isFl5StopTime(regional), true);
+  assert.equal(isFl5StopTime({ ...regional, mode: "HIGHSPEED_RAIL" }), false);
+  assert.equal(
+    isFl5StopTime({ ...regional, tripTo: { name: "MILANO CENTRALE" } }),
+    false,
+  );
+  assert.equal(
+    isFl5TripLeg({ from: { name: "ROMA TERMINI" }, to: { name: "CIVITAVECCHIA" } }),
+    true,
+  );
+  assert.equal(
+    isFl5TripLeg({ from: { name: "MILANO CENTRALE" }, to: { name: "LECCE" } }),
+    false,
+  );
 });
 
 test("XP: valori delle azioni", () => {
@@ -447,7 +617,7 @@ test("XP: valori delle azioni", () => {
 });
 
 test("commenti nascosti: esclusi dalle statistiche e dal conteggio", () => {
-  const state = createSeedState();
+  const state = makeLiveState();
   const before = getAllComments(state).length;
   state.trains[0].comments[0].spamReports = SPAM_REPORT_THRESHOLD;
   assert.equal(getAllComments(state).length, before - 1);
@@ -500,7 +670,7 @@ test("i18n: tutte le chiavi usate nel codice esistono in entrambe le lingue", ()
     }
   }
   for (const key of LEVEL_TITLE_KEYS) keys.add(key);
-  for (const status of ["in-viaggio", "in-partenza", "soppresso"]) {
+  for (const status of ["in-viaggio", "in-partenza", "soppresso", "arrivato"]) {
     keys.add(statusKey({ status }));
   }
 

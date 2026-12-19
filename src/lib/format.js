@@ -36,6 +36,7 @@ function dateTimeFormatter(locale, options) {
 }
 
 export function formatTime(value, language = "it") {
+  if (value === null || value === undefined || value === "") return "--:--";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "--:--";
   return dateTimeFormatter(localeTag(language), {
@@ -45,6 +46,7 @@ export function formatTime(value, language = "it") {
 }
 
 export function formatFullDate(value, language = "it") {
+  if (value === null || value === undefined || value === "") return "";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
   return dateTimeFormatter(localeTag(language), {
@@ -56,6 +58,7 @@ export function formatFullDate(value, language = "it") {
 }
 
 export function timeAgo(value, language = "it", now = Date.now()) {
+  if (value === null || value === undefined || value === "") return "";
   const date = new Date(value);
   const timestamp = date.getTime();
   if (Number.isNaN(timestamp)) return "";

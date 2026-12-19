@@ -1,5 +1,7 @@
 import { useId, useState } from "react";
 import {
+  ChevronLeft,
+  ChevronRight,
   LockKeyhole,
   Pin,
   Send,
@@ -17,7 +19,11 @@ import {
 } from "../lib/levels";
 import { containsOffensiveLanguage } from "../lib/moderation";
 import { PRESET_MESSAGES } from "../lib/presetMessages";
-import { QUICK_REPORTS } from "../lib/quickReports";
+import {
+  QUICK_REPORTS,
+  QUICK_REPORT_PAGE_SIZE,
+  QUICK_REPORT_TYPES,
+} from "../lib/quickReports";
 import { detectSpamContent } from "../lib/spam";
 import QuickReportIcon from "./QuickReportIcon";
 
@@ -31,13 +37,17 @@ export default function Composer({
   onQuickReport,
   onPresetMessage,
   textareaRef,
-  quickReportsDisabled,
+  activeQuickReportIds,
+  rewardedQuickReportTypes,
   quickReportCounts,
   conductorUnlocked,
   levelInfo,
+  canEarnCommentXp,
 }) {
   const { t } = useTranslation();
   const [text, setText] = useState("");
+  const [quickType, setQuickType] = useState("all");
+  const [quickPage, setQuickPage] = useState(0);
   const fieldId = useId();
   const trimmed = text.trim();
   const isConductor = role === "conductor";
@@ -62,6 +72,31 @@ export default function Composer({
   const spamReasonLabel = spamCheck.reasons
     .map((reason) => t(reason))
     .join(", ");
+  const quickOptions =
+    quickType === "all"
+      ? QUICK_REPORTS
+      : QUICK_REPORTS.filter((report) => report.type === quickType);
+  const quickPageCount = Math.max(
+    1,
+    Math.ceil(quickOptions.length / QUICK_REPORT_PAGE_SIZE),
+  );
+  const safeQuickPage = Math.min(quickPage, quickPageCount - 1);
+  const visibleQuickOptions = quickOptions.slice(
+    safeQuickPage * QUICK_REPORT_PAGE_SIZE,
+    safeQuickPage * QUICK_REPORT_PAGE_SIZE + QUICK_REPORT_PAGE_SIZE,
+  );
+  const hasUnrewardedQuickType =
+    quickType === "all"
+      ? QUICK_REPORT_TYPES.some(
+          (type) => !rewardedQuickReportTypes?.has(type.id),
+        )
+      : !rewardedQuickReportTypes?.has(quickType);
+  const hasCommentXp = canEarnCommentXp !== false;
+
+  const selectQuickType = (nextType) => {
+    setQuickType(nextType);
+    setQuickPage(0);
+  };
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -142,29 +177,106 @@ export default function Composer({
           </span>
           <span className="xp-pill">
             <Zap size={11} aria-hidden="true" />
-            {t("common.xpPlus", { amount: XP_RULES.quickReport })}
+            {hasUnrewardedQuickType
+              ? t("common.xpPlus", { amount: XP_RULES.quickReport })
+              : t("composer.xpAlreadyEarned")}
           </span>
         </div>
+        <div
+          className="quick-type-tabs"
+          role="group"
+          aria-label={t("composer.quickReportTypesAria")}
+        >
+          <button
+            type="button"
+            className={`quick-type-tab ${quickType === "all" ? "is-active" : ""}`}
+            aria-pressed={quickType === "all"}
+            onClick={() => selectQuickType("all")}
+          >
+            {t("composer.quickReportAllTypes")}
+          </button>
+          {QUICK_REPORT_TYPES.map((type) => (
+            <button
+              key={type.id}
+              type="button"
+              className={`quick-type-tab ${
+                quickType === type.id ? "is-active" : ""
+              }`}
+              aria-pressed={quickType === type.id}
+              onClick={() => selectQuickType(type.id)}
+            >
+              {t(type.labelKey)}
+            </button>
+          ))}
+        </div>
+        {quickPageCount > 1 && (
+          <div className="quick-report-pager">
+            <button
+              type="button"
+              className="quick-report-pager__btn"
+              disabled={safeQuickPage === 0}
+              aria-label={t("composer.quickReportPrev")}
+              onClick={() =>
+                setQuickPage((page) => Math.max(0, page - 1))
+              }
+            >
+              <ChevronLeft size={14} aria-hidden="true" />
+            </button>
+            <span>
+              {t("composer.quickReportPage", {
+                current: safeQuickPage + 1,
+                total: quickPageCount,
+              })}
+            </span>
+            <button
+              type="button"
+              className="quick-report-pager__btn"
+              disabled={safeQuickPage >= quickPageCount - 1}
+              aria-label={t("composer.quickReportNext")}
+              onClick={() =>
+                setQuickPage((page) => Math.min(quickPageCount - 1, page + 1))
+              }
+            >
+              <ChevronRight size={14} aria-hidden="true" />
+            </button>
+          </div>
+        )}
+        <p className="quick-report-hint">
+          {t("composer.quickReportXpHint")}
+        </p>
         <div className="quick-report-grid">
-          {QUICK_REPORTS.map((report) => {
-            const sent = quickReportsDisabled?.has(report.id);
+          {visibleQuickOptions.map((report) => {
+            const active = activeQuickReportIds?.has(report.id);
             const count = quickReportCounts?.[report.id] ?? 0;
             const label = t(report.labelKey);
+            const xpNote = rewardedQuickReportTypes?.has(report.type)
+              ? ` ${t("composer.xpAlreadyEarned")}`
+              : "";
             return (
               <button
                 key={report.id}
                 type="button"
                 className={`quick-report-btn quick-report-btn--${report.tone} ${
-                  sent ? "is-sent" : ""
+                  active ? "is-selected" : ""
                 }`}
                 onClick={() => onQuickReport(report.id)}
-                disabled={sent}
+                disabled={active}
                 title={
-                  sent
-                    ? t("composer.quickReportSentTitle")
-                    : t("composer.quickReportSendTitle", { label, count })
+                  active
+                    ? t("composer.quickReportActiveTitle", { label })
+                    : `${t("composer.quickReportSendTitle", {
+                        label,
+                        count,
+                      })}${xpNote}`
                 }
-                aria-label={t("composer.quickReportAria", { label, count })}
+                aria-label={
+                  active
+                    ? t("composer.quickReportActiveTitle", { label })
+                    : `${t("composer.quickReportAria", {
+                        label,
+                        count,
+                      })}${xpNote}`
+                }
               >
                 <span className="quick-report-btn__icon" aria-hidden="true">
                   <QuickReportIcon name={report.icon} size={17} />
@@ -188,9 +300,11 @@ export default function Composer({
           <span className="quick-reports__title">
             {t("composer.presetsTitle")}
           </span>
-          <span className="xp-pill">
+          <span className={`xp-pill ${hasCommentXp ? "" : "xp-pill--earned"}`}>
             <Zap size={11} aria-hidden="true" />
-            {t("common.xpPlus", { amount: XP_RULES.comment })}
+            {hasCommentXp
+              ? t("common.xpPlus", { amount: XP_RULES.comment })
+              : t("composer.xpAlreadyEarned")}
           </span>
         </div>
         <div className="preset-message-row">
@@ -260,9 +374,15 @@ export default function Composer({
           )}
 
           <div className="composer__footer">
-            <span className="composer__reward">
+            <span
+              className={`composer__reward ${
+                hasCommentXp ? "" : "composer__reward--earned"
+              }`}
+            >
               <Zap size={12} aria-hidden="true" />
-              {t("common.xpPlus", { amount: XP_RULES.comment })}
+              {hasCommentXp
+                ? t("common.xpPlus", { amount: XP_RULES.comment })
+                : t("composer.xpAlreadyEarned")}
             </span>
             <button
               type="submit"

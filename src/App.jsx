@@ -1,6 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CONDUCTOR_CODE, QUICK_REPORT_COOLDOWN_MS } from "./lib/config";
+import { RefreshCw } from "lucide-react";
+import { CONDUCTOR_CODE } from "./lib/config";
+import {
+  DEFAULT_STATION_ID,
+  fetchFl5Board,
+  fetchFl5Trip,
+  getFl5Station,
+  isFl5TripLeg,
+  normalizeFl5Trip,
+  toBoardTrain,
+} from "./lib/fl5";
 import {
   XP_RULES,
   canWriteFreeText,
@@ -8,9 +18,18 @@ import {
 } from "./lib/levels";
 import { containsOffensiveLanguage } from "./lib/moderation";
 import { getPresetMessage } from "./lib/presetMessages";
-import { getAllComments, getAllQuickReports } from "./lib/profile";
-import { getQuickReport } from "./lib/quickReports";
-import { loadState, saveState } from "./lib/seed";
+import {
+  findUserRecord,
+  getAllComments,
+  getAllQuickReports,
+} from "./lib/profile";
+import {
+  getQuickReport,
+  hasUsedQuickReportType,
+  isReportActive,
+  replaceActiveReportsOfType,
+} from "./lib/quickReports";
+import { loadState, mergeLiveTrains, saveState } from "./lib/seed";
 import {
   COMMENT_DUPLICATE_WINDOW_MS,
   COMMENT_RATE_LIMIT_MS,
@@ -28,9 +47,11 @@ import NotFoundView from "./components/NotFoundView";
 import ProfileView from "./components/ProfileView";
 import Toast from "./components/Toast";
 import TrainView from "./components/TrainView";
+import UserProfileView from "./components/UserProfileView";
 
 const THEME_KEY = "cotreno:theme";
 const CONDUCTOR_SESSION_KEY = "cotreno:conductor";
+const STATION_KEY = "cotreno:station";
 
 function readRoute() {
   const raw = window.location.hash.replace(/^#/, "") || "/";
@@ -48,6 +69,15 @@ function readRoute() {
   }
   if (parts[0] === "seguiti") return { name: "favorites" };
   if (parts[0] === "profilo") return { name: "profile" };
+  if (parts[0] === "utente" && parts[1]) {
+    let id = parts[1];
+    try {
+      id = decodeURIComponent(parts[1]);
+    } catch {
+      // Usiamo l'id letterale se il fragment non è decodificabile.
+    }
+    return { name: "user", id };
+  }
   return { name: "home" };
 }
 
@@ -81,6 +111,26 @@ function writeTheme(theme) {
   }
 }
 
+function readStationId() {
+  try {
+    if (typeof localStorage === "undefined") return DEFAULT_STATION_ID;
+    const saved = localStorage.getItem(STATION_KEY);
+    return getFl5Station(saved) ? saved : DEFAULT_STATION_ID;
+  } catch {
+    return DEFAULT_STATION_ID;
+  }
+}
+
+function writeStationId(stationId) {
+  try {
+    if (typeof localStorage !== "undefined") {
+      localStorage.setItem(STATION_KEY, stationId);
+    }
+  } catch {
+    // La stazione selezionata resta in memoria per la sessione.
+  }
+}
+
 function readConductorUnlocked() {
   try {
     if (typeof sessionStorage === "undefined") return false;
@@ -101,6 +151,51 @@ function writeConductorUnlocked(unlocked) {
   } catch {
     // L'accesso resta valido per la sessione corrente.
   }
+}
+
+async function resolveBoardTrains(entries, knownTrains, signal) {
+  const knownById = new Map(knownTrains.map((train) => [train.id, train]));
+
+  const resolved = await Promise.all(
+    entries.map(async (entry) => {
+      const known = knownById.get(entry.tripId);
+      if (known?.detailsLoaded) {
+        const now = Date.now();
+        let status = known.status;
+        if (entry.cancelled) {
+          status = "soppresso";
+        } else if (status !== "soppresso") {
+          const departure = new Date(known.departure ?? 0).getTime();
+          const arrival = new Date(known.arrival ?? 0).getTime();
+          if (Number.isFinite(departure) && now < departure) {
+            status = "in-partenza";
+          } else if (Number.isFinite(arrival) && now < arrival) {
+            status = "in-viaggio";
+          } else if (Number.isFinite(arrival)) {
+            status = "arrivato";
+          }
+        }
+
+        return {
+          ...known,
+          hasRealtime: entry.hasRealtime,
+          delayMin: entry.delayMin,
+          status,
+          updatedAt: new Date().toISOString(),
+        };
+      }
+
+      try {
+        const leg = await fetchFl5Trip(entry.tripId, { signal });
+        return leg ? normalizeFl5Trip(leg, entry) : null;
+      } catch (error) {
+        if (error?.name === "AbortError") throw error;
+        return null;
+      }
+    }),
+  );
+
+  return resolved.filter(Boolean);
 }
 
 function commentsForScope(state, scope, ownerId) {
@@ -198,6 +293,27 @@ function appendReport(state, scope, ownerId, report) {
   };
 }
 
+function mapReports(state, scope, ownerId, updater) {
+  if (scope === "train") {
+    return {
+      ...state,
+      trains: state.trains.map((train) =>
+        train.id === ownerId
+          ? { ...train, reports: updater(train.reports ?? []) }
+          : train,
+      ),
+    };
+  }
+
+  return {
+    ...state,
+    routeReports: {
+      ...state.routeReports,
+      [ownerId]: updater(state.routeReports[ownerId] ?? []),
+    },
+  };
+}
+
 function addXp(state, amount) {
   return {
     ...state,
@@ -279,21 +395,59 @@ export default function App() {
   );
   const [toast, setToast] = useState(null);
   const [infoOpen, setInfoOpen] = useState(false);
+  const [stationId, setStationId] = useState(readStationId);
+  const [refreshTick, setRefreshTick] = useState(0);
+  const [board, setBoard] = useState({
+    stationId: readStationId(),
+    status: "loading",
+    entries: [],
+    error: null,
+    updatedAt: null,
+  });
+  const [trainLookup, setTrainLookup] = useState({
+    id: null,
+    status: "idle",
+  });
   const toastTimer = useRef(null);
+  const stateRef = useRef(state);
   const levelInfo = useMemo(
     () => getLevelInfo(state.profile.xp),
     [state.profile.xp],
   );
   const previousLevelRef = useRef(levelInfo.level);
+  const boardTrains = useMemo(
+    () =>
+      board.entries
+        .map((entry) => {
+          const train = state.trains.find((item) => item.id === entry.tripId);
+          const station = getFl5Station(entry.boardStationId);
+          if (!train || !station) return null;
+          return toBoardTrain(train, entry, station);
+        })
+        .filter(Boolean),
+    [board.entries, state.trains],
+  );
+  const boardState = useMemo(
+    () => ({ ...state, trains: boardTrains }),
+    [boardTrains, state],
+  );
 
   useEffect(() => {
     saveState(state);
   }, [state]);
 
   useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
+
+  useEffect(() => {
     document.documentElement.dataset.theme = theme;
     writeTheme(theme);
   }, [theme]);
+
+  useEffect(() => {
+    writeStationId(stationId);
+  }, [stationId]);
 
   useEffect(() => {
     const handleHashChange = () => setRoute(readRoute());
@@ -306,17 +460,136 @@ export default function App() {
   }, [route.name, route.id]);
 
   useEffect(() => {
+    let active = true;
+    const controller = new AbortController();
+
+    setBoard((previous) =>
+      previous.stationId === stationId
+        ? {
+            ...previous,
+            status: previous.entries.length > 0 ? "refreshing" : "loading",
+            error: null,
+          }
+        : {
+            stationId,
+            status: "loading",
+            entries: [],
+            error: null,
+            updatedAt: null,
+          },
+    );
+
+    (async () => {
+      try {
+        const entries = await fetchFl5Board(stationId, {
+          signal: controller.signal,
+        });
+        if (!active) return;
+        const incoming = await resolveBoardTrains(
+          entries,
+          stateRef.current.trains,
+          controller.signal,
+        );
+        if (!active) return;
+        setState((previous) => mergeLiveTrains(previous, incoming));
+        setBoard({
+          stationId,
+          status: "ready",
+          entries,
+          error:
+            entries.length > 0 && incoming.length === 0
+              ? "trip-details-unavailable"
+              : null,
+          updatedAt: new Date().toISOString(),
+        });
+      } catch (error) {
+        if (error?.name === "AbortError") return;
+        if (!active) return;
+        setBoard((previous) => {
+          if (previous.stationId === stationId && previous.entries.length > 0) {
+            return {
+              ...previous,
+              status: "ready",
+              error: error?.message || "load-error",
+            };
+          }
+          return {
+            stationId,
+            status: "error",
+            entries: [],
+            error: error?.message || "load-error",
+            updatedAt: null,
+          };
+        });
+      }
+    })();
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [stationId, refreshTick]);
+
+  useEffect(() => {
+    if (route.name !== "home") return undefined;
+    const timer = window.setInterval(() => {
+      if (!document.hidden) {
+        setRefreshTick((value) => value + 1);
+      }
+    }, 60_000);
+    return () => window.clearInterval(timer);
+  }, [route.name]);
+
+  useEffect(() => {
+    if (route.name !== "train") return undefined;
+    if (stateRef.current.trains.some((train) => train.id === route.id)) {
+      setTrainLookup({ id: route.id, status: "done" });
+      return undefined;
+    }
+
+    let active = true;
+    const controller = new AbortController();
+    setTrainLookup({ id: route.id, status: "loading" });
+
+    (async () => {
+      try {
+        const leg = await fetchFl5Trip(route.id, {
+          signal: controller.signal,
+        });
+        if (!active) return;
+        if (!isFl5TripLeg(leg)) {
+          setTrainLookup({ id: route.id, status: "not-found" });
+          return;
+        }
+        const incoming = normalizeFl5Trip(leg, null);
+        setState((previous) => mergeLiveTrains(previous, [incoming]));
+        setTrainLookup({ id: route.id, status: "done" });
+      } catch (error) {
+        if (error?.name === "AbortError") return;
+        if (active) {
+          setTrainLookup({ id: route.id, status: "not-found" });
+        }
+      }
+    })();
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [route.name, route.id]);
+
+  useEffect(() => {
     let title = t("meta.title.home");
     let description = t("meta.description.home");
     if (route.name === "train") {
       const train = state.trains.find((item) => item.id === route.id);
       if (train) {
         title = t("meta.title.train", {
-          category: train.categoryName,
+          category: train.category || train.categoryName,
           number: train.number,
         });
         description = t("meta.description.train", {
-          category: train.categoryName,
+          category: train.category || train.categoryName,
           number: train.number,
           from: train.from,
           to: train.to,
@@ -331,6 +604,15 @@ export default function App() {
     } else if (route.name === "profile") {
       title = t("meta.title.profile");
       description = t("meta.description.profile");
+    } else if (route.name === "user") {
+      const user = findUserRecord(state, route.id);
+      if (user) {
+        title = t("meta.title.user", { name: user.name });
+        description = t("meta.description.user", { name: user.name });
+      } else {
+        title = t("meta.title.userNotFound");
+        description = t("meta.description.notFound");
+      }
     }
     document.title = title;
     let meta = document.querySelector('meta[name="description"]');
@@ -340,7 +622,15 @@ export default function App() {
       document.head.appendChild(meta);
     }
     meta.setAttribute("content", description);
-  }, [route.name, route.id, state.trains, t, i18n.language]);
+  }, [
+    route.name,
+    route.id,
+    state.trains,
+    state.users,
+    state.profile.name,
+    t,
+    i18n.language,
+  ]);
 
   useEffect(() => {
     return () => window.clearTimeout(toastTimer.current);
@@ -494,18 +784,25 @@ export default function App() {
         level: levelInfo.level,
         scope,
       });
-
-      setState((previous) =>
-        addXp(
-          appendComment(previous, scope, ownerId, comment),
-          XP_RULES.comment,
-        ),
+      const firstComment = !commentsForScope(state, scope, ownerId).some(
+        (item) => item.authorId === "me",
       );
+
+      setState((previous) => {
+        const next = appendComment(previous, scope, ownerId, comment);
+        return firstComment ? addXp(next, XP_RULES.comment) : next;
+      });
 
       notify(
         role === "conductor"
-          ? t("toasts.conductorCommentPublished", { xp: XP_RULES.comment })
-          : t("toasts.commentPublished", { xp: XP_RULES.comment }),
+          ? firstComment
+            ? t("toasts.conductorCommentPublished", {
+                xp: XP_RULES.comment,
+              })
+            : t("toasts.conductorCommentPublishedNoXp")
+          : firstComment
+            ? t("toasts.commentPublished", { xp: XP_RULES.comment })
+            : t("toasts.commentPublishedNoXp"),
         "success",
       );
       return { ok: true, comment };
@@ -543,18 +840,25 @@ export default function App() {
         level: levelInfo.level,
         scope,
       });
-
-      setState((previous) =>
-        addXp(
-          appendComment(previous, scope, ownerId, comment),
-          XP_RULES.comment,
-        ),
+      const firstComment = !commentsForScope(state, scope, ownerId).some(
+        (item) => item.authorId === "me",
       );
+
+      setState((previous) => {
+        const next = appendComment(previous, scope, ownerId, comment);
+        return firstComment ? addXp(next, XP_RULES.comment) : next;
+      });
 
       notify(
         role === "conductor"
-          ? t("toasts.conductorPresetPublished", { xp: XP_RULES.comment })
-          : t("toasts.presetPublished", { xp: XP_RULES.comment }),
+          ? firstComment
+            ? t("toasts.conductorPresetPublished", {
+                xp: XP_RULES.comment,
+              })
+            : t("toasts.conductorPresetPublishedNoXp")
+          : firstComment
+            ? t("toasts.presetPublished", { xp: XP_RULES.comment })
+            : t("toasts.presetPublishedNoXp"),
         "success",
       );
       return { ok: true, comment };
@@ -568,15 +872,20 @@ export default function App() {
       if (!report) return { ok: false, invalid: true };
 
       const now = Date.now();
-      const alreadySent = reportsForScope(state, scope, ownerId).some(
-        (item) =>
-          item.authorId === "me" &&
-          item.reportType === report.id &&
-          now - new Date(item.createdAt).getTime() <
-            QUICK_REPORT_COOLDOWN_MS,
+      const scopedReports = reportsForScope(state, scope, ownerId);
+      const ownActiveReports = scopedReports.filter(
+        (item) => item.authorId === "me" && isReportActive(item),
       );
-      if (alreadySent) {
-        notify(t("toasts.quickReportDuplicate"), "info");
+      const alreadyActiveOption = ownActiveReports.some(
+        (item) => item.reportType === report.id,
+      );
+      if (alreadyActiveOption) {
+        notify(
+          t("toasts.quickReportAlreadyActive", {
+            label: t(report.labelKey),
+          }),
+          "info",
+        );
         return { ok: false, duplicate: true };
       }
 
@@ -599,30 +908,53 @@ export default function App() {
         return { ok: false, rateLimited: true };
       }
 
+      const firstOfType = !hasUsedQuickReportType(
+        scopedReports,
+        report.type,
+        "me",
+      );
+
       const entry = {
         id: makeId(),
         reportType: report.id,
         authorId: "me",
+        authorName: null,
+        authorLevel: levelInfo.level,
         createdAt: new Date(now).toISOString(),
+        removedAt: null,
+        replacedBy: null,
       };
 
-      setState((previous) =>
-        addXp(
-          appendReport(previous, scope, ownerId, entry),
-          XP_RULES.quickReport,
-        ),
-      );
+      setState((previous) => {
+        let next = mapReports(previous, scope, ownerId, (reports) =>
+          replaceActiveReportsOfType(
+            reports,
+            report.type,
+            "me",
+            entry.id,
+            entry.createdAt,
+          ),
+        );
+        next = appendReport(next, scope, ownerId, entry);
+        return firstOfType
+          ? addXp(next, XP_RULES.quickReport)
+          : next;
+      });
 
       notify(
-        t("toasts.quickReportPublished", {
-          label: t(report.labelKey),
-          xp: XP_RULES.quickReport,
-        }),
+        firstOfType
+          ? t("toasts.quickReportPublished", {
+              label: t(report.labelKey),
+              xp: XP_RULES.quickReport,
+            })
+          : t("toasts.quickReportPublishedNoXp", {
+              label: t(report.labelKey),
+            }),
         "success",
       );
-      return { ok: true, report: entry };
+      return { ok: true, report: entry, xpAwarded: firstOfType };
     },
-    [notify, state, t],
+    [levelInfo.level, notify, state, t],
   );
 
   const handleReportSpam = useCallback(
@@ -697,6 +1029,30 @@ export default function App() {
     setTheme((previous) => (previous === "dark" ? "light" : "dark"));
   }, []);
 
+  const handleStationChange = useCallback(
+    (nextStationId) => {
+      const station = getFl5Station(nextStationId);
+      if (!station) return;
+      if (station.queryId === stationId) {
+        setRefreshTick((value) => value + 1);
+        return;
+      }
+      setStationId(station.queryId);
+      setBoard({
+        stationId: station.queryId,
+        status: "loading",
+        entries: [],
+        error: null,
+        updatedAt: null,
+      });
+    },
+    [stationId],
+  );
+
+  const handleRefreshBoard = useCallback(() => {
+    setRefreshTick((value) => value + 1);
+  }, []);
+
   const openInfo = useCallback(() => setInfoOpen(true), []);
   const closeInfo = useCallback(() => setInfoOpen(false), []);
 
@@ -711,6 +1067,9 @@ export default function App() {
     const trainRoute = train
       ? state.routes.find((item) => item.id === train.routeId)
       : null;
+    const lookupFinished =
+      trainLookup.id === route.id &&
+      (trainLookup.status === "not-found" || trainLookup.status === "done");
     content = train ? (
       <TrainView
         key={train.id}
@@ -732,8 +1091,21 @@ export default function App() {
         notify={notify}
         onOpenInfo={openInfo}
       />
-    ) : (
+    ) : lookupFinished ? (
       <NotFoundView />
+    ) : (
+      <div className="page">
+        <main className="page-content">
+          <div className="live-state live-state--loading" role="status">
+            <RefreshCw
+              className="refresh-icon is-spinning"
+              size={24}
+              aria-hidden="true"
+            />
+            <p>{t("home.live.loading")}</p>
+          </div>
+        </main>
+      </div>
     );
   } else if (route.name === "favorites") {
     content = (
@@ -755,12 +1127,26 @@ export default function App() {
         onOpenInfo={openInfo}
       />
     );
+  } else if (route.name === "user") {
+    content = (
+      <UserProfileView
+        state={state}
+        user={findUserRecord(state, route.id)}
+        levelInfo={levelInfo}
+      />
+    );
   } else {
     content = (
       <HomeView
-        state={state}
+        state={boardState}
         levelInfo={levelInfo}
         onToggleFavorite={handleToggleFavorite}
+        stationId={stationId}
+        onStationChange={handleStationChange}
+        boardStatus={board.status}
+        boardError={board.error}
+        boardUpdatedAt={board.updatedAt}
+        onRefreshBoard={handleRefreshBoard}
       />
     );
   }

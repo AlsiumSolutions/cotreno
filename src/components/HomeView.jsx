@@ -1,7 +1,8 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   CircleAlert,
   MessageCircle,
+  RefreshCw,
   Search,
   Star,
   TrainFront,
@@ -9,7 +10,13 @@ import {
   Zap,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { avatarColor, initials, normalizeSearch } from "../lib/format";
+import { FL5_STATIONS } from "../lib/fl5";
+import {
+  avatarColor,
+  initials,
+  normalizeSearch,
+  timeAgo,
+} from "../lib/format";
 import { getAllComments } from "../lib/profile";
 import { isCommentHidden } from "../lib/spam";
 import {
@@ -17,24 +24,25 @@ import {
   trainMatchesSearch,
 } from "../lib/thread";
 import Logo from "./Logo";
+import DataCredit from "./DataCredit";
 import TrainCard from "./TrainCard";
 
 const FILTERS = [
   { id: "all", labelKey: "filters.all", match: () => true },
   {
-    id: "in-viaggio",
-    labelKey: "filters.inTransit",
-    match: (train) => train.status === "in-viaggio",
+    id: "toward-roma",
+    labelKey: "filters.towardRome",
+    match: (train) => normalizeSearch(train.to).includes("roma"),
+  },
+  {
+    id: "toward-civitavecchia",
+    labelKey: "filters.towardCivitavecchia",
+    match: (train) => normalizeSearch(train.to).includes("civitavecchia"),
   },
   {
     id: "delayed",
     labelKey: "filters.delayed",
     match: (train) => train.delayMin > 0,
-  },
-  {
-    id: "departing",
-    labelKey: "filters.departing",
-    match: (train) => train.status === "in-partenza",
   },
   {
     id: "cancelled",
@@ -48,13 +56,28 @@ const FILTERS = [
   },
 ];
 
-export default function HomeView({ state, levelInfo, onToggleFavorite }) {
-  const { t } = useTranslation();
+export default function HomeView({
+  state,
+  levelInfo,
+  onToggleFavorite,
+  stationId,
+  onStationChange,
+  boardStatus,
+  boardError,
+  boardUpdatedAt,
+  onRefreshBoard,
+}) {
+  const { t, i18n } = useTranslation();
   const [query, setQuery] = useState("");
   const [filterId, setFilterId] = useState("all");
 
-  const liveCount = state.trains.filter(
-    (train) => train.status === "in-viaggio",
+  useEffect(() => {
+    setQuery("");
+    setFilterId("all");
+  }, [stationId]);
+
+  const departingCount = state.trains.filter(
+    (train) => train.status !== "soppresso",
   ).length;
   const delayedCount = state.trains.filter((train) => train.delayMin > 0).length;
   const reportCount = getAllComments(state).length;
@@ -76,6 +99,44 @@ export default function HomeView({ state, levelInfo, onToggleFavorite }) {
     !query.trim() && filterId === "favorites" && state.favorites.length === 0;
   const normalizedQuery = normalizeSearch(query).trim();
   const profile = state.profile;
+  const isInitialLoading =
+    state.trains.length === 0 &&
+    !boardError &&
+    (boardStatus === "loading" || boardStatus === "refreshing");
+  const showLoadError = Boolean(boardError) && state.trains.length === 0;
+  const showStaleWarning = Boolean(boardError) && state.trains.length > 0;
+  const lastUpdatedLabel = boardUpdatedAt
+    ? t("home.live.updated", {
+        time: timeAgo(boardUpdatedAt, i18n.language),
+      })
+    : null;
+  const liveStatusLabel =
+    boardStatus === "refreshing"
+      ? t("home.live.refreshing")
+      : boardError && !lastUpdatedLabel
+        ? t("home.live.errorShort")
+        : lastUpdatedLabel ?? t("home.live.loading");
+  const boardErrorText =
+    boardError === "trip-details-unavailable"
+      ? t("home.live.detailsUnavailable")
+      : t("home.live.error");
+  const emptyTitle = emptyFavorites
+    ? t("home.empty.noFavoritesTitle")
+    : hasFilters
+      ? t("home.empty.noResultsTitle")
+      : t("home.empty.noTrainsTitle");
+  const emptyBody = emptyFavorites
+    ? t("home.empty.noFavoritesBody")
+    : normalizedQuery
+      ? t("home.empty.searchBody")
+      : hasFilters
+        ? t("home.empty.filterBody")
+        : t("home.empty.noTrainsBody");
+  const EmptyIcon = emptyFavorites
+    ? Star
+    : hasFilters
+      ? Search
+      : TrainFront;
 
   return (
     <div className="home">
@@ -172,14 +233,55 @@ export default function HomeView({ state, levelInfo, onToggleFavorite }) {
           )}
         </div>
 
+        <div className="board-controls">
+          <label className="station-picker">
+            <span className="station-picker__label">
+              {t("home.station.label")}
+            </span>
+            <select
+              value={stationId}
+              onChange={(event) => onStationChange(event.target.value)}
+              aria-label={t("home.station.aria")}
+            >
+              {FL5_STATIONS.map((station) => (
+                <option key={station.queryId} value={station.queryId}>
+                  {station.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            className="refresh-button"
+            onClick={onRefreshBoard}
+            disabled={boardStatus === "loading" || boardStatus === "refreshing"}
+          >
+            <RefreshCw
+              size={15}
+              className={
+                boardStatus === "refreshing" ||
+                boardStatus === "loading"
+                  ? "refresh-icon is-spinning"
+                  : "refresh-icon"
+              }
+              aria-hidden="true"
+            />
+            {t("home.live.refresh")}
+          </button>
+        </div>
+        <div className="board-status" role="status" aria-live="polite">
+          <span className="live-dot live-dot--small" aria-hidden="true" />
+          <span>{liveStatusLabel}</span>
+        </div>
+
         <section className="stats-card" aria-label={t("home.statsAria")}>
           <div className="stat">
             <span className="stat__icon stat__icon--green" aria-hidden="true">
               <TrainFront size={16} />
             </span>
             <div>
-              <strong>{liveCount}</strong>
-              <span>{t("home.stats.inTransit")}</span>
+              <strong>{departingCount}</strong>
+              <span>{t("home.stats.departing")}</span>
             </div>
           </div>
           <div className="stat">
@@ -202,7 +304,11 @@ export default function HomeView({ state, levelInfo, onToggleFavorite }) {
           </div>
         </section>
 
-        <section className="trains-section" aria-labelledby="trains-title">
+        <section
+          className="trains-section"
+          aria-labelledby="trains-title"
+          aria-busy={isInitialLoading || boardStatus === "refreshing"}
+        >
           <div className="section-heading">
             <div>
               <span className="section-kicker">{t("home.kicker")}</span>
@@ -236,7 +342,48 @@ export default function HomeView({ state, levelInfo, onToggleFavorite }) {
             ))}
           </div>
 
-          {filteredTrains.length > 0 ? (
+          {showStaleWarning && (
+            <div className="live-warning" role="status">
+              <CircleAlert size={14} aria-hidden="true" />
+              <span>{t("home.live.stale")}</span>
+              <button
+                type="button"
+                className="live-warning__retry"
+                onClick={onRefreshBoard}
+              >
+                {t("home.live.retry")}
+              </button>
+            </div>
+          )}
+
+          {isInitialLoading ? (
+            <div className="live-state live-state--loading" role="status">
+              <RefreshCw
+                className="refresh-icon is-spinning"
+                size={24}
+                aria-hidden="true"
+              />
+              <p>{t("home.live.loading")}</p>
+            </div>
+          ) : showLoadError ? (
+            <div
+              className="empty-state live-state live-state--error"
+              role="alert"
+            >
+              <span className="empty-state__icon" aria-hidden="true">
+                <CircleAlert size={25} />
+              </span>
+              <h3>{t("home.live.errorTitle")}</h3>
+              <p>{boardErrorText}</p>
+              <button
+                type="button"
+                className="btn btn--primary btn--sm"
+                onClick={onRefreshBoard}
+              >
+                {t("home.live.retry")}
+              </button>
+            </div>
+          ) : filteredTrains.length > 0 ? (
             <div className="train-list">
               {filteredTrains.map((train) => (
                 <TrainCard
@@ -257,20 +404,10 @@ export default function HomeView({ state, levelInfo, onToggleFavorite }) {
           ) : (
             <div className="empty-state">
               <span className="empty-state__icon" aria-hidden="true">
-                {emptyFavorites ? <Star size={25} /> : <Search size={25} />}
+                <EmptyIcon size={25} />
               </span>
-              <h3>
-                {emptyFavorites
-                  ? t("home.empty.noFavoritesTitle")
-                  : t("home.empty.noResultsTitle")}
-              </h3>
-              <p>
-                {emptyFavorites
-                  ? t("home.empty.noFavoritesBody")
-                  : normalizedQuery
-                    ? t("home.empty.searchBody")
-                    : t("home.empty.filterBody")}
-              </p>
+              <h3>{emptyTitle}</h3>
+              <p>{emptyBody}</p>
               {hasFilters && (
                 <button
                   type="button"
@@ -290,6 +427,7 @@ export default function HomeView({ state, levelInfo, onToggleFavorite }) {
           <Zap size={13} aria-hidden="true" />
           {t("home.tip")}
         </p>
+        <DataCredit />
       </main>
     </div>
   );

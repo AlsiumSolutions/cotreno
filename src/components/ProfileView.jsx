@@ -25,6 +25,7 @@ import {
 } from "../lib/levels";
 import { getProfileStats } from "../lib/profile";
 import Logo from "./Logo";
+import ReportHistory from "./ReportHistory";
 import { RulesList } from "./Rules";
 
 export default function ProfileView({
@@ -220,6 +221,26 @@ export default function ProfileView({
               </strong>
             </div>
           </div>
+        </section>
+
+        <section
+          className="panel report-history-panel"
+          aria-labelledby="profile-reports-title"
+        >
+          <div className="panel-head">
+            <div>
+              <span className="panel-kicker">
+                {t("profile.reports.kicker")}
+              </span>
+              <h2 id="profile-reports-title">
+                {t("profile.reports.title")}
+              </h2>
+            </div>
+          </div>
+          <p className="panel-description">
+            {t("profile.reports.description")}
+          </p>
+          <ReportHistory state={state} userId="me" limit={20} />
         </section>
 
         <section className="panel setting-panel" aria-labelledby="theme-title">

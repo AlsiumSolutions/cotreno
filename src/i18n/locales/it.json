@@ -1,21 +1,25 @@
 {
   "meta": {
     "title": {
-      "home": "CoTreno — Il tuo treno, in tempo reale",
+      "home": "CoTreno — FL5 Lazio in tempo reale",
       "train": "{{category}} {{number}} · CoTreno",
       "trainNotFound": "Treno non trovato · CoTreno",
       "favorites": "Treni seguiti · CoTreno",
-      "profile": "Profilo · CoTreno"
+      "profile": "Profilo · CoTreno",
+      "user": "{{name}} · CoTreno",
+      "userNotFound": "Profilo non trovato · CoTreno"
     },
     "description": {
-      "home": "CoTreno: quick report, thread per ogni treno e tratta, voti, livelli e capotreno autenticato.",
-      "train": "Thread di {{category}} {{number}} da {{from}} a {{to}}: aggiornamenti, quick report, voti e commenti della community.",
+      "home": "FL5 Lazio: partenze reali da Roma Termini a Civitavecchia, quick report, thread e profili della community. Dati treni: Transitous, BusOne e Trenitalia.",
+      "train": "Thread di {{category}} {{number}} da {{from}} a {{to}}: aggiornamenti reali, quick report, voti e commenti della community.",
       "favorites": "I treni che segui su CoTreno, con i loro thread e aggiornamenti.",
       "profile": "Il tuo profilo CoTreno: livello, XP, quick report, upvote e preferenze.",
-      "notFound": "Il treno cercato non è disponibile su CoTreno."
+      "notFound": "Il treno cercato non è disponibile su CoTreno.",
+      "user": "Profilo pubblico di {{name}} su CoTreno: livello, commenti e ultime segnalazioni."
     }
   },
   "common": {
+    "back": "Torna indietro",
     "close": "Chiudi",
     "cancel": "Annulla",
     "save": "Salva",
@@ -46,10 +50,13 @@
     "inTransit": "In viaggio",
     "departing": "In partenza",
     "cancelled": "Soppresso",
-    "onTime": "In orario"
+    "onTime": "In orario",
+    "arrived": "Arrivato"
   },
   "filters": {
     "all": "Tutti",
+    "towardRome": "Verso Roma",
+    "towardCivitavecchia": "Verso Civitavecchia",
     "inTransit": "In viaggio",
     "delayed": "In ritardo",
     "departing": "In partenza",
@@ -58,34 +65,53 @@
   },
   "home": {
     "profileAria": "Profilo di {{name}}, livello {{level}}",
-    "eyebrow": "Community live",
-    "heroLine1": "Il tuo treno,",
+    "eyebrow": "FL5 Lazio · community live",
+    "heroLine1": "La FL5,",
     "heroLine2": "in tempo reale.",
-    "subtitle": "Ritardi, binari e dritti da chi è già a bordo.",
+    "subtitle": "Partenze reali e aggiornamenti della community sulla Roma–Civitavecchia.",
     "search": {
-      "placeholder": "Cerca numero o stazione…",
-      "aria": "Cerca un treno per numero, tratta o categoria",
+      "placeholder": "Cerca numero o destinazione…",
+      "aria": "Cerca un treno per numero o destinazione",
       "clearAria": "Cancella ricerca"
     },
     "statsAria": "Riepilogo della rete",
     "stats": {
       "inTransit": "in viaggio",
+      "departing": "in partenza",
       "delayed": "in ritardo",
       "comments": "commenti"
     },
-    "kicker": "Oggi in rete",
-    "title": "Treni da seguire",
+    "kicker": "Oggi sulla FL5",
+    "title": "Prossime partenze",
     "trainsAria_one": "{{count}} treno",
     "trainsAria_other": "{{count}} treni",
     "filtersAria": "Filtra i treni",
     "empty": {
       "noFavoritesTitle": "Nessun treno seguito",
       "noResultsTitle": "Nessun treno trovato",
+      "noTrainsTitle": "Nessuna partenza FL5",
       "noFavoritesBody": "Tocca la stella su un treno per ritrovarlo qui.",
       "searchBody": "Prova con un altro numero di treno o una stazione diversa.",
       "filterBody": "Nessun treno corrisponde a questo filtro al momento.",
+      "noTrainsBody": "In questo momento non ci sono treni FL5 in partenza da questa stazione.",
       "resetSearch": "Azzera ricerca e filtri",
       "showAll": "Mostra tutti i treni"
+    },
+    "station": {
+      "label": "Stazione FL5",
+      "aria": "Scegli la stazione FL5"
+    },
+    "live": {
+      "refresh": "Aggiorna",
+      "refreshing": "Aggiornamento…",
+      "updated": "Aggiornato {{time}}",
+      "loading": "Caricamento dei treni FL5…",
+      "error": "Impossibile caricare i dati reali dei treni. Riprova.",
+      "errorTitle": "Dati treni non disponibili",
+      "errorShort": "Errore di aggiornamento",
+      "detailsUnavailable": "I dettagli dei treni non sono disponibili in questo momento.",
+      "retry": "Riprova",
+      "stale": "Dati non aggiornati: potresti essere offline."
     },
     "tip": "I quick report e gli upvote fanno crescere il tuo livello."
   },
@@ -120,13 +146,50 @@
     "heading": "Riprova dal tabellone",
     "body": "Gli aggiornamenti della community sono nei thread dei treni."
   },
+  "quickReportTypes": {
+    "crowding": "Affollamento",
+    "punctuality": "Puntualità",
+    "weather": "Meteo",
+    "services": "Servizi",
+    "info": "Informazioni"
+  },
   "quickReports": {
-    "crowded": "Affollato",
-    "delay": "Ritardo",
-    "cancelled": "Soppresso",
-    "on_time": "In orario",
     "seats": "Posti liberi",
-    "platform_change": "Binario cambiato"
+    "good_ride": "Si viaggia bene",
+    "crowded": "Affollato",
+    "very_crowded": "Molto affollato",
+    "standing": "Si viaggia in piedi",
+    "full_carriage": "Carrozza piena",
+    "on_time": "In orario",
+    "delay_5": "Ritardo 5 min",
+    "delay_10": "Ritardo 10 min",
+    "delay_20": "Ritardo 20 min",
+    "delay_30_plus": "Ritardo oltre 30 min",
+    "cancelled": "Soppresso",
+    "sunny": "Sole",
+    "rain": "Pioggia",
+    "snow": "Neve",
+    "fog": "Nebbia",
+    "wind": "Vento forte",
+    "hot": "Caldo intenso",
+    "cold": "Freddo intenso",
+    "wifi_ok": "Wi-Fi funziona",
+    "wifi_off": "Wi-Fi non funziona",
+    "power_ok": "Prese funzionano",
+    "power_off": "Prese non funzionano",
+    "toilet_ok": "Bagno pulito",
+    "toilet_off": "Bagno sporco",
+    "bar_open": "Bar aperto",
+    "bar_closed": "Bar chiuso",
+    "ac_ok": "Aria condizionata ok",
+    "ac_broken": "Aria condizionata guasta",
+    "announcements_ok": "Annunci chiari",
+    "no_announcements": "Nessun annuncio",
+    "displays_ok": "Display funzionanti",
+    "displays_off": "Display non funzionanti",
+    "platform_confirmed": "Binario confermato",
+    "platform_changed": "Binario cambiato",
+    "staff_helpful": "Personale disponibile"
   },
   "presets": {
     "confirmDelay": {
@@ -164,6 +227,14 @@
     "conductorHintTitle": "I tuoi commenti vanno in cima al thread",
     "conductorHintBody": "sopra a tutti e con qualsiasi punteggio. Accesso capotreno attivo.",
     "quickReportsTitle": "Quick report",
+    "quickReportAllTypes": "Tutte",
+    "quickReportTypesAria": "Tipo di segnalazione",
+    "quickReportActiveTitle": "{{label}}: già attiva per te",
+    "quickReportPage": "Pagina {{current}} di {{total}}",
+    "quickReportPrev": "Pagina precedente",
+    "quickReportNext": "Pagina successiva",
+    "quickReportXpHint": "XP solo per la prima azione di ogni tipo in questo thread.",
+    "xpAlreadyEarned": "XP già ottenuta",
     "quickReportSentTitle": "Hai già inviato questo quick report da poco",
     "quickReportSendTitle_one": "{{label}}: 1 segnalazione. Tocca per aggiungere la tua.",
     "quickReportSendTitle_other": "{{label}}: {{count}} segnalazioni. Tocca per aggiungere la tua.",
@@ -193,6 +264,7 @@
     "punctuation": "punteggiatura eccessiva"
   },
   "train": {
+    "scheduledChip": "Programmato",
     "backAria": "Torna ai treni",
     "favoriteRemoveAria": "Rimuovi il treno dai seguiti",
     "favoriteAddAria": "Segui il treno",
@@ -257,6 +329,7 @@
     "defaultAuthor": "Utente"
   },
   "comment": {
+    "openProfile": "Apri il profilo di {{name}}",
     "pinned": "Fissato in cima al thread",
     "you": "Tu",
     "reportSpam": "Segnala spam",
@@ -292,6 +365,11 @@
         "upvoteReceived": "Upvote ricevuto",
         "upvoteGiven": "Upvote dato"
       }
+    },
+    "reports": {
+      "kicker": "Segnalazioni",
+      "title": "Ultime segnalazioni",
+      "description": "Le tue ultime segnalazioni, comprese quelle sostituite."
     },
     "theme": {
       "kicker": "Aspetto",
@@ -343,12 +421,12 @@
       "text": "Puoi aggiornare il singolo treno oppure l'intera tratta: gli aggiornamenti di tratta valgono per tutti i treni del collegamento."
     },
     "quickReportsSeparate": {
-      "title": "Quick report separati",
-      "text": "I quick report sono contatori nella sezione dedicata: il numero compare sul pulsante e cresce con ogni segnalazione. Non finiscono nel thread dei commenti."
+      "title": "Quick report per tipo",
+      "text": "I quick report sono divisi per tipo e in pagine. Il numero sul pulsante conta le segnalazioni attive. Se scegli un'altra opzione dello stesso tipo, la tua precedente viene sostituita ma resta nello storico del tuo profilo."
     },
     "xpLevelsComments": {
       "title": "XP, livelli e commenti",
-      "text": "Commenti, quick report e upvote fanno crescere il profilo. Prima del livello 4 si pubblicano messaggi rapidi e quick report; i commenti liberi si sbloccano dal livello 4. I capotreno autenticati possono scrivere subito."
+      "text": "Guadagni XP per il primo commento su un treno o una tratta e per la prima azione rapida di ogni tipo. Le azioni successive restano pubblicabili ma senza XP. I quick report e gli upvote fanno salire di livello; prima del livello 4 si pubblicano messaggi rapidi e quick report, i commenti liberi si sbloccano dal livello 4. I capotreno autenticati possono scrivere subito."
     },
     "moderation": {
       "title": "Moderazione",
@@ -358,7 +436,7 @@
   "info": {
     "kicker": "Regole semplici",
     "title": "Come funziona il thread",
-    "callout": "I quick report restano nella loro sezione e non nel thread. Per pubblicare come capotreno serve il codice dedicato.",
+    "callout": "I quick report restano nella loro sezione e non nel thread. I dati dei treni sono reali e arrivano da Transitous / BusOne e Trenitalia. Per pubblicare come capotreno serve il codice dedicato.",
     "confirm": "Ho capito"
   },
   "auth": {
@@ -384,13 +462,19 @@
     "commentRateLimited_other": "Aspetta {{count}} secondi prima di pubblicare un altro commento.",
     "commentDuplicate": "Hai già pubblicato questo messaggio da poco.",
     "commentPublished": "Commento pubblicato · +{{xp}} XP",
+    "commentPublishedNoXp": "Commento pubblicato.",
     "conductorCommentPublished": "Pubblicato come capotreno · +{{xp}} XP",
+    "conductorCommentPublishedNoXp": "Pubblicato come capotreno.",
     "presetPublished": "Messaggio rapido pubblicato · +{{xp}} XP",
+    "presetPublishedNoXp": "Messaggio rapido pubblicato.",
     "conductorPresetPublished": "Messaggio rapido pubblicato come capotreno · +{{xp}} XP",
+    "conductorPresetPublishedNoXp": "Messaggio rapido pubblicato come capotreno.",
     "quickReportDuplicate": "Hai già inviato questo quick report da poco",
     "quickReportRateLimited_one": "Aspetta {{count}} secondo prima di inviare un altro quick report.",
     "quickReportRateLimited_other": "Aspetta {{count}} secondi prima di inviare un altro quick report.",
     "quickReportPublished": "Quick report: {{label}} · +{{xp}} XP",
+    "quickReportPublishedNoXp": "Quick report: {{label}}.",
+    "quickReportAlreadyActive": "Questo quick report è già attivo. Scegli un'altra opzione dello stesso tipo per sostituirlo.",
     "ownSpamReport": "Non puoi segnalare un tuo commento",
     "spamHidden": "Commento nascosto per spam",
     "spamReported": "Segnalazione spam inviata ({{count}}/{{threshold}})",
@@ -399,6 +483,30 @@
     "conductorLocked": "Accesso capotreno disattivato",
     "linkCopied": "Link del treno copiato",
     "linkCopyUnavailable": "Copia link non disponibile su questo browser"
+  },
+  "reports": {
+    "empty": "Nessuna segnalazione recente.",
+    "status": {
+      "active": "Attiva",
+      "replaced": "Sostituita"
+    },
+    "replacedBy": "Sostituita da {{label}}"
+  },
+  "userProfile": {
+    "eyebrow": "Profilo pubblico",
+    "statsAria": "Statistiche di {{name}}",
+    "stats": {
+      "reports": "segnalazioni",
+      "activeReports": "attive"
+    },
+    "reportsDescription": "Le ultime segnalazioni di {{name}}, comprese quelle sostituite.",
+    "notFoundTitle": "Profilo non trovato",
+    "notFoundBody": "Questo utente non è disponibile."
+  },
+  "attribution": {
+    "data": "Dati treni:",
+    "note": "Dati Trenitalia via Transitous / BusOne. Uso non commerciale.",
+    "contact": "Contatti: GitHub"
   },
   "levels": {
     "titles": {

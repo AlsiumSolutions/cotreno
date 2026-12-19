@@ -36,7 +36,7 @@ export default function TrainCard({
         className="train-card__link"
         href={`#/treno/${train.id}`}
         aria-label={t("trainCard.openThreadAria", {
-          category: train.categoryName,
+          category: train.category,
           number: train.number,
           from: train.from,
           to: train.to,
@@ -105,9 +105,17 @@ export default function TrainCard({
               {t("trainCard.delayChip", { minutes: train.delayMin })}
             </span>
           ) : (
-            <span className="ok-chip">
-              <Check size={12} aria-hidden="true" />
-              {t("status.onTime")}
+            <span
+              className={train.hasRealtime ? "ok-chip" : "scheduled-chip"}
+            >
+              {train.hasRealtime ? (
+                <Check size={12} aria-hidden="true" />
+              ) : (
+                <Clock size={12} aria-hidden="true" />
+              )}
+              {train.hasRealtime
+                ? t("status.onTime")
+                : t("train.scheduledChip")}
             </span>
           )}
           {train.platform && train.platform !== "—" && (
@@ -130,11 +138,11 @@ export default function TrainCard({
         aria-label={
           isFavorite
             ? t("trainCard.removeFavoriteAria", {
-                category: train.categoryName,
+                category: train.category,
                 number: train.number,
               })
             : t("trainCard.addFavoriteAria", {
-                category: train.categoryName,
+                category: train.category,
                 number: train.number,
               })
         }

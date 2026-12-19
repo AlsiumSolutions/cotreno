@@ -24,9 +24,12 @@ import {
   TrainFront,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { QUICK_REPORT_COOLDOWN_MS } from "../lib/config";
 import { formatTime, minutesUntil, timeAgo } from "../lib/format";
-import { countReportsByType } from "../lib/quickReports";
+import {
+  countReportsByType,
+  getQuickReport,
+  isReportActive,
+} from "../lib/quickReports";
 import { isCommentHidden } from "../lib/spam";
 import {
   latestConductor,
@@ -89,18 +92,30 @@ export default function TrainView({
     () => countReportsByType(rawReports),
     [rawReports],
   );
-  const quickReportsDisabled = useMemo(() => {
-    const cutoff = Date.now() - QUICK_REPORT_COOLDOWN_MS;
-    return new Set(
-      rawReports
-        .filter(
-          (report) =>
-            report.authorId === "me" &&
-            new Date(report.createdAt).getTime() > cutoff,
-        )
-        .map((report) => report.reportType),
-    );
-  }, [rawReports]);
+  const activeQuickReportIds = useMemo(
+    () =>
+      new Set(
+        rawReports
+          .filter(
+            (report) => report.authorId === "me" && isReportActive(report),
+          )
+          .map((report) => report.reportType),
+      ),
+    [rawReports],
+  );
+  const rewardedQuickReportTypes = useMemo(
+    () =>
+      new Set(
+        rawReports
+          .filter((report) => report.authorId === "me")
+          .map((report) => getQuickReport(report.reportType)?.type)
+          .filter(Boolean),
+      ),
+    [rawReports],
+  );
+  const canEarnCommentXp = !rawComments.some(
+    (comment) => comment.authorId === "me",
+  );
 
   const delayed = train.delayMin > 0;
   const isCancelled = train.status === "soppresso";
@@ -225,11 +240,11 @@ export default function TrainView({
     const url = window.location.href;
     const payload = {
       title: t("meta.title.train", {
-        category: train.categoryName,
+        category: train.category || train.categoryName,
         number: train.number,
       }),
       text: t("train.shareText", {
-        category: train.categoryName,
+        category: train.category || train.categoryName,
         number: train.number,
         from: train.from,
         to: train.to,
@@ -276,7 +291,7 @@ export default function TrainView({
   const scopeSubtitle =
     scope === "train"
       ? t("thread.scopeTrain", {
-          category: train.categoryName,
+          category: train.category || train.categoryName,
           number: train.number,
         })
       : t("thread.scopeRoute", { route: routeLabel });
@@ -296,7 +311,7 @@ export default function TrainView({
             aria-hidden="true"
           />
           <span>
-            {train.categoryName} {train.number}
+            {train.category || train.categoryName} {train.number}
           </span>
         </div>
         <div className="detail-topbar__actions">
@@ -439,10 +454,15 @@ export default function TrainView({
               <Clock size={13} aria-hidden="true" />
               {t("train.delayChip", { minutes: train.delayMin })}
             </span>
-          ) : (
+          ) : train.hasRealtime ? (
             <span className="hero-chip hero-chip--ok">
               <Check size={13} aria-hidden="true" />
               {t("status.onTime")}
+            </span>
+          ) : (
+            <span className="hero-chip hero-chip--scheduled">
+              <Clock size={13} aria-hidden="true" />
+              {t("train.scheduledChip")}
             </span>
           )}
           {train.platform && train.platform !== "—" && (
@@ -590,10 +610,12 @@ export default function TrainView({
           onQuickReport={handleQuickReport}
           onPresetMessage={handlePresetMessage}
           textareaRef={textareaRef}
-          quickReportsDisabled={quickReportsDisabled}
+          activeQuickReportIds={activeQuickReportIds}
+          rewardedQuickReportTypes={rewardedQuickReportTypes}
           quickReportCounts={quickReportCounts}
           conductorUnlocked={conductorUnlocked}
           levelInfo={levelInfo}
+          canEarnCommentXp={canEarnCommentXp}
         />
 
         <section className="thread" aria-labelledby="thread-title">

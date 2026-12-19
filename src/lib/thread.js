@@ -6,6 +6,7 @@ export function scoreOf(comment) {
 
 export function statusKey(train) {
   if (train.status === "soppresso") return "status.cancelled";
+  if (train.status === "arrivato") return "status.arrived";
   return train.status === "in-partenza" ? "status.departing" : "status.inTransit";
 }
 

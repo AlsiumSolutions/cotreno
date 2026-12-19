@@ -22,6 +22,11 @@ export default function CommentCard({
   const score = scoreOf(comment);
   const scoreLabel = score > 0 ? `+${score}` : `${score}`;
   const spamReports = Number(comment.spamReports) || 0;
+  const authorHref = comment.authorId
+    ? isOwn
+      ? "#/profilo"
+      : `#/utente/${encodeURIComponent(comment.authorId)}`
+    : null;
 
   return (
     <article
@@ -38,16 +43,42 @@ export default function CommentCard({
       )}
 
       <div className="comment-head">
-        <span
-          className="avatar"
-          style={{ backgroundColor: avatarColor(authorName) }}
-          aria-hidden="true"
-        >
-          {initials(authorName)}
-        </span>
+        {authorHref ? (
+          <a
+            href={authorHref}
+            className="avatar comment-avatar-link"
+            style={{ backgroundColor: avatarColor(authorName) }}
+            aria-hidden="true"
+            tabIndex={-1}
+          >
+            {initials(authorName)}
+          </a>
+        ) : (
+          <span
+            className="avatar"
+            style={{ backgroundColor: avatarColor(authorName) }}
+            aria-hidden="true"
+          >
+            {initials(authorName)}
+          </span>
+        )}
         <div className="comment-who">
           <div className="comment-name-row">
-            <strong>{authorName}</strong>
+            <strong>
+              {authorHref ? (
+                <a
+                  href={authorHref}
+                  className="comment-author-link"
+                  aria-label={t("comment.openProfile", {
+                    name: authorName,
+                  })}
+                >
+                  {authorName}
+                </a>
+              ) : (
+                authorName
+              )}
+            </strong>
             {isOwn && <span className="badge-you">{t("comment.you")}</span>}
             {comment.isConductor && (
               <span className="badge-conductor">

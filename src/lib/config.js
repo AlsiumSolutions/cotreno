@@ -4,6 +4,3 @@ export const CONDUCTOR_CODE = String(
 )
   .trim()
   .toUpperCase();
-
-/** Finestra anti-duplicato per lo stesso quick report nella stessa sezione. */
-export const QUICK_REPORT_COOLDOWN_MS = 10 * 60 * 1000;
