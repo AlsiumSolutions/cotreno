@@ -2,7 +2,7 @@
   "name": "cotreno",
   "version": "0.1.0",
   "private": true,
-  "description": "CoTreno — il Waze dei treni. Quick report, thread per treno e tratta, livelli e capotreno autenticato.",
+  "description": "CoTreno — il Waze dei treni. FL5 Lazio in tempo reale, quick report, thread, profili e livelli.",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
@@ -12,6 +12,8 @@
   },
   "keywords": [
     "treni",
+    "fl5",
+    "transitous",
     "community",
     "pwa",
     "react"

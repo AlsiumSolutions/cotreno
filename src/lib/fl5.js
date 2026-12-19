@@ -135,6 +135,7 @@ export function isFl5TripLeg(leg) {
   if (!leg) return false;
   const from = String(leg.from?.name ?? leg.tripFrom ?? "").toUpperCase();
   const to = String(leg.to?.name ?? leg.tripTo ?? "").toUpperCase();
+  if (!from || !to || from === to) return false;
   return (
     (from === "CIVITAVECCHIA" && FL5_ROMAN_ENDPOINTS.has(to)) ||
     (FL5_ROMAN_ENDPOINTS.has(from) && to === "CIVITAVECCHIA")

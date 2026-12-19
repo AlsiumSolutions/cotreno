@@ -1,26 +1,35 @@
 # CoTreno
 
-**Il Waze dei treni.** Un'app mobile-first per seguire i treni, condividere
-quick report e aggiornamenti, guadagnare XP e crescere di livello.
+**Il Waze dei treni.** Un'app mobile-first per seguire la **FL5 Lazio** in
+tempo reale, condividere quick report e aggiornamenti, guadagnare XP e
+crescere di livello.
 
 **Online:** <https://alsiumsolutions.github.io/cotreno/>  
 **Repository:** <https://github.com/AlsiumSolutions/cotreno>
 
-![CoTreno — home](docs/preview-home.png)
+![CoTreno — home FL5](docs/preview-home.png)
 
 ## Funzionalità
 
-- **Tabellone treni**: 16 treni su 8 tratte, con ricerca per numero, stazione o
-  fermata, filtri, preferiti e stato del viaggio. La community iniziale include
-  52 commenti e 172 quick report.
-- **Quick report a conteggio**: *Affollato*, *Ritardo*, *Soppresso*, *In orario*,
-  *Posti liberi* e *Binario cambiato*. Il numero di segnalazioni è visibile sul
-  pulsante stesso: un tap aggiunge la tua segnalazione. I quick report non
-  finiscono nel thread dei commenti e non hanno frecce su/giù. Lo stesso tipo
-  nella stessa sezione non è ripetibile per 10 minuti.
-- **Thread del treno e della tratta**: puoi commentare il singolo treno oppure
-  l'intera tratta. Gli aggiornamenti di tratta valgono per tutti i treni del
-  collegamento.
+- **FL5 Lazio in tempo reale**: tabellone con i prossimi treni regionali
+  Roma Termini ↔ Civitavecchia, selezionatore tra 13 stazioni, ricerca,
+  filtri per direzione/ritardo/soppressione/preferiti e aggiornamento manuale.
+- **Quick report per tipo e in pagine**: 36 azioni in 5 tipi
+  (*Affollamento*, *Puntualità*, *Meteo*, *Servizi*, *Informazioni*), con
+  etichette, icone e contatori. Le azioni sono divise in pagine da 6.
+- **Sostituzione con storico**: se scegli un'altra azione dello stesso tipo
+  per lo stesso treno o tratta, la tua precedente viene sostituita. Le azioni
+  sostituite restano nello storico del profilo, insieme a quelle attive.
+- **XP mirato**: guadagni XP solo per il primo commento e per la prima azione
+  rapida di ogni tipo su un treno o una tratta. Le azioni successive restano
+  pubblicabili ma senza XP.
+- **Thread del treno e della tratta**: commenti sul singolo treno o sull'intera
+  FL5, con messaggi rapidi preimpostati e accesso ai profili pubblici.
+- **Profili pubblici**: da ogni commento apri il profilo dell'autore. Il
+  profilo mostra livello, statistiche e le ultime segnalazioni, comprese quelle
+  sostituite.
+- **Community di esempio**: 20 utenti di esempio (di cui 2 capotreno) con
+  commenti e quick report collegati ai treni reali della FL5.
 - **Voti e priorità**: upvote e downvote sono reversibili. La priorità nel
   thread è `punteggio + livello`; i capotreno restano sempre in cima.
 - **Capotreno autenticato**: per pubblicare come capotreno serve un codice.
@@ -48,6 +57,30 @@ quick report e aggiornamenti, guadagnare XP e crescere di livello.
 - **Altro**: nickname, link condivisibili, copia del link e aggiornamenti con
   orari e fermate.
 
+## Dati treni, fonti e limiti
+
+I dati arrivano dall'API pubblica di [Transitous](https://transitous.org/),
+che per l'Italia si appoggia a **BusOne** e **Trenitalia**. La ricerca usa gli
+endpoint `/stoptimes` e `/trip`; i dettagli vengono scaricati solo per i treni
+nuovi del tabellone.
+
+- **Uso non commerciale**: il progetto è open source e non commerciale.
+- **Attribuzione**: i crediti a Transitous, BusOne/Trenitalia e OpenStreetMap
+  sono visibili nel footer della home e nella scheda informativa.
+- **Contatto**: il link al repository GitHub è nel footer della home.
+- **Stazioni FL5 coperte**: Roma Termini, Roma Tuscolana, Roma Ostiense, Roma
+  Trastevere, Roma San Pietro, Roma Aurelia, Maccarese-Fregene, Torre in
+  Pietra-Palidoro, Ladispoli-Cerveteri, Marina di Cerveteri, Santa Severa,
+  Santa Marinella e Civitavecchia.
+- **Tempo reale**: in alcuni orari (soprattutto di notte o per corse lontane)
+  Transitous restituisce solo l'orario programmato. In quel caso l'app mostra
+  **Programmato** invece di **In orario**.
+- **Limiti dei dati**: il binario non è presente nei dati Transitous testati;
+  Italo non è incluso. I treni mostrati sono corse regionali FL5.
+
+Riferimenti: [fonti Transitous](https://transitous.org/sources/),
+[OpenStreetMap](https://www.openstreetmap.org/copyright).
+
 ## Avvio
 
 ```bash
@@ -60,7 +93,7 @@ Apri l'URL mostrato da Vite (di default `http://localhost:5173`).
 ```bash
 npm run build     # build di produzione in dist/
 npm run preview   # anteprima della build
-npm test          # test di moderazione, antispam, livelli, ordinamento e i18n
+npm test          # test di moderazione, antispam, livelli, seed, FL5 e i18n
 ```
 
 ## Codice capotreno
@@ -82,10 +115,15 @@ commenti in cima, l'accesso sblocca il testo libero anche sotto il livello 4.
 
 | Azione | XP |
 | --- | --- |
-| Commento pubblicato | +10 |
-| Quick report pubblicato | +20 |
+| Primo commento su un treno o una tratta | +10 |
+| Prima azione rapida di ogni tipo | +20 |
 | Upvote ricevuto su un proprio commento | +5 |
 | Upvote dato a un altro commento | +2 |
+
+Il commento dà XP solo la prima volta nello stesso thread; le azioni rapide
+danno XP solo per il primo utilizzo di ogni tipo (affollamento, puntualità,
+meteo, servizi, informazioni) su un treno o una tratta. Le azioni successive
+sono pubblicabili ma senza XP.
 
 L'XP per un upvote dato viene riconosciuto una sola volta per commento.
 Le soglie dei livelli partono da 100 XP per il livello 2, 250 per il livello 3,
@@ -119,13 +157,8 @@ iniziali, nickname) restano dati e non vengono tradotti.
 ## Build e deploy
 
 La versione pubblica è pubblicata su GitHub Pages e viene servita dal branch
-`gh-pages`. Per aggiornarla dopo una modifica:
-
-```bash
-npm run build
-```
-
-Poi pubblica il contenuto di `dist/` sul branch `gh-pages`.
+`gh-pages`. Il deploy è manuale: dopo `npm run build`, pubblica il contenuto di
+`dist/` sul branch `gh-pages`. Il workflow GitHub Actions non viene usato.
 
 Il progetto resta pronto anche per Vercel: framework Vite, build in `dist/` e
 routing via hash, quindi non servono regole di rewrite. Da Vercel basta
@@ -141,21 +174,22 @@ La configurazione è in `vercel.json`.
 
 ```text
 src/
-  App.jsx                  # routing, stato, XP, voti, accesso capotreno e tema
-  components/              # viste, card, composer, thread, sheet e profilo
+  App.jsx                  # routing, stato, XP, voti, dati live FL5, accesso capotreno e tema
+  components/              # viste, card, composer, thread, profili, sheet e crediti
   i18n/
     index.js               # configurazione i18next e lingue supportate
     locales/
       it.json              # stringhe italiane
       en.json              # stringhe inglesi
   lib/
-    seed.js                # treni, tratte e community iniziale
-    quickReports.js        # quick report e icone
+    fl5.js                 # stazioni, API Transitous e normalizzazione corse FL5
+    seed.js                # community di esempio collegata ai treni reali
+    quickReports.js        # 36 azioni in 5 tipi, conteggi e sostituzione
     presetMessages.js      # messaggi rapidi per i livelli bassi
     levels.js              # XP, soglie e titoli dei livelli
     moderation.js          # rilevamento linguaggio non consentito
     spam.js                # filtri anti-spam, cooldown e soglia segnalazioni
-    profile.js             # statistiche del profilo
+    profile.js             # statistiche, profili pubblici e storico segnalazioni
     thread.js              # priorità commenti, ricerca e ordinamento treni
     format.js              # date, orari, avatar
   styles.css
@@ -164,9 +198,18 @@ tests/
 docs/
   preview-home.png
   preview-thread.png
+  preview-profile.png
   preview-light.png
   preview-auth.png
   preview-language.png
 ```
 
-![CoTreno — profilo in modalità chiara](docs/preview-light.png)
+![CoTreno — profilo pubblico con storico segnalazioni](docs/preview-profile.png)
+
+## Licenza
+
+Il codice è distribuito con licenza **MIT**. Vedi [LICENSE](LICENSE).
+
+I dati treni restano soggetti alle condizioni delle rispettive fonti;
+Transitous e BusOne/Trenitalia vanno usati in modo non commerciale con
+attribuzione. Vedi la sezione [Dati treni, fonti e limiti](#dati-treni-fonti-e-limiti).

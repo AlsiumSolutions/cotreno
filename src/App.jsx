@@ -187,7 +187,9 @@ async function resolveBoardTrains(entries, knownTrains, signal) {
 
       try {
         const leg = await fetchFl5Trip(entry.tripId, { signal });
-        return leg ? normalizeFl5Trip(leg, entry) : null;
+        return leg && isFl5TripLeg(leg)
+          ? normalizeFl5Trip(leg, entry)
+          : null;
       } catch (error) {
         if (error?.name === "AbortError") throw error;
         return null;

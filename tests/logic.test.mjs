@@ -607,6 +607,10 @@ test("FL5: vengono accettate solo le corse regionali Roma–Civitavecchia", () =
     isFl5TripLeg({ from: { name: "MILANO CENTRALE" }, to: { name: "LECCE" } }),
     false,
   );
+  assert.equal(
+    isFl5TripLeg({ from: { name: "CIVITAVECCHIA" }, to: { name: "CIVITAVECCHIA" } }),
+    false,
+  );
 });
 
 test("XP: valori delle azioni", () => {
