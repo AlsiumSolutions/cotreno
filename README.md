@@ -3,6 +3,9 @@
 **Il Waze dei treni.** Un'app mobile-first per seguire i treni, condividere
 quick report e aggiornamenti, guadagnare XP e crescere di livello.
 
+**Online:** <https://alsiumsolutions.github.io/cotreno/>  
+**Repository:** <https://github.com/AlsiumSolutions/cotreno>
+
 ![CoTreno — home](docs/preview-home.png)
 
 ## Funzionalità
@@ -89,11 +92,20 @@ Nel thread, dopo i capotreno, i commenti sono ordinati per
 
 ![CoTreno — thread del treno](docs/preview-thread.png)
 
-## Build e deploy su Vercel
+## Build e deploy
 
-Il progetto è pronto per Vercel: framework Vite, build in `dist/` e routing via
-hash, quindi non servono regole di rewrite. Da Vercel basta importare la
-repository oppure eseguire:
+La versione pubblica è pubblicata su GitHub Pages e viene servita dal branch
+`gh-pages`. Per aggiornarla dopo una modifica:
+
+```bash
+npm run build
+```
+
+Poi pubblica il contenuto di `dist/` sul branch `gh-pages`.
+
+Il progetto resta pronto anche per Vercel: framework Vite, build in `dist/` e
+routing via hash, quindi non servono regole di rewrite. Da Vercel basta
+importare la repository oppure eseguire:
 
 ```bash
 npx vercel
