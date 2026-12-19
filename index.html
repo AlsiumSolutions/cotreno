@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0d0d0c" />
+    <meta
+      name="description"
+      content="CoTreno: quick report, thread per ogni treno e tratta, voti, livelli e capotreno verificato."
+    />
+    <link rel="icon" type="image/svg+xml" href="./favicon-yellow.svg" />
+    <title>CoTreno — Il tuo treno, in tempo reale</title>
+    <script>
+      try {
+        if (localStorage.getItem("cotreno:theme") === "light") {
+          document.documentElement.dataset.theme = "light";
+        }
+      } catch (error) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

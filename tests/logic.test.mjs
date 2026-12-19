@@ -1,0 +1,408 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { containsOffensiveLanguage } from "../src/lib/moderation.js";
+import {
+  latestConductor,
+  priorityOf,
+  scoreOf,
+  sortComments,
+  sortTrainsForBoard,
+} from "../src/lib/thread.js";
+import { createSeedState } from "../src/lib/seed.js";
+import {
+  FREE_TEXT_MIN_LEVEL,
+  XP_RULES,
+  canWriteFreeText,
+  getLevelInfo,
+  levelForXp,
+  xpRequiredForLevel,
+} from "../src/lib/levels.js";
+import {
+  calculateXpFromContributions,
+  getAllComments,
+  getAllQuickReports,
+  getProfileStats,
+} from "../src/lib/profile.js";
+import {
+  QUICK_REPORTS,
+  countReportsByType,
+  getQuickReport,
+} from "../src/lib/quickReports.js";
+import {
+  PRESET_MESSAGES,
+  getPresetMessage,
+} from "../src/lib/presetMessages.js";
+import {
+  SPAM_REPORT_THRESHOLD,
+  cooldownRemaining,
+  detectSpamContent,
+  hasRecentDuplicateComment,
+  isCommentHidden,
+  normalizeForDuplicate,
+} from "../src/lib/spam.js";
+
+test("moderazione: rileva parolacce, insulti e frasi intere", () => {
+  assert.equal(containsOffensiveLanguage("Che cazzo, questo treno non parte"), true);
+  assert.equal(containsOffensiveLanguage("PORCO DIO, che giornata"), true);
+  assert.equal(containsOffensiveLanguage("Sei un idiota"), true);
+  assert.equal(containsOffensiveLanguage("What the fuck is happening"), true);
+});
+
+test("moderazione: non segnala testo pulito", () => {
+  assert.equal(containsOffensiveLanguage("C'è molto traffico ma il treno è in orario."), false);
+  assert.equal(containsOffensiveLanguage("Il capotreno ha annunciato un ritardo di 8 minuti."), false);
+});
+
+test("anti-spam: rileva link, promozioni, maiuscole, ripetizioni e punteggiatura", () => {
+  assert.equal(detectSpamContent("Visita https://promo.example per un'offerta").isSpam, true);
+  assert.equal(detectSpamContent("Scrivimi su WhatsApp per guadagnare").isSpam, true);
+  assert.equal(detectSpamContent("GRANDE OFFERTA, COMPRA ORA").isSpam, true);
+  assert.equal(detectSpamContent("Ciao ciao ciao ciao").isSpam, true);
+  assert.equal(detectSpamContent("Aaaaaaaaaaaaa").isSpam, true);
+  assert.equal(detectSpamContent("Che bello!!!!!!!!").isSpam, true);
+});
+
+test("anti-spam: non segnala contenuti normali", () => {
+  const result = detectSpamContent(
+    "Sono fermo fuori Bologna da dieci minuti, il ritardo è salito a 15.",
+  );
+  assert.deepEqual(result, { isSpam: false, reasons: [] });
+});
+
+test("anti-spam: soglia delle segnalazioni e cooldown", () => {
+  assert.equal(isCommentHidden({ spamReports: SPAM_REPORT_THRESHOLD - 1 }), false);
+  assert.equal(isCommentHidden({ spamReports: SPAM_REPORT_THRESHOLD }), true);
+  const now = Date.parse("2026-01-01T10:00:00.000Z");
+  assert.equal(
+    cooldownRemaining(new Date(now).toISOString(), now + 2_000, 8_000),
+    6_000,
+  );
+  assert.equal(
+    cooldownRemaining(new Date(now).toISOString(), now + 9_000, 8_000),
+    0,
+  );
+});
+
+test("anti-spam: normalizzazione dei duplicati", () => {
+  assert.equal(
+    normalizeForDuplicate("  C'è  MOLTO   affollamento!! "),
+    "c e molto affollamento",
+  );
+});
+
+test("anti-spam: un messaggio identico recente viene riconosciuto come duplicato", () => {
+  const now = Date.parse("2026-01-01T10:00:00.000Z");
+  const comments = [
+    {
+      content: "Tutto regolare, nessun ritardo.",
+      createdAt: new Date(now - 120_000).toISOString(),
+    },
+  ];
+  assert.equal(
+    hasRecentDuplicateComment(comments, "  TUTTO REGOLARE, nessun ritardo!! ", now),
+    true,
+  );
+  assert.equal(
+    hasRecentDuplicateComment(comments, "C'è molto affollamento.", now),
+    false,
+  );
+});
+
+test("ordinamento: il capotreno resta in cima con qualsiasi punteggio", () => {
+  const comments = [
+    {
+      id: "utile",
+      authorId: "a",
+      authorLevel: 2,
+      isConductor: false,
+      upvotes: 100,
+      downvotes: 0,
+      createdAt: "2026-01-01T10:00:00.000Z",
+    },
+    {
+      id: "capotreno",
+      authorId: "b",
+      authorLevel: 8,
+      isConductor: true,
+      upvotes: 0,
+      downvotes: 25,
+      createdAt: "2026-01-01T09:00:00.000Z",
+    },
+    {
+      id: "negativo",
+      authorId: "c",
+      authorLevel: 1,
+      isConductor: false,
+      upvotes: 1,
+      downvotes: 9,
+      createdAt: "2026-01-01T11:00:00.000Z",
+    },
+  ];
+
+  const sorted = sortComments(comments);
+  assert.deepEqual(sorted.map((comment) => comment.id), ["capotreno", "utile", "negativo"]);
+  assert.equal(scoreOf(sorted[0]), -25);
+});
+
+test("ordinamento: il livello contribuisce alla priorità", () => {
+  const comments = [
+    {
+      id: "punteggio-alto",
+      authorId: "a",
+      authorLevel: 1,
+      isConductor: false,
+      upvotes: 5,
+      downvotes: 0,
+      createdAt: "2026-01-01T10:00:00.000Z",
+    },
+    {
+      id: "livello-alto",
+      authorId: "b",
+      authorLevel: 3,
+      isConductor: false,
+      upvotes: 4,
+      downvotes: 0,
+      createdAt: "2026-01-01T09:00:00.000Z",
+    },
+  ];
+
+  const sorted = sortComments(comments);
+  assert.deepEqual(
+    sorted.map((comment) => comment.id),
+    ["livello-alto", "punteggio-alto"],
+  );
+  assert.equal(priorityOf(comments[0]), 6);
+  assert.equal(priorityOf(comments[1]), 7);
+});
+
+test("ordinamento: il livello del profilo corrente è dinamico", () => {
+  const own = {
+    id: "mio",
+    authorId: "me",
+    authorLevel: 1,
+    isConductor: false,
+    upvotes: 0,
+    downvotes: 0,
+    createdAt: "2026-01-01T10:00:00.000Z",
+  };
+  assert.equal(priorityOf(own, 1), 1);
+  assert.equal(priorityOf(own, 5), 5);
+});
+
+test("ordinamento: a pari priorità contano punteggio, livello e recenza", () => {
+  const comments = [
+    {
+      id: "vecchio",
+      authorId: "a",
+      authorLevel: 2,
+      isConductor: false,
+      upvotes: 5,
+      downvotes: 1,
+      createdAt: "2026-01-01T10:00:00.000Z",
+    },
+    {
+      id: "nuovo",
+      authorId: "b",
+      authorLevel: 2,
+      isConductor: false,
+      upvotes: 8,
+      downvotes: 4,
+      createdAt: "2026-01-01T11:00:00.000Z",
+    },
+  ];
+
+  assert.deepEqual(
+    sortComments(comments).map((comment) => comment.id),
+    ["nuovo", "vecchio"],
+  );
+});
+
+test("tra più capotreno vince il più recente", () => {
+  const comments = [
+    {
+      id: "crew-vecchio",
+      authorId: "a",
+      authorName: "M. Ferri",
+      authorLevel: 8,
+      isConductor: true,
+      upvotes: 100,
+      downvotes: 0,
+      createdAt: "2026-01-01T10:00:00.000Z",
+    },
+    {
+      id: "crew-nuovo",
+      authorId: "b",
+      authorName: "L. Basso",
+      authorLevel: 7,
+      isConductor: true,
+      upvotes: 0,
+      downvotes: 0,
+      createdAt: "2026-01-01T12:00:00.000Z",
+    },
+    {
+      id: "passeggero",
+      authorId: "c",
+      authorLevel: 3,
+      isConductor: false,
+      upvotes: 500,
+      downvotes: 0,
+      createdAt: "2026-01-01T13:00:00.000Z",
+    },
+  ];
+
+  assert.deepEqual(
+    sortComments(comments).map((comment) => comment.id),
+    ["crew-nuovo", "crew-vecchio", "passeggero"],
+  );
+  assert.equal(latestConductor(comments).id, "crew-nuovo");
+});
+
+test("tabellone: in viaggio, poi in partenza, poi soppressi", () => {
+  const trains = [
+    { id: "soppresso", status: "soppresso", delayMin: 0, departure: "2026-01-01T10:00:00.000Z" },
+    { id: "parte", status: "in-partenza", delayMin: 0, departure: "2026-01-01T10:00:00.000Z" },
+    { id: "viaggio", status: "in-viaggio", delayMin: 0, departure: "2026-01-01T09:00:00.000Z" },
+    { id: "ritardo", status: "in-viaggio", delayMin: 10, departure: "2026-01-01T08:00:00.000Z" },
+  ];
+
+  assert.deepEqual(
+    sortTrainsForBoard(trains).map((train) => train.id),
+    ["ritardo", "viaggio", "parte", "soppresso"],
+  );
+});
+
+test("quick report: sei azioni e conteggi per tipo", () => {
+  assert.equal(QUICK_REPORTS.length, 6);
+  assert.equal(new Set(QUICK_REPORTS.map((report) => report.id)).size, 6);
+  assert.equal(getQuickReport("crowded").label, "Affollato");
+  assert.equal(getQuickReport("cancelled").label, "Soppresso");
+  assert.equal(getQuickReport("sconosciuto"), null);
+
+  const counts = countReportsByType([
+    { reportType: "crowded" },
+    { reportType: "crowded" },
+    { reportType: "seats" },
+    { reportType: "sconosciuto" },
+  ]);
+  assert.equal(counts.crowded, 2);
+  assert.equal(counts.seats, 1);
+  assert.equal(counts.delay, 0);
+  assert.equal(Object.keys(counts).length, QUICK_REPORTS.length);
+});
+
+test("messaggi rapidi: sei preimpostati e nessun testo bloccato", () => {
+  assert.equal(PRESET_MESSAGES.length, 6);
+  assert.equal(new Set(PRESET_MESSAGES.map((preset) => preset.id)).size, 6);
+  assert.equal(getPresetMessage("tutto-regolare").message, "Tutto regolare, nessun ritardo.");
+  for (const preset of PRESET_MESSAGES) {
+    assert.equal(containsOffensiveLanguage(preset.message), false);
+    assert.equal(detectSpamContent(preset.message).isSpam, false);
+  }
+});
+
+test("livelli: soglie XP e blocco del testo libero", () => {
+  assert.equal(levelForXp(0), 1);
+  assert.equal(levelForXp(99), 1);
+  assert.equal(levelForXp(100), 2);
+  assert.equal(levelForXp(249), 2);
+  assert.equal(levelForXp(250), 3);
+  assert.equal(levelForXp(450), 4);
+  assert.equal(xpRequiredForLevel(1), 0);
+  assert.equal(xpRequiredForLevel(2), 100);
+  assert.equal(xpRequiredForLevel(3), 250);
+  assert.equal(xpRequiredForLevel(4), 450);
+  assert.equal(getLevelInfo(186).xpToNextLevel, 64);
+
+  assert.equal(FREE_TEXT_MIN_LEVEL, 4);
+  assert.equal(canWriteFreeText(3, "passenger", false), false);
+  assert.equal(canWriteFreeText(4, "passenger", false), true);
+  assert.equal(canWriteFreeText(2, "passenger", true), false);
+  assert.equal(canWriteFreeText(2, "conductor", false), false);
+  assert.equal(canWriteFreeText(2, "conductor", true), true);
+});
+
+test("dati: 16 treni, 8 tratte, 52 commenti e 172 quick report", () => {
+  const state = createSeedState();
+  const comments = getAllComments(state);
+  const reports = getAllQuickReports(state);
+  const trainComments = state.trains.reduce(
+    (total, train) => total + train.comments.length,
+    0,
+  );
+  const routeComments = Object.values(state.routeComments).reduce(
+    (total, list) => total + list.length,
+    0,
+  );
+
+  assert.equal(state.trains.length, 16);
+  assert.equal(state.routes.length, 8);
+  assert.equal(trainComments, 42);
+  assert.equal(routeComments, 10);
+  assert.equal(comments.length, 52);
+  assert.equal(reports.length, 172);
+  assert.ok(state.trains.every((train) => state.routes.some((route) => route.id === train.routeId)));
+  assert.ok(state.trains.every((train) => train.comments.length >= 1));
+  assert.ok(state.trains.every((train) => Array.isArray(train.reports) && train.reports.length > 0));
+  assert.ok(state.trains.every((train) => train.comments.every((comment) => comment.kind === undefined && comment.reportType === undefined)));
+  assert.ok(state.trains.some((train) => train.status === "soppresso"));
+
+  const stats = getProfileStats(state);
+  assert.equal(stats.textComments, 3);
+  assert.equal(stats.quickReports, 3);
+  assert.equal(stats.upvotesReceived, 18);
+  assert.equal(stats.upvotesGiven, 3);
+  assert.equal(state.profile.xp, calculateXpFromContributions(stats));
+  assert.equal(state.profile.xp, 186);
+  assert.equal(levelForXp(state.profile.xp), 2);
+  assert.equal(state.profile.rewardedUpvotes.length, 3);
+});
+
+test("dati: i quick report iniziali sono conteggiati per tipo", () => {
+  const state = createSeedState();
+  const train = state.trains.find((item) => item.id === "fr-9608");
+  const counts = countReportsByType(train.reports);
+
+  assert.ok(counts.crowded > 0);
+  assert.ok(counts.delay > 0);
+  assert.equal(counts.cancelled, 0);
+
+  const cancelledTrain = state.trains.find((item) => item.id === "r-2149");
+  assert.ok(countReportsByType(cancelledTrain.reports).cancelled > 0);
+  assert.equal(
+    Object.values(countReportsByType(state.routeReports["roma-milano"])).reduce(
+      (total, count) => total + count,
+      0,
+    ),
+    state.routeReports["roma-milano"].length,
+  );
+});
+
+test("dati: niente linguaggio volgare o spam nei contenuti iniziali", () => {
+  const state = createSeedState();
+  for (const comment of getAllComments(state)) {
+    assert.equal(
+      containsOffensiveLanguage(comment.content),
+      false,
+      `contenuto non consentito in ${comment.id}`,
+    );
+    assert.equal(
+      detectSpamContent(comment.content).isSpam,
+      false,
+      `spam rilevato in ${comment.id}`,
+    );
+  }
+});
+
+test("XP: valori delle azioni", () => {
+  assert.equal(XP_RULES.comment, 10);
+  assert.equal(XP_RULES.quickReport, 20);
+  assert.equal(XP_RULES.upvoteGiven, 2);
+  assert.equal(XP_RULES.upvoteReceived, 5);
+});
+
+test("commenti nascosti: esclusi dalle statistiche e dal conteggio", () => {
+  const state = createSeedState();
+  const before = getAllComments(state).length;
+  state.trains[0].comments[0].spamReports = SPAM_REPORT_THRESHOLD;
+  assert.equal(getAllComments(state).length, before - 1);
+});
