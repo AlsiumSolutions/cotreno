@@ -1,9 +1,9 @@
 export const QUICK_REPORT_TYPES = [
   { id: "crowding", labelKey: "quickReportTypes.crowding" },
   { id: "punctuality", labelKey: "quickReportTypes.punctuality" },
-  { id: "weather", labelKey: "quickReportTypes.weather" },
+  { id: "platform", labelKey: "quickReportTypes.platform" },
+  { id: "announcements", labelKey: "quickReportTypes.announcements" },
   { id: "services", labelKey: "quickReportTypes.services" },
-  { id: "info", labelKey: "quickReportTypes.info" },
 ];
 
 export const QUICK_REPORTS = [
@@ -51,7 +51,7 @@ export const QUICK_REPORTS = [
     icon: "users",
   },
 
-  // Puntualità
+  // Puntualità: un unico ritardo generico
   {
     id: "on_time",
     type: "punctuality",
@@ -60,31 +60,10 @@ export const QUICK_REPORTS = [
     icon: "check",
   },
   {
-    id: "delay_5",
+    id: "delay",
     type: "punctuality",
-    labelKey: "quickReports.delay_5",
+    labelKey: "quickReports.delay",
     tone: "amber",
-    icon: "clock",
-  },
-  {
-    id: "delay_10",
-    type: "punctuality",
-    labelKey: "quickReports.delay_10",
-    tone: "amber",
-    icon: "clock",
-  },
-  {
-    id: "delay_20",
-    type: "punctuality",
-    labelKey: "quickReports.delay_20",
-    tone: "orange",
-    icon: "clock",
-  },
-  {
-    id: "delay_30_plus",
-    type: "punctuality",
-    labelKey: "quickReports.delay_30_plus",
-    tone: "red",
     icon: "clock",
   },
   {
@@ -95,86 +74,39 @@ export const QUICK_REPORTS = [
     icon: "ban",
   },
 
-  // Meteo
+  // Binario
   {
-    id: "sunny",
-    type: "weather",
-    labelKey: "quickReports.sunny",
-    tone: "amber",
-    icon: "sun",
+    id: "platform_confirmed",
+    type: "platform",
+    labelKey: "quickReports.platform_confirmed",
+    tone: "mint",
+    icon: "map",
   },
   {
-    id: "rain",
-    type: "weather",
-    labelKey: "quickReports.rain",
-    tone: "blue",
-    icon: "rain",
-  },
-  {
-    id: "snow",
-    type: "weather",
-    labelKey: "quickReports.snow",
-    tone: "blue",
-    icon: "snow",
-  },
-  {
-    id: "fog",
-    type: "weather",
-    labelKey: "quickReports.fog",
-    tone: "violet",
-    icon: "fog",
-  },
-  {
-    id: "wind",
-    type: "weather",
-    labelKey: "quickReports.wind",
-    tone: "violet",
-    icon: "wind",
-  },
-  {
-    id: "hot",
-    type: "weather",
-    labelKey: "quickReports.hot",
+    id: "platform_changed",
+    type: "platform",
+    labelKey: "quickReports.platform_changed",
     tone: "orange",
-    icon: "sun",
-  },
-  {
-    id: "cold",
-    type: "weather",
-    labelKey: "quickReports.cold",
-    tone: "blue",
-    icon: "thermometer",
+    icon: "map",
   },
 
-  // Servizi a bordo
+  // Annunci
   {
-    id: "wifi_ok",
-    type: "services",
-    labelKey: "quickReports.wifi_ok",
+    id: "announcements_ok",
+    type: "announcements",
+    labelKey: "quickReports.announcements_ok",
     tone: "mint",
-    icon: "wifi",
+    icon: "volume",
   },
   {
-    id: "wifi_off",
-    type: "services",
-    labelKey: "quickReports.wifi_off",
-    tone: "red",
-    icon: "wifiOff",
+    id: "no_announcements",
+    type: "announcements",
+    labelKey: "quickReports.no_announcements",
+    tone: "amber",
+    icon: "volumeOff",
   },
-  {
-    id: "power_ok",
-    type: "services",
-    labelKey: "quickReports.power_ok",
-    tone: "mint",
-    icon: "plug",
-  },
-  {
-    id: "power_off",
-    type: "services",
-    labelKey: "quickReports.power_off",
-    tone: "red",
-    icon: "plug",
-  },
+
+  // Servizi essenziali: bagni e clima
   {
     id: "toilet_ok",
     type: "services",
@@ -190,20 +122,6 @@ export const QUICK_REPORTS = [
     icon: "bath",
   },
   {
-    id: "bar_open",
-    type: "services",
-    labelKey: "quickReports.bar_open",
-    tone: "mint",
-    icon: "coffee",
-  },
-  {
-    id: "bar_closed",
-    type: "services",
-    labelKey: "quickReports.bar_closed",
-    tone: "red",
-    icon: "coffee",
-  },
-  {
     id: "ac_ok",
     type: "services",
     labelKey: "quickReports.ac_ok",
@@ -216,57 +134,6 @@ export const QUICK_REPORTS = [
     labelKey: "quickReports.ac_broken",
     tone: "red",
     icon: "thermometer",
-  },
-
-  // Informazioni
-  {
-    id: "announcements_ok",
-    type: "info",
-    labelKey: "quickReports.announcements_ok",
-    tone: "mint",
-    icon: "volume",
-  },
-  {
-    id: "no_announcements",
-    type: "info",
-    labelKey: "quickReports.no_announcements",
-    tone: "amber",
-    icon: "volumeOff",
-  },
-  {
-    id: "displays_ok",
-    type: "info",
-    labelKey: "quickReports.displays_ok",
-    tone: "mint",
-    icon: "monitor",
-  },
-  {
-    id: "displays_off",
-    type: "info",
-    labelKey: "quickReports.displays_off",
-    tone: "red",
-    icon: "monitorOff",
-  },
-  {
-    id: "platform_confirmed",
-    type: "info",
-    labelKey: "quickReports.platform_confirmed",
-    tone: "mint",
-    icon: "map",
-  },
-  {
-    id: "platform_changed",
-    type: "info",
-    labelKey: "quickReports.platform_changed",
-    tone: "orange",
-    icon: "map",
-  },
-  {
-    id: "staff_helpful",
-    type: "info",
-    labelKey: "quickReports.staff_helpful",
-    tone: "blue",
-    icon: "info",
   },
 ];
 

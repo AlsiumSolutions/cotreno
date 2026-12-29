@@ -55,11 +55,7 @@
   },
   "filters": {
     "all": "All",
-    "towardRome": "To Rome",
-    "towardCivitavecchia": "To Civitavecchia",
-    "inTransit": "On the move",
     "delayed": "Delayed",
-    "departing": "Departing",
     "cancelled": "Cancelled",
     "favorites": "Favorites"
   },
@@ -98,8 +94,16 @@
       "showAll": "Show all trains"
     },
     "station": {
-      "label": "Station",
-      "aria": "Choose the station"
+      "departure": "Departure",
+      "arrival": "Arrival",
+      "anyArrival": "All arrivals",
+      "departureAria": "Choose the departure station",
+      "arrivalAria": "Choose the arrival station"
+    },
+    "line": {
+      "label": "Line",
+      "all": "All lines",
+      "aria": "Filter by line"
     },
     "live": {
       "refresh": "Refresh",
@@ -150,9 +154,9 @@
   "quickReportTypes": {
     "crowding": "Crowding",
     "punctuality": "Punctuality",
-    "weather": "Weather",
-    "services": "Services",
-    "info": "Information"
+    "platform": "Platform",
+    "announcements": "Announcements",
+    "services": "Essential services"
   },
   "quickReports": {
     "seats": "Free seats",
@@ -162,60 +166,33 @@
     "standing": "Standing room only",
     "full_carriage": "Full carriage",
     "on_time": "On time",
-    "delay_5": "5 min delay",
-    "delay_10": "10 min delay",
-    "delay_20": "20 min delay",
-    "delay_30_plus": "Over 30 min delay",
+    "delay": "Delayed",
     "cancelled": "Cancelled",
-    "sunny": "Sunny",
-    "rain": "Rain",
-    "snow": "Snow",
-    "fog": "Fog",
-    "wind": "Strong wind",
-    "hot": "Intense heat",
-    "cold": "Intense cold",
-    "wifi_ok": "Wi-Fi works",
-    "wifi_off": "Wi-Fi not working",
-    "power_ok": "Power sockets work",
-    "power_off": "Power sockets not working",
-    "toilet_ok": "Clean toilet",
-    "toilet_off": "Dirty toilet",
-    "bar_open": "Bar open",
-    "bar_closed": "Bar closed",
-    "ac_ok": "Air conditioning works",
-    "ac_broken": "Air conditioning broken",
-    "announcements_ok": "Clear announcements",
-    "no_announcements": "No announcements",
-    "displays_ok": "Displays working",
-    "displays_off": "Displays not working",
     "platform_confirmed": "Platform confirmed",
     "platform_changed": "Platform changed",
-    "staff_helpful": "Helpful staff"
+    "announcements_ok": "Clear announcements",
+    "no_announcements": "No announcements",
+    "toilet_ok": "Toilets working",
+    "toilet_off": "Toilets out of service",
+    "ac_ok": "Air conditioning on",
+    "ac_broken": "Air conditioning not working"
   },
   "presets": {
     "confirmDelay": {
       "label": "Confirm delay",
       "message": "I confirm the reported delay."
     },
+    "delay": {
+      "label": "Delayed",
+      "message": "The train is delayed."
+    },
     "allRegular": {
       "label": "All good",
       "message": "Everything is running normally, no delays."
     },
-    "delay10": {
-      "label": "10 min late",
-      "message": "The train is about 10 minutes late."
-    },
     "cancelled": {
       "label": "Train cancelled",
       "message": "The train has been cancelled."
-    },
-    "onBoard": {
-      "label": "I'm on board",
-      "message": "I'm on board the train."
-    },
-    "arriving": {
-      "label": "Arriving",
-      "message": "The train is arriving."
     },
     "veryCrowded": {
       "label": "Very crowded",
@@ -233,13 +210,33 @@
       "label": "Clear announcements",
       "message": "The station announcements are clear."
     },
+    "noAnnouncements": {
+      "label": "No announcements",
+      "message": "There are no announcements at the station."
+    },
+    "platformConfirmed": {
+      "label": "Platform confirmed",
+      "message": "The platform is confirmed."
+    },
     "platformChanged": {
       "label": "Platform changed",
-      "message": "Attention: platform changed, check the departure boards."
+      "message": "Attention: platform changed."
     },
-    "stoppedNoAnnouncements": {
-      "label": "Stopped, no announcements",
-      "message": "The train is stopped and there are no announcements."
+    "toiletsOk": {
+      "label": "Toilets working",
+      "message": "The toilets on board are working."
+    },
+    "toiletsOff": {
+      "label": "Toilets out of service",
+      "message": "The toilets on board are out of service."
+    },
+    "acOn": {
+      "label": "Air conditioning on",
+      "message": "Air conditioning is on."
+    },
+    "acOff": {
+      "label": "Air conditioning off",
+      "message": "Air conditioning is not working."
     }
   },
   "composer": {
@@ -253,6 +250,7 @@
     "conductorHintBody": "above everyone else and whatever the score. Conductor access active.",
     "quickReportsTitle": "Quick report",
     "quickReportAllTypes": "All",
+    "quickReportTypeLabel": "Type",
     "quickReportTypesAria": "Report type",
     "quickReportActiveTitle": "{{label}}: already active for you",
     "quickReportXpHint": "XP only for the first action of each type in this thread.",

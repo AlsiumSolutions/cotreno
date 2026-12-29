@@ -13,15 +13,17 @@ condividere quick report e aggiornamenti, guadagnare XP e crescere di livello.
 
 - **FL5 e regionali in tempo reale**: tabellone con FL5, regionali
   Roma–Pisa e Roma–Grosseto (incluse le corse FL5 che terminano a Tiburtina o
-  partono da Tuscolana), selezionatore tra 13 stazioni, ricerca, filtri per
-  direzione/ritardo/soppressione/preferiti e aggiornamento manuale.
+  partono da Tuscolana), 16 stazioni selezionabili con combobox **Partenza** e
+  **Arrivo**, filtro per linea, ricerca, filtri per ritardo/soppressione/
+  preferiti e aggiornamento manuale.
 - **Orari sempre in ora italiana**: anche se il dispositivo è in un altro fuso,
   le partenze e gli arrivi restano quelli italiani. Il giorno relativo appare
   per le corse oltre la mezzanotte e il countdown usa ore e minuti.
-- **Quick report per tipo, scorrevoli**: 36 azioni in 5 tipi
-  (*Affollamento*, *Puntualità*, *Meteo*, *Servizi*, *Informazioni*), con
-  etichette, icone e contatori. Le azioni scorrono orizzontalmente, senza
-  pagine.
+- **Quick report per tipo, scorrevoli**: 17 azioni in 5 tipi
+  (*Affollamento*, *Puntualità*, *Binario*, *Annunci*, *Servizi essenziali*),
+  con etichette, icone e contatori. Il tipo si sceglie da un combobox e le
+  azioni scorrono orizzontalmente, senza pagine. Il ritardo è un unico pulsante
+  generico; meteo, bar, Wi-Fi e display sono stati rimossi.
 - **Sostituzione con storico**: se scegli un'altra azione dello stesso tipo
   per lo stesso treno o tratta, la tua precedente viene sostituita. Le azioni
   sostituite restano nello storico del profilo, insieme a quelle attive.
@@ -29,7 +31,7 @@ condividere quick report e aggiornamenti, guadagnare XP e crescere di livello.
   rapida di ogni tipo su un treno o una tratta. Le azioni successive restano
   pubblicabili ma senza XP.
 - **Thread del treno e della tratta**: commenti sul singolo treno o sull'intera
-  linea, con 12 messaggi rapidi preimpostati e accesso ai profili pubblici.
+  linea, con 15 messaggi rapidi preimpostati e accesso ai profili pubblici.
 - **Profili pubblici**: da ogni commento apri il profilo dell'autore. Il
   profilo mostra livello, statistiche e le ultime segnalazioni, comprese quelle
   sostituite.
@@ -44,7 +46,7 @@ condividere quick report e aggiornamenti, guadagnare XP e crescere di livello.
   livello e sbloccano nuovi titoli. Il profilo mostra anche upvote ricevuti e
   dati.
 - **Commenti progressivi**: prima del livello 4 si pubblicano solo quick report
-  e messaggi rapidi preimpostati (12). Dal livello 4 si sbloccano i commenti
+  e messaggi rapidi preimpostati (15). Dal livello 4 si sbloccano i commenti
   liberi. I capotreno autenticati possono scrivere subito.
 - **Tema scuro e tema chiaro**: il tema scuro è quello predefinito; dal profilo
   si passa al tema chiaro con un interruttore.
@@ -75,17 +77,17 @@ nuovi del tabellone.
 - **Attribuzione**: i crediti a Transitous, BusOne/Trenitalia e OpenStreetMap
   sono visibili nel footer della home e nella scheda informativa.
 - **Contatto**: il link al repository GitHub è nel footer della home.
-- **Stazioni coperte**: Roma Termini, Roma Tuscolana, Roma Ostiense, Roma
-  Trastevere, Roma San Pietro, Roma Aurelia, Maccarese-Fregene, Torre in
-  Pietra-Palidoro, Ladispoli-Cerveteri, Marina di Cerveteri, Santa Severa,
-  Santa Marinella e Civitavecchia.
+- **Stazioni coperte**: Roma Termini, Roma Tiburtina, Roma Tuscolana, Roma
+  Ostiense, Roma Trastevere, Roma San Pietro, Roma Aurelia, Maccarese-Fregene,
+  Torre in Pietra-Palidoro, Ladispoli-Cerveteri, Marina di Cerveteri, Santa
+  Severa, Santa Marinella, Civitavecchia, Pisa Centrale e Grosseto.
 - **Tempo reale**: in alcuni orari (soprattutto di notte o per corse lontane)
   Transitous restituisce solo l'orario programmato. In quel caso l'app mostra
   **Programmato** invece di **In orario**.
 - **Linee coperte**: FL5 Lazio e tutte le linee regionali che passano per
   Ladispoli-Cerveteri: Roma–Pisa, Roma–Grosseto e le corse FL5 con capolinea
   Tiburtina/Tuscolana.
-- **Limiti dei dati**: il binario non è presente nei dati Transitous testati;
+- **Limiti dei dati**: il binario non è sempre disponibile nei dati Transitous;
   Italo non è incluso. I treni mostrati sono corse regionali.
 
 Riferimenti: [fonti Transitous](https://transitous.org/sources/),
@@ -132,7 +134,7 @@ commenti in cima, l'accesso sblocca il testo libero anche sotto il livello 4.
 
 Il commento dà XP solo la prima volta nello stesso thread; le azioni rapide
 danno XP solo per il primo utilizzo di ogni tipo (affollamento, puntualità,
-meteo, servizi, informazioni) su un treno o una tratta. Le azioni successive
+binario, annunci, servizi essenziali) su un treno o una tratta. Le azioni successive
 sono pubblicabili ma senza XP.
 
 L'XP per un upvote dato viene riconosciuto una sola volta per commento.
@@ -194,7 +196,7 @@ src/
   lib/
     fl5.js                 # stazioni, API Transitous e normalizzazione corse regionali
     seed.js                # community di esempio collegata ai treni reali
-    quickReports.js        # 36 azioni in 5 tipi, conteggi e sostituzione
+    quickReports.js        # 17 azioni in 5 tipi, conteggi e sostituzione
     presetMessages.js      # messaggi rapidi per i livelli bassi
     levels.js              # XP, soglie e titoli dei livelli
     moderation.js          # rilevamento linguaggio non consentito

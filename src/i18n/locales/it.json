@@ -55,11 +55,7 @@
   },
   "filters": {
     "all": "Tutti",
-    "towardRome": "Verso Roma",
-    "towardCivitavecchia": "Verso Civitavecchia",
-    "inTransit": "In viaggio",
     "delayed": "In ritardo",
-    "departing": "In partenza",
     "cancelled": "Soppresso",
     "favorites": "Preferiti"
   },
@@ -98,8 +94,16 @@
       "showAll": "Mostra tutti i treni"
     },
     "station": {
-      "label": "Stazione",
-      "aria": "Scegli la stazione"
+      "departure": "Partenza",
+      "arrival": "Arrivo",
+      "anyArrival": "Tutti gli arrivi",
+      "departureAria": "Scegli la stazione di partenza",
+      "arrivalAria": "Scegli la stazione di arrivo"
+    },
+    "line": {
+      "label": "Linea",
+      "all": "Tutte le linee",
+      "aria": "Filtra per linea"
     },
     "live": {
       "refresh": "Aggiorna",
@@ -150,9 +154,9 @@
   "quickReportTypes": {
     "crowding": "Affollamento",
     "punctuality": "Puntualità",
-    "weather": "Meteo",
-    "services": "Servizi",
-    "info": "Informazioni"
+    "platform": "Binario",
+    "announcements": "Annunci",
+    "services": "Servizi essenziali"
   },
   "quickReports": {
     "seats": "Posti liberi",
@@ -162,60 +166,33 @@
     "standing": "Si viaggia in piedi",
     "full_carriage": "Carrozza piena",
     "on_time": "In orario",
-    "delay_5": "Ritardo 5 min",
-    "delay_10": "Ritardo 10 min",
-    "delay_20": "Ritardo 20 min",
-    "delay_30_plus": "Ritardo oltre 30 min",
+    "delay": "Ritardo",
     "cancelled": "Soppresso",
-    "sunny": "Sole",
-    "rain": "Pioggia",
-    "snow": "Neve",
-    "fog": "Nebbia",
-    "wind": "Vento forte",
-    "hot": "Caldo intenso",
-    "cold": "Freddo intenso",
-    "wifi_ok": "Wi-Fi funziona",
-    "wifi_off": "Wi-Fi non funziona",
-    "power_ok": "Prese funzionano",
-    "power_off": "Prese non funzionano",
-    "toilet_ok": "Bagno pulito",
-    "toilet_off": "Bagno sporco",
-    "bar_open": "Bar aperto",
-    "bar_closed": "Bar chiuso",
-    "ac_ok": "Aria condizionata ok",
-    "ac_broken": "Aria condizionata guasta",
-    "announcements_ok": "Annunci chiari",
-    "no_announcements": "Nessun annuncio",
-    "displays_ok": "Display funzionanti",
-    "displays_off": "Display non funzionanti",
     "platform_confirmed": "Binario confermato",
     "platform_changed": "Binario cambiato",
-    "staff_helpful": "Personale disponibile"
+    "announcements_ok": "Annunci chiari",
+    "no_announcements": "Nessun annuncio",
+    "toilet_ok": "Bagni funzionanti",
+    "toilet_off": "Bagni non funzionanti",
+    "ac_ok": "Clima acceso",
+    "ac_broken": "Clima non funziona"
   },
   "presets": {
     "confirmDelay": {
       "label": "Confermo il ritardo",
       "message": "Confermo il ritardo segnalato."
     },
+    "delay": {
+      "label": "Ritardo",
+      "message": "Il treno è in ritardo."
+    },
     "allRegular": {
       "label": "Tutto regolare",
       "message": "Tutto regolare, nessun ritardo."
     },
-    "delay10": {
-      "label": "Ritardo 10 min",
-      "message": "Il treno è in ritardo di circa 10 minuti."
-    },
     "cancelled": {
       "label": "Treno soppresso",
       "message": "Il treno è stato soppresso."
-    },
-    "onBoard": {
-      "label": "Sono a bordo",
-      "message": "Sono a bordo del treno."
-    },
-    "arriving": {
-      "label": "In arrivo",
-      "message": "Il treno è in arrivo."
     },
     "veryCrowded": {
       "label": "Molto affollato",
@@ -233,13 +210,33 @@
       "label": "Annunci chiari",
       "message": "Gli annunci in stazione sono chiari."
     },
+    "noAnnouncements": {
+      "label": "Nessun annuncio",
+      "message": "Non ci sono annunci in stazione."
+    },
+    "platformConfirmed": {
+      "label": "Binario confermato",
+      "message": "Il binario è confermato."
+    },
     "platformChanged": {
       "label": "Binario cambiato",
-      "message": "Attenzione: binario cambiato, controllate i display."
+      "message": "Attenzione: binario cambiato."
     },
-    "stoppedNoAnnouncements": {
-      "label": "Fermo senza annunci",
-      "message": "Il treno è fermo e non ci sono annunci."
+    "toiletsOk": {
+      "label": "Bagni funzionanti",
+      "message": "I bagni a bordo funzionano."
+    },
+    "toiletsOff": {
+      "label": "Bagni fuori servizio",
+      "message": "I bagni a bordo non funzionano."
+    },
+    "acOn": {
+      "label": "Clima acceso",
+      "message": "L'aria condizionata è accesa."
+    },
+    "acOff": {
+      "label": "Clima spento",
+      "message": "L'aria condizionata non funziona."
     }
   },
   "composer": {
@@ -253,6 +250,7 @@
     "conductorHintBody": "sopra a tutti e con qualsiasi punteggio. Accesso capotreno attivo.",
     "quickReportsTitle": "Quick report",
     "quickReportAllTypes": "Tutte",
+    "quickReportTypeLabel": "Tipo",
     "quickReportTypesAria": "Tipo di segnalazione",
     "quickReportActiveTitle": "{{label}}: già attiva per te",
     "quickReportXpHint": "XP solo per la prima azione di ogni tipo in questo thread.",

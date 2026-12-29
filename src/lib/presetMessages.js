@@ -5,29 +5,19 @@ export const PRESET_MESSAGES = [
     messageKey: "presets.confirmDelay.message",
   },
   {
+    id: "ritardo",
+    labelKey: "presets.delay.label",
+    messageKey: "presets.delay.message",
+  },
+  {
     id: "tutto-regolare",
     labelKey: "presets.allRegular.label",
     messageKey: "presets.allRegular.message",
   },
   {
-    id: "ritardo-10",
-    labelKey: "presets.delay10.label",
-    messageKey: "presets.delay10.message",
-  },
-  {
     id: "treno-soppresso",
     labelKey: "presets.cancelled.label",
     messageKey: "presets.cancelled.message",
-  },
-  {
-    id: "sono-a-bordo",
-    labelKey: "presets.onBoard.label",
-    messageKey: "presets.onBoard.message",
-  },
-  {
-    id: "in-arrivo",
-    labelKey: "presets.arriving.label",
-    messageKey: "presets.arriving.message",
   },
   {
     id: "affollato",
@@ -50,14 +40,39 @@ export const PRESET_MESSAGES = [
     messageKey: "presets.clearAnnouncements.message",
   },
   {
+    id: "nessun-annuncio",
+    labelKey: "presets.noAnnouncements.label",
+    messageKey: "presets.noAnnouncements.message",
+  },
+  {
+    id: "binario-confermato",
+    labelKey: "presets.platformConfirmed.label",
+    messageKey: "presets.platformConfirmed.message",
+  },
+  {
     id: "binario-cambiato",
     labelKey: "presets.platformChanged.label",
     messageKey: "presets.platformChanged.message",
   },
   {
-    id: "fermo-senza-annunci",
-    labelKey: "presets.stoppedNoAnnouncements.label",
-    messageKey: "presets.stoppedNoAnnouncements.message",
+    id: "bagni-ok",
+    labelKey: "presets.toiletsOk.label",
+    messageKey: "presets.toiletsOk.message",
+  },
+  {
+    id: "bagni-guasti",
+    labelKey: "presets.toiletsOff.label",
+    messageKey: "presets.toiletsOff.message",
+  },
+  {
+    id: "clima-acceso",
+    labelKey: "presets.acOn.label",
+    messageKey: "presets.acOn.message",
+  },
+  {
+    id: "clima-spento",
+    labelKey: "presets.acOff.label",
+    messageKey: "presets.acOff.message",
   },
 ];
 

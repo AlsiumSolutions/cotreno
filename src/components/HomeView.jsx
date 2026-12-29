@@ -31,23 +31,6 @@ import TrainCard from "./TrainCard";
 const FILTERS = [
   { id: "all", labelKey: "filters.all", match: () => true },
   {
-    id: "toward-roma",
-    labelKey: "filters.towardRome",
-    match: (train) => normalizeSearch(train.to).includes("roma"),
-  },
-  {
-    id: "toward-civitavecchia",
-    labelKey: "filters.towardCivitavecchia",
-    match: (train) => {
-      const destination = normalizeSearch(train.to);
-      return (
-        destination.includes("civitavecchia") ||
-        destination.includes("pisa") ||
-        destination.includes("grosseto")
-      );
-    },
-  },
-  {
     id: "delayed",
     labelKey: "filters.delayed",
     match: (train) => train.delayMin > 0,
@@ -78,11 +61,34 @@ export default function HomeView({
   const { t, i18n } = useTranslation();
   const [query, setQuery] = useState("");
   const [filterId, setFilterId] = useState("all");
+  const [lineFilter, setLineFilter] = useState("all");
+  const [arrivalFilter, setArrivalFilter] = useState("all");
 
   useEffect(() => {
     setQuery("");
     setFilterId("all");
+    setLineFilter("all");
+    setArrivalFilter("all");
   }, [stationId]);
+
+  const arrivalOptions = useMemo(
+    () =>
+      [...new Set(state.trains.map((train) => train.to).filter(Boolean))].sort(
+        (a, b) => a.localeCompare(b, i18n.language),
+      ),
+    [i18n.language, state.trains],
+  );
+  const activeArrivalFilter =
+    arrivalFilter !== "all" && arrivalOptions.includes(arrivalFilter)
+      ? arrivalFilter
+      : "all";
+  const lineOptions = state.routes ?? [];
+
+  useEffect(() => {
+    if (arrivalFilter !== "all" && !arrivalOptions.includes(arrivalFilter)) {
+      setArrivalFilter("all");
+    }
+  }, [arrivalFilter, arrivalOptions]);
 
   const departingCount = state.trains.filter(
     (train) => train.status !== "soppresso",
@@ -94,13 +100,34 @@ export default function HomeView({
     const filter = FILTERS.find((item) => item.id === filterId) ?? FILTERS[0];
     return sortTrainsForBoard(state.trains)
       .filter((train) => filter.match(train, state.favorites))
+      .filter(
+        (train) => lineFilter === "all" || train.routeId === lineFilter,
+      )
+      .filter(
+        (train) =>
+          activeArrivalFilter === "all" ||
+          train.to === activeArrivalFilter,
+      )
       .filter((train) => trainMatchesSearch(train, query));
-  }, [filterId, query, state.favorites, state.trains]);
+  }, [
+    activeArrivalFilter,
+    filterId,
+    lineFilter,
+    query,
+    state.favorites,
+    state.trains,
+  ]);
 
-  const hasFilters = filterId !== "all" || query.trim().length > 0;
+  const hasFilters =
+    filterId !== "all" ||
+    lineFilter !== "all" ||
+    activeArrivalFilter !== "all" ||
+    query.trim().length > 0;
   const resetFilters = () => {
     setQuery("");
     setFilterId("all");
+    setLineFilter("all");
+    setArrivalFilter("all");
   };
 
   const emptyFavorites =
@@ -244,16 +271,50 @@ export default function HomeView({
         <div className="board-controls">
           <label className="station-picker">
             <span className="station-picker__label">
-              {t("home.station.label")}
+              {t("home.station.departure")}
             </span>
             <select
               value={stationId}
               onChange={(event) => onStationChange(event.target.value)}
-              aria-label={t("home.station.aria")}
+              aria-label={t("home.station.departureAria")}
             >
               {FL5_STATIONS.map((station) => (
                 <option key={station.queryId} value={station.queryId}>
                   {station.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="station-picker">
+            <span className="station-picker__label">
+              {t("home.station.arrival")}
+            </span>
+            <select
+              value={activeArrivalFilter}
+              onChange={(event) => setArrivalFilter(event.target.value)}
+              aria-label={t("home.station.arrivalAria")}
+            >
+              <option value="all">{t("home.station.anyArrival")}</option>
+              {arrivalOptions.map((destination) => (
+                <option key={destination} value={destination}>
+                  {destination}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="station-picker">
+            <span className="station-picker__label">
+              {t("home.line.label")}
+            </span>
+            <select
+              value={lineFilter}
+              onChange={(event) => setLineFilter(event.target.value)}
+              aria-label={t("home.line.aria")}
+            >
+              <option value="all">{t("home.line.all")}</option>
+              {lineOptions.map((line) => (
+                <option key={line.id} value={line.id}>
+                  {line.label}
                 </option>
               ))}
             </select>

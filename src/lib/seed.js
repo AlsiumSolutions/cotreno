@@ -156,10 +156,7 @@ function makeReport({
 function punctualityOption(train) {
   if (train.status === "soppresso") return "cancelled";
   const delay = Math.max(0, Number(train.delayMin) || 0);
-  if (delay >= 30) return "delay_30_plus";
-  if (delay >= 20) return "delay_20";
-  if (delay >= 10) return "delay_10";
-  if (delay >= 5) return "delay_5";
+  if (delay > 0) return "delay";
   return "on_time";
 }
 
@@ -260,16 +257,16 @@ function seedTrainContent(train) {
         createdAt: activeCreatedAt,
       }),
       makeReport({
-        id: `${train.id}-seed-r-info`,
-        reportType: randomOptionForType("info", seed + 7),
+        id: `${train.id}-seed-r-platform`,
+        reportType: randomOptionForType("platform", seed + 7),
         authorId: userB.id,
         authorName: userB.name,
         authorLevel: userB.level,
         createdAt: minutesAgo(4 + (seed % 11), now),
       }),
       makeReport({
-        id: `${train.id}-seed-r-weather`,
-        reportType: randomOptionForType("weather", seed + 13),
+        id: `${train.id}-seed-r-services`,
+        reportType: randomOptionForType("services", seed + 13),
         authorId: userC.id,
         authorName: userC.name,
         authorLevel: userC.level,
@@ -287,10 +284,10 @@ function seedTrainContent(train) {
     const crowdingPreviousId = `${crowdingActiveId}-old`;
     const punctualityActive = punctualityOption(train);
     const punctualityPrevious =
-      punctualityActive === "on_time" ? "delay_5" : "on_time";
+      punctualityActive === "on_time" ? "delay" : "on_time";
     const punctualityId = `${train.id}-seed-r-punctuality`;
     const punctualityPreviousId = `${punctualityId}-old`;
-    const thirdType = pick(["weather", "services", "info"], seed);
+    const thirdType = pick(["platform", "announcements", "services"], seed);
     const thirdTypeOption = randomOptionForType(thirdType, seed + 17);
 
     reports.push(
@@ -344,7 +341,7 @@ function seedTrainContent(train) {
   reports.push(
     makeReport({
       id: `${train.id}-seed-r-conductor`,
-      reportType: randomOptionForType("info", seed + 31),
+      reportType: randomOptionForType("announcements", seed + 31),
       authorId: conductor.id,
       authorName: conductor.name,
       authorLevel: conductor.level,
@@ -422,8 +419,8 @@ function seedRouteContent(line = FL5_ROUTE) {
         createdAt: minutesAgo(7, now),
       }),
       makeReport({
-        id: `${line.id}-route-seed-r-weather`,
-        reportType: "rain",
+        id: `${line.id}-route-seed-r-platform`,
+        reportType: "platform_confirmed",
         authorId: passengers[1].id,
         authorName: passengers[1].name,
         authorLevel: passengers[1].level,
@@ -683,7 +680,7 @@ function seedOwnContent(state) {
     if (index < 0) return train;
 
     const ownCommentId = `${train.id}-me-c1`;
-    const ownReportTypeByScope = ["crowding", "weather", "services"][index];
+    const ownReportTypeByScope = ["crowding", "services", "platform"][index];
     const ownReportOption = pick(
       optionsForType(ownReportTypeByScope),
       stableHash(`${train.id}-me`),

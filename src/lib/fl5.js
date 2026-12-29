@@ -53,6 +53,11 @@ export const FL5_STATIONS = [
     name: "Roma Termini",
   },
   {
+    code: "08217",
+    queryId: "it-trenitalia_08217:station",
+    name: "Roma Tiburtina",
+  },
+  {
     code: "08408",
     queryId: "it-trenitalia_08408:station",
     name: "Roma Tuscolana",
@@ -111,6 +116,16 @@ export const FL5_STATIONS = [
     code: "08010",
     queryId: "it-trenitalia_08010:station",
     name: "Civitavecchia",
+  },
+  {
+    code: "06500",
+    queryId: "it-trenitalia_06500:station",
+    name: "Pisa Centrale",
+  },
+  {
+    code: "06039",
+    queryId: "it-trenitalia_06039:station",
+    name: "Grosseto",
   },
 ];
 
@@ -268,7 +283,7 @@ function normalizeBoardEntry(stopTime, station) {
  * regionali supportate (FL5 e regionali Roma–Pisa/Roma–Grosseto), ordinate
  * per partenza.
  */
-export async function fetchFl5Board(stationId, { signal, limit = 8 } = {}) {
+export async function fetchFl5Board(stationId, { signal, limit = 16 } = {}) {
   const station = getFl5Station(stationId) ?? getFl5Station(DEFAULT_STATION_ID);
   const url = new URL(`${API_BASE}/stoptimes`);
   url.searchParams.set("stopId", station.queryId);

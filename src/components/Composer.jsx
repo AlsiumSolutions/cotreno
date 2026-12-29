@@ -168,33 +168,23 @@ export default function Composer({
               : t("composer.xpAlreadyEarned")}
           </span>
         </div>
-        <div
-          className="quick-type-tabs"
-          role="group"
-          aria-label={t("composer.quickReportTypesAria")}
-        >
-          <button
-            type="button"
-            className={`quick-type-tab ${quickType === "all" ? "is-active" : ""}`}
-            aria-pressed={quickType === "all"}
-            onClick={() => selectQuickType("all")}
+        <label className="quick-type-select">
+          <span className="quick-type-select__label">
+            {t("composer.quickReportTypeLabel")}
+          </span>
+          <select
+            value={quickType}
+            onChange={(event) => selectQuickType(event.target.value)}
+            aria-label={t("composer.quickReportTypesAria")}
           >
-            {t("composer.quickReportAllTypes")}
-          </button>
-          {QUICK_REPORT_TYPES.map((type) => (
-            <button
-              key={type.id}
-              type="button"
-              className={`quick-type-tab ${
-                quickType === type.id ? "is-active" : ""
-              }`}
-              aria-pressed={quickType === type.id}
-              onClick={() => selectQuickType(type.id)}
-            >
-              {t(type.labelKey)}
-            </button>
-          ))}
-        </div>
+            <option value="all">{t("composer.quickReportAllTypes")}</option>
+            {QUICK_REPORT_TYPES.map((type) => (
+              <option key={type.id} value={type.id}>
+                {t(type.labelKey)}
+              </option>
+            ))}
+          </select>
+        </label>
         <p className="quick-report-hint">
           {t("composer.quickReportXpHint")}
         </p>

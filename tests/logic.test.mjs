@@ -357,15 +357,16 @@ test("tabellone: in viaggio, poi in partenza, poi soppressi", () => {
   );
 });
 
-test("quick report: 36 opzioni in 5 tipi, conteggi attivi e sostituzione", () => {
+test("quick report: 17 opzioni in 5 tipi, ritardo generico e sostituzione", () => {
   assert.equal(QUICK_REPORT_TYPES.length, 5);
-  assert.equal(QUICK_REPORTS.length, 36);
-  assert.equal(new Set(QUICK_REPORTS.map((report) => report.id)).size, 36);
+  assert.equal(QUICK_REPORTS.length, 17);
+  assert.equal(new Set(QUICK_REPORTS.map((report) => report.id)).size, 17);
+  assert.deepEqual(
+    new Set(QUICK_REPORT_TYPES.map((type) => type.id)),
+    new Set(["crowding", "punctuality", "platform", "announcements", "services"]),
+  );
   for (const type of QUICK_REPORT_TYPES) {
-    assert.ok(
-      QUICK_REPORTS.filter((report) => report.type === type.id).length >= 6,
-      `tipo con poche opzioni: ${type.id}`,
-    );
+    assert.ok(QUICK_REPORTS.some((report) => report.type === type.id));
   }
   for (const report of QUICK_REPORTS) {
     for (const locale of Object.values(locales)) {
@@ -373,8 +374,13 @@ test("quick report: 36 opzioni in 5 tipi, conteggi attivi e sostituzione", () =>
     }
   }
   assert.equal(getQuickReport("crowded").labelKey, "quickReports.crowded");
-  assert.equal(getQuickReport("cold").type, "weather");
-  assert.equal(getQuickReportType("cold").id, "weather");
+  assert.equal(getQuickReport("delay").type, "punctuality");
+  assert.equal(getQuickReportType("delay").id, "punctuality");
+  assert.equal(getQuickReportType("toilet_ok").id, "services");
+  assert.equal(getQuickReport("delay_10"), null);
+  assert.equal(getQuickReport("rain"), null);
+  assert.equal(getQuickReport("wifi_ok"), null);
+  assert.equal(getQuickReport("displays_ok"), null);
   assert.equal(getQuickReport("sconosciuto"), null);
 
   const reports = [
@@ -394,7 +400,7 @@ test("quick report: 36 opzioni in 5 tipi, conteggi attivi e sostituzione", () =>
     },
     {
       id: "r3",
-      reportType: "cold",
+      reportType: "delay",
       authorId: "me",
       createdAt: "2026-01-01T10:05:00.000Z",
     },
@@ -404,18 +410,26 @@ test("quick report: 36 opzioni in 5 tipi, conteggi attivi e sostituzione", () =>
       authorId: "other",
       createdAt: "2026-01-01T10:10:00.000Z",
     },
+    {
+      id: "r5",
+      reportType: "toilet_ok",
+      authorId: "me",
+      createdAt: "2026-01-01T10:15:00.000Z",
+    },
   ];
 
   const counts = countReportsByType(reports);
   assert.equal(counts.crowded, 2);
   assert.equal(counts.seats, 0);
-  assert.equal(counts.cold, 1);
+  assert.equal(counts.delay, 1);
+  assert.equal(counts.toilet_ok, 1);
   assert.equal(Object.keys(counts).length, QUICK_REPORTS.length);
   assert.equal(isReportActive(reports[0]), true);
   assert.equal(isReportActive(reports[1]), false);
   assert.equal(hasUsedQuickReportType(reports, "crowding", "me"), true);
-  assert.equal(hasUsedQuickReportType(reports, "weather", "me"), true);
-  assert.equal(hasUsedQuickReportType(reports, "services", "me"), false);
+  assert.equal(hasUsedQuickReportType(reports, "punctuality", "me"), true);
+  assert.equal(hasUsedQuickReportType(reports, "services", "me"), true);
+  assert.equal(hasUsedQuickReportType(reports, "platform", "me"), false);
 
   const replaced = replaceActiveReportsOfType(
     reports,
@@ -429,11 +443,12 @@ test("quick report: 36 opzioni in 5 tipi, conteggi attivi e sostituzione", () =>
   assert.equal(replaced.find((item) => item.id === "r2").replacedBy, "r1");
   assert.equal(replaced.find((item) => item.id === "r3").removedAt, undefined);
   assert.equal(replaced.find((item) => item.id === "r4").removedAt, undefined);
+  assert.equal(replaced.find((item) => item.id === "r5").removedAt, undefined);
 });
 
-test("messaggi rapidi: dodici preimpostati e nessun testo bloccato", () => {
-  assert.equal(PRESET_MESSAGES.length, 12);
-  assert.equal(new Set(PRESET_MESSAGES.map((preset) => preset.id)).size, 12);
+test("messaggi rapidi: quindici preimpostati e nessun testo bloccato", () => {
+  assert.equal(PRESET_MESSAGES.length, 15);
+  assert.equal(new Set(PRESET_MESSAGES.map((preset) => preset.id)).size, 15);
   assert.equal(
     getPresetMessage("tutto-regolare").messageKey,
     "presets.allRegular.message",
