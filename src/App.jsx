@@ -1380,25 +1380,32 @@ export default function App() {
   ]);
 
   const handleNextPage = useCallback(() => {
-    if (!board.nextStart || board.status !== "ready") return;
-    const nextStart = board.nextStart;
-    setPageStarts((previous) => [
-      ...previous.slice(0, pageIndex + 1),
-      nextStart,
-    ]);
-    setPageIndex((index) => index + 1);
-  }, [board.nextStart, board.status, pageIndex]);
-
-  const handlePreviousPage = useCallback(() => {
-    if (
-      pageIndex <= 0 ||
-      board.status === "loading" ||
-      board.status === "refreshing"
-    ) {
+    if (pageIndex + 1 < pageStarts.length) {
+      setPageIndex(pageIndex + 1);
       return;
     }
-    setPageIndex((index) => Math.max(0, index - 1));
-  }, [board.status, pageIndex]);
+    if (!board.nextStart || board.status !== "ready") return;
+    setPageStarts((previous) => [...previous, board.nextStart]);
+    setPageIndex((index) => index + 1);
+  }, [board.nextStart, board.status, pageIndex, pageStarts.length]);
+
+  const handlePreviousPage = useCallback(() => {
+    if (pageIndex > 0) {
+      setPageIndex((index) => Math.max(0, index - 1));
+    }
+  }, [pageIndex]);
+
+  const handleSelectPage = useCallback(
+    (nextPageIndex) => {
+      if (
+        nextPageIndex >= 0 &&
+        nextPageIndex < pageStarts.length
+      ) {
+        setPageIndex(nextPageIndex);
+      }
+    },
+    [pageStarts.length],
+  );
 
   const openInfo = useCallback(() => setInfoOpen(true), []);
   const closeInfo = useCallback(() => setInfoOpen(false), []);
@@ -1502,14 +1509,15 @@ export default function App() {
         onDepartureChange={handleDepartureTimeChange}
         onNow={handleNow}
         pageNumber={pageIndex + 1}
-        canNext={board.status === "ready" && Boolean(board.nextStart)}
-        canPrevious={
-          board.status !== "loading" &&
-          board.status !== "refreshing" &&
-          pageIndex > 0
+        pageCount={pageStarts.length}
+        canNext={
+          pageIndex + 1 < pageStarts.length ||
+          (board.status === "ready" && Boolean(board.nextStart))
         }
+        canPrevious={pageIndex > 0}
         onNextPage={handleNextPage}
         onPreviousPage={handlePreviousPage}
+        onSelectPage={handleSelectPage}
         onShowPrevious={handleLoadPrevious}
         previousLoading={previousLoading || history.status === "loading"}
         previousBatchSize={PREVIOUS_BATCH_SIZE}

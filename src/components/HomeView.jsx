@@ -65,10 +65,12 @@ export default function HomeView({
   onDepartureChange,
   onNow,
   pageNumber,
+  pageCount,
   canNext,
   canPrevious,
   onNextPage,
   onPreviousPage,
+  onSelectPage,
   onShowPrevious,
   previousLoading,
   previousBatchSize,
@@ -572,9 +574,36 @@ export default function HomeView({
               >
                 {t("home.pagination.prev")}
               </button>
-              <span className="board-pagination__current">
-                {t("home.pagination.page", { page: pageNumber })}
-              </span>
+              <div className="board-pagination__pages">
+                {Array.from({ length: pageCount }, (_, index) => index + 1).map(
+                  (page) => (
+                    <button
+                      key={page}
+                      type="button"
+                      className={`board-pagination__page ${
+                        page === pageNumber ? "is-active" : ""
+                      }`}
+                      onClick={() => onSelectPage(page - 1)}
+                      aria-current={page === pageNumber ? "page" : undefined}
+                      aria-label={t("home.pagination.page", { page })}
+                    >
+                      {page}
+                    </button>
+                  ),
+                )}
+                {canNext && pageNumber === pageCount && (
+                  <button
+                    type="button"
+                    className="board-pagination__page"
+                    onClick={onNextPage}
+                    aria-label={t("home.pagination.page", {
+                      page: pageCount + 1,
+                    })}
+                  >
+                    {pageCount + 1}
+                  </button>
+                )}
+              </div>
               <button
                 type="button"
                 className="board-pagination__btn"
