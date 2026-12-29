@@ -112,6 +112,7 @@
     },
     "pagination": {
       "aria": "Train pagination",
+      "first": "Back to page 1",
       "prev": "Previous page",
       "next": "Next page",
       "page": "Page {{page}}"

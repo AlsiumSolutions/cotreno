@@ -20,7 +20,7 @@ condividere quick report e aggiornamenti, guadagnare XP e crescere di livello.
 - **Data, ora e paginazione**: è possibile impostare data e ora di partenza
   (default **adesso**, con pulsante *Adesso*) e scorrere i treni successivi con
   i pulsanti **Pagina precedente** e **Pagina successiva** oppure con i numeri
-  di pagina, tornando sempre a **pagina 1**.
+  di pagina e l'icona per tornare subito a **pagina 1**.
 - **Treni in viaggio e precedenti**: il tabellone mostra anche i treni già
   partiti dalla stazione selezionata ma non ancora arrivati a destinazione
   (ultime 6 ore). Sopra la lista, il tasto **Mostra 10 treni precedenti** carica

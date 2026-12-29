@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import {
+  ChevronFirst,
+  ChevronLeft,
+  ChevronRight,
   CircleAlert,
   Clock,
   History,
@@ -213,9 +216,9 @@ export default function HomeView({
     : hasFilters
       ? Search
       : TrainFront;
-  const paginationPages = new Set([1]);
+  const paginationPages = new Set();
   const addPage = (page) => {
-    if (page >= 1) paginationPages.add(page);
+    if (page >= 2) paginationPages.add(page);
   };
   addPage(pageNumber - 5);
   addPage(pageNumber - 1);
@@ -224,15 +227,7 @@ export default function HomeView({
     addPage(pageNumber + 1);
     addPage(pageNumber + 5);
   }
-  const paginationItems = [];
-  let previousItem = null;
-  for (const page of [...paginationPages].sort((a, b) => a - b)) {
-    if (previousItem !== null && page - previousItem > 1) {
-      paginationItems.push("ellipsis");
-    }
-    paginationItems.push(page);
-    previousItem = page;
-  }
+  const paginationItems = [...paginationPages].sort((a, b) => a - b);
 
   return (
     <div className="home">
@@ -592,38 +587,43 @@ export default function HomeView({
             >
               <button
                 type="button"
+                className={`board-pagination__btn ${
+                  pageNumber === 1 ? "is-current" : ""
+                }`}
+                onClick={() => onSelectPage(0)}
+                disabled={pageJumpLoading}
+                aria-current={pageNumber === 1 ? "page" : undefined}
+                aria-label={t("home.pagination.first")}
+                title={t("home.pagination.first")}
+              >
+                <ChevronFirst size={16} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
                 className="board-pagination__btn"
                 onClick={onPreviousPage}
                 disabled={pageJumpLoading || !canPrevious}
+                aria-label={t("home.pagination.prev")}
+                title={t("home.pagination.prev")}
               >
-                {t("home.pagination.prev")}
+                <ChevronLeft size={16} aria-hidden="true" />
               </button>
               <div className="board-pagination__pages">
-                {paginationItems.map((item, index) =>
-                  item === "ellipsis" ? (
-                    <span
-                      key={`ellipsis-${index}`}
-                      className="board-pagination__ellipsis"
-                      aria-hidden="true"
-                    >
-                      …
-                    </span>
-                  ) : (
-                    <button
-                      key={item}
-                      type="button"
-                      className={`board-pagination__page ${
-                        item === pageNumber ? "is-active" : ""
-                      }`}
-                      onClick={() => onSelectPage(item - 1)}
-                      disabled={pageJumpLoading}
-                      aria-current={item === pageNumber ? "page" : undefined}
-                      aria-label={t("home.pagination.page", { page: item })}
-                    >
-                      {item}
-                    </button>
-                  ),
-                )}
+                {paginationItems.map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    className={`board-pagination__page ${
+                      item === pageNumber ? "is-active" : ""
+                    }`}
+                    onClick={() => onSelectPage(item - 1)}
+                    disabled={pageJumpLoading}
+                    aria-current={item === pageNumber ? "page" : undefined}
+                    aria-label={t("home.pagination.page", { page: item })}
+                  >
+                    {item}
+                  </button>
+                ))}
                 {pageJumpLoading && (
                   <RefreshCw
                     size={14}
@@ -637,8 +637,10 @@ export default function HomeView({
                 className="board-pagination__btn"
                 onClick={onNextPage}
                 disabled={pageJumpLoading || !canNext}
+                aria-label={t("home.pagination.next")}
+                title={t("home.pagination.next")}
               >
-                {t("home.pagination.next")}
+                <ChevronRight size={16} aria-hidden="true" />
               </button>
             </div>
           )}

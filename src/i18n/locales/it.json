@@ -112,6 +112,7 @@
     },
     "pagination": {
       "aria": "Paginazione dei treni",
+      "first": "Torna a pagina 1",
       "prev": "Pagina precedente",
       "next": "Pagina successiva",
       "page": "Pagina {{page}}"
