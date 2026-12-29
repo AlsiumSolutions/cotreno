@@ -4,8 +4,6 @@ import fs from "node:fs";
 import { containsOffensiveLanguage } from "../src/lib/moderation.js";
 import {
   latestConductor,
-  priorityOf,
-  scoreOf,
   sortComments,
   sortTrainsForBoard,
   statusKey,
@@ -199,113 +197,70 @@ test("anti-spam: un messaggio identico recente viene riconosciuto come duplicato
   );
 });
 
-test("ordinamento: il capotreno resta in cima con qualsiasi punteggio", () => {
+test("ordinamento: i messaggi seguono l'ordine di invio", () => {
   const comments = [
     {
-      id: "utile",
+      id: "nuovo",
       authorId: "a",
       authorLevel: 2,
+      isConductor: false,
+      upvotes: 0,
+      downvotes: 0,
+      createdAt: "2026-01-01T11:00:00.000Z",
+    },
+    {
+      id: "vecchio",
+      authorId: "b",
+      authorLevel: 1,
       isConductor: false,
       upvotes: 100,
       downvotes: 0,
+      createdAt: "2026-01-01T09:00:00.000Z",
+    },
+    {
+      id: "mezzo",
+      authorId: "c",
+      authorLevel: 8,
+      isConductor: false,
+      upvotes: 30,
+      downvotes: 0,
+      createdAt: "2026-01-01T10:00:00.000Z",
+    },
+  ];
+
+  assert.deepEqual(
+    sortComments(comments).map((comment) => comment.id),
+    ["vecchio", "mezzo", "nuovo"],
+  );
+});
+
+test("ordinamento: ruolo, punteggio e livello non cambiano l'ordine", () => {
+  const comments = [
+    {
+      id: "passeggero-vecchio",
+      authorId: "a",
+      authorLevel: 1,
+      isConductor: false,
+      upvotes: 0,
+      downvotes: 0,
       createdAt: "2026-01-01T10:00:00.000Z",
     },
     {
-      id: "capotreno",
+      id: "capotreno-nuovo",
       authorId: "b",
       authorLevel: 8,
       isConductor: true,
-      upvotes: 0,
-      downvotes: 25,
-      createdAt: "2026-01-01T09:00:00.000Z",
-    },
-    {
-      id: "negativo",
-      authorId: "c",
-      authorLevel: 1,
-      isConductor: false,
-      upvotes: 1,
-      downvotes: 9,
-      createdAt: "2026-01-01T11:00:00.000Z",
-    },
-  ];
-
-  const sorted = sortComments(comments);
-  assert.deepEqual(sorted.map((comment) => comment.id), ["capotreno", "utile", "negativo"]);
-  assert.equal(scoreOf(sorted[0]), -25);
-});
-
-test("ordinamento: il livello contribuisce alla priorità", () => {
-  const comments = [
-    {
-      id: "punteggio-alto",
-      authorId: "a",
-      authorLevel: 1,
-      isConductor: false,
-      upvotes: 5,
+      upvotes: 500,
       downvotes: 0,
-      createdAt: "2026-01-01T10:00:00.000Z",
-    },
-    {
-      id: "livello-alto",
-      authorId: "b",
-      authorLevel: 3,
-      isConductor: false,
-      upvotes: 4,
-      downvotes: 0,
-      createdAt: "2026-01-01T09:00:00.000Z",
-    },
-  ];
-
-  const sorted = sortComments(comments);
-  assert.deepEqual(
-    sorted.map((comment) => comment.id),
-    ["livello-alto", "punteggio-alto"],
-  );
-  assert.equal(priorityOf(comments[0]), 6);
-  assert.equal(priorityOf(comments[1]), 7);
-});
-
-test("ordinamento: il livello del profilo corrente è dinamico", () => {
-  const own = {
-    id: "mio",
-    authorId: "me",
-    authorLevel: 1,
-    isConductor: false,
-    upvotes: 0,
-    downvotes: 0,
-    createdAt: "2026-01-01T10:00:00.000Z",
-  };
-  assert.equal(priorityOf(own, 1), 1);
-  assert.equal(priorityOf(own, 5), 5);
-});
-
-test("ordinamento: a pari priorità contano punteggio, livello e recenza", () => {
-  const comments = [
-    {
-      id: "vecchio",
-      authorId: "a",
-      authorLevel: 2,
-      isConductor: false,
-      upvotes: 5,
-      downvotes: 1,
-      createdAt: "2026-01-01T10:00:00.000Z",
-    },
-    {
-      id: "nuovo",
-      authorId: "b",
-      authorLevel: 2,
-      isConductor: false,
-      upvotes: 8,
-      downvotes: 4,
       createdAt: "2026-01-01T11:00:00.000Z",
     },
   ];
 
   assert.deepEqual(
     sortComments(comments).map((comment) => comment.id),
-    ["nuovo", "vecchio"],
+    ["passeggero-vecchio", "capotreno-nuovo"],
   );
+  assert.equal(latestConductor(comments).id, "capotreno-nuovo");
 });
 
 test("tra più capotreno vince il più recente", () => {
@@ -343,7 +298,7 @@ test("tra più capotreno vince il più recente", () => {
 
   assert.deepEqual(
     sortComments(comments).map((comment) => comment.id),
-    ["crew-nuovo", "crew-vecchio", "passeggero"],
+    ["crew-vecchio", "crew-nuovo", "passeggero"],
   );
   assert.equal(latestConductor(comments).id, "crew-nuovo");
 });
@@ -359,6 +314,34 @@ test("tabellone: in viaggio, poi in partenza, poi soppressi", () => {
   assert.deepEqual(
     sortTrainsForBoard(trains).map((train) => train.id),
     ["ritardo", "viaggio", "parte", "soppresso"],
+  );
+});
+
+test("tabellone: i treni arrivati vanno in fondo, dal più recente", () => {
+  const trains = [
+    {
+      id: "arrivato-vecchio",
+      status: "arrivato",
+      delayMin: 0,
+      departure: "2026-01-01T08:00:00.000Z",
+    },
+    {
+      id: "parte",
+      status: "in-partenza",
+      delayMin: 0,
+      departure: "2026-01-01T10:00:00.000Z",
+    },
+    {
+      id: "arrivato-recente",
+      status: "arrivato",
+      delayMin: 0,
+      departure: "2026-01-01T09:00:00.000Z",
+    },
+  ];
+
+  assert.deepEqual(
+    sortTrainsForBoard(trains).map((train) => train.id),
+    ["parte", "arrivato-recente", "arrivato-vecchio"],
   );
 });
 

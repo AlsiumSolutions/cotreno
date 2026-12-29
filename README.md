@@ -18,7 +18,10 @@ condividere quick report e aggiornamenti, guadagnare XP e crescere di livello.
   manuale.
 - **Data, ora e paginazione**: è possibile impostare data e ora di partenza
   (default **adesso**, con pulsante *Adesso*) e scorrere i treni successivi con
-  **Precedenti/Successivi**.
+  i pulsanti **Pagina precedente** e **Pagina successiva**.
+- **Treni in viaggio e precedenti**: il tabellone mostra anche i treni già
+  partiti dalla stazione selezionata ma non ancora arrivati a destinazione. Il
+  tasto **Precedenti** fa comparire anche quelli già arrivati nelle ultime 6 ore.
 - **Orari sempre in ora italiana**: anche se il dispositivo è in un altro fuso,
   le partenze e gli arrivi restano quelli italiani. Il giorno relativo appare
   per le corse oltre la mezzanotte e il countdown usa ore e minuti.
@@ -41,8 +44,9 @@ condividere quick report e aggiornamenti, guadagnare XP e crescere di livello.
   sostituite.
 - **Community di esempio**: 20 utenti di esempio (di cui 2 capotreno) con
   commenti e quick report collegati ai treni reali delle linee coperte.
-- **Voti e priorità**: upvote e downvote sono reversibili. La priorità nel
-  thread è `punteggio + livello`; i capotreno restano sempre in cima.
+- **Voti e cronologia**: upvote e downvote sono reversibili. I messaggi del
+  thread restano in ordine di invio, dal più vecchio al più recente; ruolo,
+  punteggio e livello non cambiano l'ordine.
 - **Capotreno autenticato**: per pubblicare come capotreno serve un codice.
   L'accesso resta attivo per la sessione del browser e si può disattivare dal
   profilo.
@@ -145,8 +149,8 @@ L'XP per un upvote dato viene riconosciuto una sola volta per commento.
 Le soglie dei livelli partono da 100 XP per il livello 2, 250 per il livello 3,
 450 per il livello 4 e proseguono con 50 XP in più per ogni livello.
 
-Nel thread, dopo i capotreno, i commenti sono ordinati per
-`(upvote - downvote) + livello`; a parità contano punteggio, livello e recenza.
+Nel thread i messaggi restano in ordine di invio, dal più vecchio al più
+recente. Ruolo, punteggio e livello non cambiano l'ordine.
 
 ![CoTreno — thread del treno](docs/preview-thread.png)
 
@@ -206,7 +210,7 @@ src/
     moderation.js          # rilevamento linguaggio non consentito
     spam.js                # filtri anti-spam, cooldown e soglia segnalazioni
     profile.js             # statistiche, profili pubblici e storico segnalazioni
-    thread.js              # priorità commenti, ricerca e ordinamento treni
+    thread.js              # ordinamento cronologico commenti, ricerca e treni
     format.js              # date, orari, avatar
   styles.css
 tests/

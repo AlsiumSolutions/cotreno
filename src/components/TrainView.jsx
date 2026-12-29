@@ -8,7 +8,6 @@ import {
 import {
   ArrowLeft,
   ArrowRight,
-  ArrowUpDown,
   Ban,
   Check,
   ChevronDown,
@@ -17,7 +16,6 @@ import {
   LockKeyhole,
   MapPin,
   MessageCircle,
-  Pin,
   Route,
   Share2,
   Star,
@@ -86,9 +84,8 @@ export default function TrainView({
     () =>
       sortComments(
         rawComments.filter((comment) => !isCommentHidden(comment)),
-        levelInfo.level,
       ),
-    [rawComments, levelInfo.level],
+    [rawComments],
   );
   const latestCrew = useMemo(
     () => latestConductor(comments),
@@ -688,15 +685,8 @@ export default function TrainView({
 
           <div className="thread-rule">
             <span>
-              <Pin size={12} aria-hidden="true" />
-              {t("thread.ruleCrew")}
-            </span>
-            <span className="thread-rule__sep" aria-hidden="true">
-              ·
-            </span>
-            <span>
-              <ArrowUpDown size={12} aria-hidden="true" />
-              {t("thread.rulePriority")}
+              <Clock size={12} aria-hidden="true" />
+              {t("thread.ruleOrder")}
             </span>
           </div>
 

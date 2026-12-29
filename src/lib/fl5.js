@@ -330,6 +330,61 @@ export async function fetchFl5Board(
   return entries.slice(0, end);
 }
 
+const BOARD_HISTORY_LOOKBACK_MS = 6 * 60 * 60 * 1000;
+const BOARD_HISTORY_N = 300;
+
+/**
+ * Legge le corse già partite dalla stazione nell'ultima finestra utile.
+ * L'API non espone l'arrivo finale, quindi il filtro "ancora in viaggio"
+ * viene applicato dopo il caricamento dei dettagli del viaggio.
+ */
+export async function fetchFl5BoardHistory(
+  stationId,
+  {
+    signal,
+    reference = Date.now(),
+    lookbackMs = BOARD_HISTORY_LOOKBACK_MS,
+  } = {},
+) {
+  const station = getFl5Station(stationId) ?? getFl5Station(DEFAULT_STATION_ID);
+  const referenceTime = new Date(reference).getTime();
+  if (!Number.isFinite(referenceTime)) return [];
+  const startTime = referenceTime - lookbackMs;
+
+  const url = new URL(`${API_BASE}/stoptimes`);
+  url.searchParams.set("stopId", station.queryId);
+  url.searchParams.set("n", String(BOARD_HISTORY_N));
+  url.searchParams.set("time", new Date(startTime).toISOString());
+
+  const response = await fetch(url, {
+    signal,
+    headers: { Accept: "application/json" },
+  });
+  if (!response.ok) {
+    throw new Error(`Transitous HTTP ${response.status}`);
+  }
+  const payload = await response.json();
+  const byTrip = new Map();
+
+  for (const stopTime of payload.stopTimes ?? []) {
+    if (!isSupportedStopTime(stopTime)) continue;
+    const departureValue =
+      stopTime.place?.departure ?? stopTime.place?.scheduledDeparture ?? null;
+    const departureTime = new Date(departureValue ?? 0).getTime();
+    if (
+      !Number.isFinite(departureTime) ||
+      departureTime < startTime ||
+      departureTime >= referenceTime ||
+      byTrip.has(stopTime.tripId)
+    ) {
+      continue;
+    }
+    byTrip.set(stopTime.tripId, normalizeBoardEntry(stopTime, station));
+  }
+
+  return [...byTrip.values()].sort((a, b) => a.sortTime - b.sortTime);
+}
+
 function stopTimeOf(stop) {
   return (
     stop?.departure ??

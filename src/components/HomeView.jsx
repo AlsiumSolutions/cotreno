@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   CircleAlert,
   Clock,
+  History,
   MessageCircle,
   RefreshCw,
   Search,
@@ -67,6 +68,9 @@ export default function HomeView({
   canPrevious,
   onNextPage,
   onPreviousPage,
+  showPrevious,
+  onTogglePrevious,
+  canShowPrevious,
 }) {
   const { t, i18n } = useTranslation();
   const [query, setQuery] = useState("");
@@ -116,8 +120,8 @@ export default function HomeView({
     }
   }, [arrivalFilter, arrivalOptions, boardStatus]);
 
-  const departingCount = state.trains.filter(
-    (train) => train.status !== "soppresso",
+  const activeCount = state.trains.filter(
+    (train) => train.status !== "soppresso" && train.status !== "arrivato",
   ).length;
   const delayedCount = state.trains.filter((train) => train.delayMin > 0).length;
   const reportCount = getAllComments(state).length;
@@ -324,6 +328,19 @@ export default function HomeView({
               <Clock size={15} aria-hidden="true" />
               {t("home.departureTime.now")}
             </button>
+            {canShowPrevious && (
+              <button
+                type="button"
+                className={`refresh-button ${showPrevious ? "is-active" : ""}`}
+                onClick={onTogglePrevious}
+                aria-pressed={showPrevious}
+                aria-label={t("home.previous.aria")}
+                title={t("home.previous.aria")}
+              >
+                <History size={15} aria-hidden="true" />
+                {t("home.previous.toggle")}
+              </button>
+            )}
             <button
               type="button"
               className="refresh-button"
@@ -364,7 +381,7 @@ export default function HomeView({
               <TrainFront size={16} />
             </span>
             <div>
-              <strong>{departingCount}</strong>
+              <strong>{activeCount}</strong>
               <span>{t("home.stats.departing")}</span>
             </div>
           </div>

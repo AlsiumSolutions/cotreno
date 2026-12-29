@@ -74,23 +74,23 @@
     "statsAria": "Network summary",
     "stats": {
       "inTransit": "on the move",
-      "departing": "departing",
+      "departing": "in service",
       "delayed": "delayed",
       "comments": "comments"
     },
     "kicker": "Today on the line",
-    "title": "Next departures",
+    "title": "Trains in service",
     "trainsAria_one": "{{count}} train",
     "trainsAria_other": "{{count}} trains",
     "filtersAria": "Filter trains",
     "empty": {
       "noFavoritesTitle": "No followed trains",
       "noResultsTitle": "No trains found",
-      "noTrainsTitle": "No departures",
+      "noTrainsTitle": "No trains",
       "noFavoritesBody": "Tap the star on a train to find it here.",
       "searchBody": "Try another train number or a different station.",
       "filterBody": "No trains match this filter right now.",
-      "noTrainsBody": "There are no trains departing from this station right now.",
+      "noTrainsBody": "There are no trains to show for this station right now.",
       "resetSearch": "Clear search and filters",
       "showAll": "Show all trains"
     },
@@ -106,10 +106,14 @@
       "aria": "Departure date and time, Italian time",
       "now": "Now"
     },
+    "previous": {
+      "toggle": "Previous",
+      "aria": "Show or hide previous trains"
+    },
     "pagination": {
       "aria": "Train pagination",
-      "prev": "Previous",
-      "next": "Next",
+      "prev": "Previous page",
+      "next": "Next page",
       "page": "Page {{page}}"
     },
     "live": {
@@ -253,8 +257,8 @@
     "roleAria": "Publishing role",
     "roleConductorUnlocked": "Publish as conductor",
     "roleConductorLocked": "Enter the conductor code",
-    "conductorHintTitle": "Your comments go to the top of the thread",
-    "conductorHintBody": "above everyone else and whatever the score. Conductor access active.",
+    "conductorHintTitle": "Your messages show the conductor badge",
+    "conductorHintBody": "They appear in the thread in order sent. Conductor access active.",
     "quickReportsTitle": "Quick report",
     "quickReportAllTypes": "All",
     "quickReportTypesAria": "Report type",
@@ -350,8 +354,7 @@
     "updates_other": "{{count}} updates",
     "none": "No updates yet",
     "infoAria": "How sorting, voting and moderation work",
-    "ruleCrew": "Conductor on top",
-    "rulePriority": "Priority: score + level",
+    "ruleOrder": "Messages in order sent",
     "end": "End of thread",
     "emptyTrain": "No updates for this train",
     "emptyRoute": "No updates for this route",
@@ -439,12 +442,12 @@
   },
   "rules": {
     "conductorTop": {
-      "title": "Conductor on top",
-      "text": "Anyone publishing as conductor, after entering the code, always appears at the top of the thread."
+      "title": "Order sent",
+      "text": "Thread messages are ordered from oldest to newest, regardless of role, score or level."
     },
     "scoreAndLevel": {
       "title": "Score and level",
-      "text": "For other comments, priority is score (upvotes minus downvotes) plus level. Ties go to the most recent."
+      "text": "Upvotes, downvotes and level remain visible in messages and profiles, but do not change the order."
     },
     "trainOrRoute": {
       "title": "Train or route",

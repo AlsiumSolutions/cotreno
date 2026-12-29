@@ -6,6 +6,7 @@ import { formatDateTimeLocal, parseDateTimeLocal } from "./lib/format";
 import {
   DEFAULT_STATION_ID,
   fetchFl5Board,
+  fetchFl5BoardHistory,
   fetchFl5Trip,
   getFl5Station,
   isSupportedTripLeg,
@@ -411,6 +412,13 @@ export default function App() {
     error: null,
     updatedAt: null,
   });
+  const [history, setHistory] = useState({
+    stationId: readStationId(),
+    reference: null,
+    status: "idle",
+    entries: [],
+  });
+  const [showPrevious, setShowPrevious] = useState(false);
   const [trainLookup, setTrainLookup] = useState({
     id: null,
     status: "idle",
@@ -424,9 +432,39 @@ export default function App() {
     [state.profile.xp],
   );
   const previousLevelRef = useRef(levelInfo.level);
+  const visibleHistoryEntries = useMemo(() => {
+    if (anchorStart || history.reference === null) return [];
+    const knownTrains = new Map(
+      state.trains.map((train) => [train.id, train]),
+    );
+    return history.entries.filter((entry) => {
+      if (showPrevious) return true;
+      const train = knownTrains.get(entry.tripId);
+      if (!train) return false;
+      const arrival = train.arrival ? new Date(train.arrival).getTime() : NaN;
+      if (!Number.isFinite(arrival)) return train.status !== "arrivato";
+      return arrival > history.reference;
+    });
+  }, [
+    anchorStart,
+    history.entries,
+    history.reference,
+    showPrevious,
+    state.trains,
+  ]);
+  const boardEntries = useMemo(() => {
+    const entries = new Map();
+    for (const entry of visibleHistoryEntries) {
+      entries.set(entry.tripId, entry);
+    }
+    for (const entry of board.entries) {
+      entries.set(entry.tripId, entry);
+    }
+    return [...entries.values()];
+  }, [board.entries, visibleHistoryEntries]);
   const boardTrains = useMemo(
     () =>
-      board.entries
+      boardEntries
         .map((entry) => {
           const train = state.trains.find((item) => item.id === entry.tripId);
           const station = getFl5Station(entry.boardStationId);
@@ -434,7 +472,7 @@ export default function App() {
           return toBoardTrain(train, entry, station);
         })
         .filter(Boolean),
-    [board.entries, state.trains],
+    [boardEntries, state.trains],
   );
   const boardState = useMemo(
     () => ({ ...state, trains: boardTrains }),
@@ -560,6 +598,65 @@ export default function App() {
       controller.abort();
     };
   }, [currentStart, refreshTick, stationId]);
+
+  useEffect(() => {
+    if (anchorStart) {
+      setHistory((previous) =>
+        previous.status === "idle" &&
+        previous.stationId === stationId &&
+        previous.reference === null
+          ? previous
+          : { stationId, reference: null, status: "idle", entries: [] },
+      );
+      return undefined;
+    }
+
+    const controller = new AbortController();
+    const reference = Date.now();
+    let active = true;
+
+    setHistory((previous) => ({
+      stationId,
+      reference,
+      status:
+        previous.stationId === stationId && previous.entries.length > 0
+          ? "refreshing"
+          : "loading",
+      entries: previous.stationId === stationId ? previous.entries : [],
+    }));
+
+    (async () => {
+      try {
+        const entries = await fetchFl5BoardHistory(stationId, {
+          reference,
+          signal: controller.signal,
+        });
+        if (!active) return;
+        const incoming = await resolveBoardTrains(
+          entries,
+          stateRef.current.trains,
+          controller.signal,
+        );
+        if (!active) return;
+        setState((previous) => mergeLiveTrains(previous, incoming));
+        setHistory({ stationId, reference, status: "ready", entries });
+      } catch (error) {
+        if (error?.name === "AbortError" || !active) return;
+        setHistory((previous) => ({
+          ...previous,
+          stationId,
+          reference,
+          status: "error",
+          entries: previous.stationId === stationId ? previous.entries : [],
+        }));
+      }
+    })();
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [anchorStart, refreshTick, stationId]);
 
   useEffect(() => {
     if (route.name !== "home") return undefined;
@@ -1071,6 +1168,13 @@ export default function App() {
       setStationId(station.queryId);
       setPageStarts([anchorStart]);
       setPageIndex(0);
+      setShowPrevious(false);
+      setHistory({
+        stationId: station.queryId,
+        reference: null,
+        status: "idle",
+        entries: [],
+      });
       setBoard({
         stationId: station.queryId,
         pageStart: anchorStart,
@@ -1103,6 +1207,10 @@ export default function App() {
   const handleNow = useCallback(() => {
     setPageStarts([null]);
     setPageIndex(0);
+  }, []);
+
+  const handleTogglePrevious = useCallback(() => {
+    setShowPrevious((value) => !value);
   }, []);
 
   const handleNextPage = useCallback(() => {
@@ -1236,6 +1344,9 @@ export default function App() {
         }
         onNextPage={handleNextPage}
         onPreviousPage={handlePreviousPage}
+        showPrevious={showPrevious}
+        onTogglePrevious={handleTogglePrevious}
+        canShowPrevious={anchorStart === null}
       />
     );
   }

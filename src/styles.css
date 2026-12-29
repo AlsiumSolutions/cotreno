@@ -4108,10 +4108,15 @@ summary {
 }
 
 .board-controls__actions {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   grid-column: 1 / -1;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+}
+
+.board-controls__actions .refresh-button {
+  flex: 1 1 100px;
+  width: auto;
 }
 
 .combobox-field,
@@ -4237,6 +4242,12 @@ summary {
 
 .refresh-button:disabled {
   opacity: 0.55;
+}
+
+.refresh-button.is-active {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand-text);
 }
 
 .refresh-icon {
