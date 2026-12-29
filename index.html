@@ -9,6 +9,7 @@
       name="description"
       content="FL5 e regionali del Lazio: partenze reali da Roma Termini a Civitavecchia, Pisa e Grosseto, quick report, thread e profili della community. Dati treni: Transitous, BusOne e Trenitalia."
     />
+    <style>#app-splash{z-index:9999;color:#fffdf4;pointer-events:none;background:radial-gradient(60% 50% at 50% 45%,#f6c62e2e,#0000 70%),#080806;place-content:center;justify-items:center;gap:18px;animation:.42s 1.05s forwards splashOut;display:grid;position:fixed;inset:0}#app-splash .splash-brand{align-items:center;gap:12px;display:flex}#app-splash .splash-mark{filter:drop-shadow(0 14px 26px #00000052);width:64px;height:64px;animation:.68s cubic-bezier(.2,.85,.25,1) 50ms both splashMark}#app-splash .splash-word{letter-spacing:-.055em;font-family:Bricolage Grotesque,system-ui,sans-serif;font-size:38px;font-weight:800;line-height:1;animation:.5s cubic-bezier(.2,.8,.2,1) .18s both splashWord}#app-splash .splash-co{color:#f6c62e}#app-splash .splash-treno{color:#fffdf4}#app-splash .splash-line{background:#ffffff1f;border-radius:999px;width:118px;height:3px;animation:.4s cubic-bezier(.2,.8,.2,1) .3s both splashWord;overflow:hidden}#app-splash .splash-line:after{border-radius:inherit;content:"";background:#f6c62e;width:45%;height:100%;animation:.95s cubic-bezier(.4,0,.2,1) infinite splashBar;display:block}html[data-theme=light] #app-splash{color:#1b1602;background:radial-gradient(60% 50% at 50% 45%,#f6c62e42,#0000 70%),#f7f4e8}html[data-theme=light] #app-splash .splash-treno{color:#1b1602}@keyframes splashMark{0%{opacity:0;transform:scale(.62)rotate(-10deg)}62%{opacity:1;transform:scale(1.06)rotate(2deg)}to{opacity:1;transform:scale(1)rotate(0)}}@keyframes splashWord{0%{opacity:0;transform:translate(10px)}to{opacity:1;transform:none}}@keyframes splashBar{0%{transform:translate(-110%)}to{transform:translate(260%)}}@keyframes splashOut{to{opacity:0;visibility:hidden}}@media (prefers-reduced-motion:reduce){#app-splash{display:none}}</style>
     <link rel="icon" type="image/svg+xml" href="./favicon-yellow.svg" />
     <title>CoTreno — FL5 e regionali del Lazio in tempo reale</title>
     <script>
@@ -22,10 +23,37 @@
         }
       } catch (error) {}
     </script>
-    <script type="module" crossorigin src="./assets/index-C5UQ4fhT.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DE3Jc5Qx.css">
+    <script type="module" crossorigin src="./assets/index-B8SETeVt.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-D6luZjEW.css">
   </head>
   <body>
+    <div id="app-splash" aria-hidden="true">
+      <div class="splash-brand">
+        <svg class="splash-mark" viewBox="0 0 48 48" focusable="false">
+          <rect width="48" height="48" rx="14" fill="#f6c62e" />
+          <rect x="12" y="8" width="24" height="25" rx="7" fill="#1b1602" />
+          <rect x="17" y="14" width="14" height="7" rx="2.5" fill="#f6c62e" />
+          <circle cx="18.5" cy="26" r="2.2" fill="#f6c62e" />
+          <circle cx="29.5" cy="26" r="2.2" fill="#f6c62e" />
+          <path
+            d="M18 33l-4 6M30 33l4 6"
+            stroke="#1b1602"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+        </svg>
+        <span class="splash-word">
+          <span class="splash-co">Co</span><span class="splash-treno">Treno</span>
+        </span>
+      </div>
+      <span class="splash-line"></span>
+    </div>
+    <script>
+      window.setTimeout(function () {
+        var splash = document.getElementById("app-splash");
+        if (splash) splash.remove();
+      }, 1700);
+    </script>
     <div id="root"></div>
   </body>
 </html>
