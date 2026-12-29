@@ -22,6 +22,7 @@ condividere quick report e aggiornamenti, guadagnare XP e crescere di livello.
 - **Treni in viaggio e precedenti**: il tabellone mostra anche i treni già
   partiti dalla stazione selezionata ma non ancora arrivati a destinazione. Il
   tasto **Precedenti** fa comparire anche quelli già arrivati nelle ultime 6 ore.
+  I treni sono sempre ordinati per orario di partenza.
 - **Orari sempre in ora italiana**: anche se il dispositivo è in un altro fuso,
   le partenze e gli arrivi restano quelli italiani. Il giorno relativo appare
   per le corse oltre la mezzanotte e il countdown usa ore e minuti.

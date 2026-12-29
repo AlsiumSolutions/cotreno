@@ -303,9 +303,9 @@ test("tra più capotreno vince il più recente", () => {
   assert.equal(latestConductor(comments).id, "crew-nuovo");
 });
 
-test("tabellone: in viaggio, poi in partenza, poi soppressi", () => {
+test("tabellone: ordinato per orario di partenza", () => {
   const trains = [
-    { id: "soppresso", status: "soppresso", delayMin: 0, departure: "2026-01-01T10:00:00.000Z" },
+    { id: "soppresso", status: "soppresso", delayMin: 0, departure: "2026-01-01T11:00:00.000Z" },
     { id: "parte", status: "in-partenza", delayMin: 0, departure: "2026-01-01T10:00:00.000Z" },
     { id: "viaggio", status: "in-viaggio", delayMin: 0, departure: "2026-01-01T09:00:00.000Z" },
     { id: "ritardo", status: "in-viaggio", delayMin: 10, departure: "2026-01-01T08:00:00.000Z" },
@@ -317,7 +317,7 @@ test("tabellone: in viaggio, poi in partenza, poi soppressi", () => {
   );
 });
 
-test("tabellone: i treni arrivati vanno in fondo, dal più recente", () => {
+test("tabellone: anche gli arrivati seguono l'orario di partenza", () => {
   const trains = [
     {
       id: "arrivato-vecchio",
@@ -341,7 +341,7 @@ test("tabellone: i treni arrivati vanno in fondo, dal più recente", () => {
 
   assert.deepEqual(
     sortTrainsForBoard(trains).map((train) => train.id),
-    ["parte", "arrivato-recente", "arrivato-vecchio"],
+    ["arrivato-vecchio", "arrivato-recente", "parte"],
   );
 });
 

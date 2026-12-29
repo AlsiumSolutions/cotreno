@@ -30,28 +30,10 @@ export function latestConductor(comments) {
 }
 
 export function sortTrainsForBoard(trains) {
-  return [...trains].sort((a, b) => {
-    const order = {
-      "in-viaggio": 0,
-      "in-partenza": 1,
-      soppresso: 2,
-      arrivato: 3,
-    };
-    const aOrder = order[a.status] ?? 1;
-    const bOrder = order[b.status] ?? 1;
-    if (aOrder !== bOrder) return aOrder - bOrder;
-
-    if (a.status === "in-viaggio") {
-      const delayDiff = b.delayMin - a.delayMin;
-      if (delayDiff !== 0) return delayDiff;
-    }
-
-    if (a.status === "arrivato") {
-      return new Date(b.departure).getTime() - new Date(a.departure).getTime();
-    }
-
-    return new Date(a.departure).getTime() - new Date(b.departure).getTime();
-  });
+  return [...trains].sort(
+    (a, b) =>
+      new Date(a.departure).getTime() - new Date(b.departure).getTime(),
+  );
 }
 
 export function trainMatchesSearch(train, query) {
