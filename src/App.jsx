@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { CONDUCTOR_CODE } from "./lib/config";
 import { formatDateTimeLocal, parseDateTimeLocal } from "./lib/format";
@@ -42,12 +49,11 @@ import {
   hasRecentDuplicateComment,
 } from "./lib/spam";
 import BottomNav from "./components/BottomNav";
-import BrandSpinner from "./components/BrandSpinner";
 import FavoritesView from "./components/FavoritesView";
 import HomeView from "./components/HomeView";
 import InfoSheet from "./components/InfoSheet";
 import NotFoundView from "./components/NotFoundView";
-import PageLoadingPill from "./components/PageLoadingPill";
+import PageLoadingOverlay from "./components/PageLoadingOverlay";
 import ProfileView from "./components/ProfileView";
 import Toast from "./components/Toast";
 import TrainView from "./components/TrainView";
@@ -545,7 +551,7 @@ export default function App() {
     window.scrollTo(0, 0);
   }, [route.name, route.id]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (previousRouteKeyRef.current === routeKey) return undefined;
     previousRouteKeyRef.current = routeKey;
     setRouteTransition(true);
@@ -1488,19 +1494,28 @@ export default function App() {
     route.name === "home" || route.name === "favorites" || route.name === "profile"
       ? route.name
       : null;
+  const routeTrain =
+    route.name === "train"
+      ? state.trains.find((item) => item.id === route.id)
+      : null;
+  const routeLookupFinished =
+    route.name === "train" &&
+    trainLookup.id === route.id &&
+    (trainLookup.status === "not-found" || trainLookup.status === "done");
+  const routeLoading =
+    routeTransition ||
+    (route.name === "train" && !routeTrain && !routeLookupFinished);
 
   let content;
   if (route.name === "train") {
-    const train = state.trains.find((item) => item.id === route.id);
+    const train = routeTrain;
     const trainRoute = train
       ? state.routes.find((item) => item.id === train.routeId)
       : null;
     const boardContext = train
       ? boardTrains.find((item) => item.id === train.id) ?? null
       : null;
-    const lookupFinished =
-      trainLookup.id === route.id &&
-      (trainLookup.status === "not-found" || trainLookup.status === "done");
+    const lookupFinished = routeLookupFinished;
     content = train ? (
       <TrainView
         key={train.id}
@@ -1525,16 +1540,7 @@ export default function App() {
       />
     ) : lookupFinished ? (
       <NotFoundView />
-    ) : (
-      <div className="page">
-        <main className="page-content">
-          <div className="live-state live-state--loading" role="status">
-            <BrandSpinner size="lg" />
-            <p>{t("common.loading")}</p>
-          </div>
-        </main>
-      </div>
-    );
+    ) : null;
   } else if (route.name === "favorites") {
     content = (
       <FavoritesView
@@ -1592,6 +1598,7 @@ export default function App() {
         previousLoading={previousLoading || history.status === "loading"}
         previousBatchSize={PREVIOUS_BATCH_SIZE}
         canShowPrevious={anchorStart === null && pageIndex === 0}
+        routeTransition={routeTransition}
       />
     );
   }
@@ -1599,7 +1606,7 @@ export default function App() {
   return (
     <div className="app-shell">
       {content}
-      {routeTransition && <PageLoadingPill />}
+      {routeLoading && <PageLoadingOverlay />}
       {currentTab && <BottomNav active={currentTab} />}
       <Toast key={toast?.id ?? "empty"} toast={toast} withNav={Boolean(currentTab)} />
       <InfoSheet open={infoOpen} onClose={closeInfo} />

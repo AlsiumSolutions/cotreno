@@ -30,12 +30,11 @@ import {
   trainWithDestination,
   trainMatchesSearch,
 } from "../lib/thread";
-import BrandSpinner from "./BrandSpinner";
 import Combobox from "./Combobox";
 import DateTimePicker from "./DateTimePicker";
 import Logo from "./Logo";
 import DataCredit from "./DataCredit";
-import PageLoadingPill from "./PageLoadingPill";
+import PageLoadingOverlay from "./PageLoadingOverlay";
 import TrainCard from "./TrainCard";
 
 const FILTERS = [
@@ -81,13 +80,16 @@ export default function HomeView({
   previousLoading,
   previousBatchSize,
   canShowPrevious,
+  routeTransition,
 }) {
   const { t, i18n } = useTranslation();
   const [query, setQuery] = useState("");
   const [filterId, setFilterId] = useState("all");
   const [arrivalFilter, setArrivalFilter] = useState("all");
   const [pageSpinnerFloor, setPageSpinnerFloor] = useState(false);
+  const [manualRefreshFloor, setManualRefreshFloor] = useState(false);
   const previousPageNumberRef = useRef(pageNumber);
+  const manualRefreshTimerRef = useRef(null);
 
   useEffect(() => {
     setQuery("");
@@ -102,6 +104,21 @@ export default function HomeView({
     const timer = window.setTimeout(() => setPageSpinnerFloor(false), 450);
     return () => window.clearTimeout(timer);
   }, [pageNumber]);
+
+  useEffect(
+    () => () => window.clearTimeout(manualRefreshTimerRef.current),
+    [],
+  );
+
+  const handleManualRefresh = () => {
+    window.clearTimeout(manualRefreshTimerRef.current);
+    setManualRefreshFloor(true);
+    onRefreshBoard();
+    manualRefreshTimerRef.current = window.setTimeout(() => {
+      setManualRefreshFloor(false);
+      manualRefreshTimerRef.current = null;
+    }, 450);
+  };
 
   const arrivalOptions = useMemo(
     () => {
@@ -204,10 +221,13 @@ export default function HomeView({
     state.trains.length === 0 &&
     !boardError &&
     (boardStatus === "loading" || boardStatus === "refreshing");
-  const showBoardSpinner =
-    !isInitialLoading &&
-    (boardStatus === "loading" || boardStatus === "refreshing");
   const showPageSpinner = pageJumpLoading || pageSpinnerFloor;
+  const showFullPageLoading =
+    !routeTransition &&
+    (isInitialLoading ||
+      previousLoading ||
+      manualRefreshFloor ||
+      showPageSpinner);
   const showLoadError = Boolean(boardError) && state.trains.length === 0;
   const showStaleWarning = Boolean(boardError) && state.trains.length > 0;
   const lastUpdatedLabel = boardUpdatedAt
@@ -257,8 +277,8 @@ export default function HomeView({
 
   return (
     <div className="home">
-      {showPageSpinner && (
-        <PageLoadingPill label={t("home.live.loading")} />
+      {showFullPageLoading && (
+        <PageLoadingOverlay label={t("home.live.loading")} />
       )}
       <header className="home-hero">
         <div className="hero-glow" aria-hidden="true" />
@@ -392,17 +412,12 @@ export default function HomeView({
             <button
               type="button"
               className="refresh-button"
-              onClick={onRefreshBoard}
+              onClick={handleManualRefresh}
               disabled={boardStatus === "loading" || boardStatus === "refreshing"}
             >
               <RefreshCw
                 size={15}
-                className={
-                  boardStatus === "refreshing" ||
-                  boardStatus === "loading"
-                    ? "refresh-icon is-spinning"
-                    : "refresh-icon"
-                }
+                className="refresh-icon"
                 aria-hidden="true"
               />
               {t("home.live.refresh")}
@@ -419,11 +434,7 @@ export default function HomeView({
               : undefined
           }
         >
-          {showBoardSpinner ? (
-            <BrandSpinner size="xs" />
-          ) : (
-            <span className="live-dot live-dot--small" aria-hidden="true" />
-          )}
+          <span className="live-dot live-dot--small" aria-hidden="true" />
           <span>{liveStatusLabel}</span>
         </div>
 
@@ -508,11 +519,7 @@ export default function HomeView({
               disabled={previousLoading}
               aria-busy={previousLoading}
             >
-              {previousLoading ? (
-                <BrandSpinner size="xs" />
-              ) : (
-                <History size={15} aria-hidden="true" />
-              )}
+              <History size={15} aria-hidden="true" />
               {t("home.previous.show", { count: previousBatchSize })}
             </button>
           )}
@@ -531,12 +538,7 @@ export default function HomeView({
             </div>
           )}
 
-          {isInitialLoading ? (
-            <div className="live-state live-state--loading" role="status">
-              <BrandSpinner size="lg" />
-              <p>{t("home.live.loading")}</p>
-            </div>
-          ) : showLoadError ? (
+          {isInitialLoading ? null : showLoadError ? (
             <div
               className="empty-state live-state live-state--error"
               role="alert"

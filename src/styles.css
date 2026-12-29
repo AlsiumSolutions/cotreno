@@ -4626,16 +4626,6 @@ summary {
   flex-shrink: 0;
 }
 
-.refresh-icon.is-spinning {
-  animation: refreshSpin 0.9s linear infinite;
-}
-
-@keyframes refreshSpin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 .board-status {
   display: flex;
   align-items: center;
@@ -5199,36 +5189,41 @@ html.intro {
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
 }
 
-.page-loading-pill {
-  position: fixed;
-  z-index: 90;
-  top: calc(10px + env(safe-area-inset-top));
-  left: 50%;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 12px 6px 8px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--card);
-  box-shadow: var(--shadow-md);
-  color: var(--ink-soft);
-  font-size: 10px;
-  font-weight: 800;
-  pointer-events: none;
-  transform: translateX(-50%);
-  animation: pageLoadingIn 0.18s ease-out;
+.brand-spinner--xl {
+  width: 96px;
+  height: 96px;
 }
 
-@keyframes pageLoadingIn {
-  from {
-    opacity: 0;
-    transform: translate3d(-50%, -8px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(-50%, 0, 0);
-  }
+.brand-spinner--xl .brand-spinner__ring {
+  border-width: 3px;
+}
+
+.brand-spinner--xl .logo__mark {
+  width: 58px;
+  height: 58px;
+  border-radius: 18px;
+}
+
+.page-loading-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  background:
+    radial-gradient(60% 50% at 50% 45%, var(--brand-soft), transparent 70%),
+    var(--bg);
+  color: var(--ink-soft);
+}
+
+.page-loading-overlay > span {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .home,
