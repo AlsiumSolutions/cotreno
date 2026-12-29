@@ -4047,6 +4047,7 @@ summary {
   *::after {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
@@ -4613,6 +4614,7 @@ summary {
   display: flex;
   align-items: center;
   gap: 6px;
+  min-height: 22px;
   margin-top: 8px;
   padding: 0 2px;
   color: var(--muted);
@@ -4908,20 +4910,186 @@ summary {
   }
 }
 
-.spinner {
-  display: inline-block;
-  width: 26px;
-  height: 26px;
-  border: 3px solid var(--line-strong);
-  border-top-color: var(--brand);
-  border-radius: 50%;
-  animation: spinnerSpin 0.8s linear infinite;
+@keyframes brandBreathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.92);
+  }
 }
 
-.spinner--sm {
-  width: 16px;
-  height: 16px;
-  border-width: 2px;
+@keyframes heroLogoIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.72) rotate(-8deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.04) rotate(2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes heroRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes heroLineIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes glowDrift {
+  0%,
+  100% {
+    opacity: 0.92;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 0.7;
+    transform: translate3d(-14px, 10px, 0) scale(1.08);
+  }
+}
+
+@keyframes heroArtIn {
+  from {
+    opacity: 0;
+    transform: translate3d(18px, -8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.home-hero__top {
+  animation: heroRise 0.5s cubic-bezier(0.2, 0.75, 0.25, 1) 0.02s backwards;
+}
+
+.home-hero .logo__mark {
+  animation: heroLogoIn 0.65s cubic-bezier(0.2, 0.85, 0.25, 1) 0.06s backwards;
+}
+
+.hero-glow {
+  animation: glowDrift 7s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.hero-art {
+  animation: heroArtIn 0.9s cubic-bezier(0.2, 0.75, 0.25, 1) 0.08s backwards;
+}
+
+.home-hero .eyebrow {
+  animation: heroRise 0.45s cubic-bezier(0.2, 0.75, 0.25, 1) 0.1s backwards;
+}
+
+.home-hero h1 .hero-line {
+  display: inline-block;
+}
+
+.home-hero h1 .hero-line--plain {
+  color: inherit;
+  animation: heroLineIn 0.58s cubic-bezier(0.2, 0.8, 0.2, 1) 0.16s
+    backwards;
+}
+
+.home-hero h1 .hero-line--accent {
+  animation: heroLineIn 0.58s cubic-bezier(0.2, 0.8, 0.2, 1) 0.24s
+    backwards;
+}
+
+.home-hero__copy p {
+  animation: heroRise 0.45s cubic-bezier(0.2, 0.75, 0.25, 1) 0.34s backwards;
+}
+
+.home-main > .search-bar {
+  animation: heroRise 0.45s cubic-bezier(0.2, 0.75, 0.25, 1) 0.38s backwards;
+}
+
+.home-main > .board-controls {
+  animation: heroRise 0.45s cubic-bezier(0.2, 0.75, 0.25, 1) 0.46s backwards;
+}
+
+.home-main > .board-status {
+  animation: heroRise 0.35s cubic-bezier(0.2, 0.75, 0.25, 1) 0.52s backwards;
+}
+
+.home-main > .stats-card {
+  animation: heroRise 0.45s cubic-bezier(0.2, 0.75, 0.25, 1) 0.58s backwards;
+}
+
+.home-main > .trains-section {
+  animation: heroRise 0.5s cubic-bezier(0.2, 0.75, 0.25, 1) 0.64s backwards;
+}
+
+.brand-spinner {
+  position: relative;
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  vertical-align: middle;
+}
+
+.brand-spinner__ring {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--line);
+  border-top-color: var(--brand);
+  border-right-color: var(--brand);
+  border-radius: 50%;
+  animation: spinnerSpin 0.85s linear infinite;
+  will-change: transform;
+}
+
+.brand-spinner .logo__mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  animation: brandBreathe 1.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.brand-spinner--lg {
+  width: 64px;
+  height: 64px;
+}
+
+.brand-spinner--lg .logo__mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+}
+
+.brand-spinner--xs {
+  width: 22px;
+  height: 22px;
+}
+
+.brand-spinner--xs .logo__mark {
+  width: 14px;
+  height: 14px;
+  border-radius: 5px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
 }
 
 .home,

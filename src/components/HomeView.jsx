@@ -29,6 +29,7 @@ import {
   stopNamesAfterDeparture,
   trainMatchesSearch,
 } from "../lib/thread";
+import BrandSpinner from "./BrandSpinner";
 import Combobox from "./Combobox";
 import DateTimePicker from "./DateTimePicker";
 import Logo from "./Logo";
@@ -182,6 +183,9 @@ export default function HomeView({
     state.trains.length === 0 &&
     !boardError &&
     (boardStatus === "loading" || boardStatus === "refreshing");
+  const showBoardSpinner =
+    !isInitialLoading &&
+    (boardStatus === "loading" || boardStatus === "refreshing");
   const showLoadError = Boolean(boardError) && state.trains.length === 0;
   const showStaleWarning = Boolean(boardError) && state.trains.length > 0;
   const lastUpdatedLabel = boardUpdatedAt
@@ -291,9 +295,13 @@ export default function HomeView({
             {t("home.eyebrow")}
           </span>
           <h1>
-            {t("home.heroLine1")}
+            <span className="hero-line hero-line--plain">
+              {t("home.heroLine1")}
+            </span>
             <br />
-            <span>{t("home.heroLine2")}</span>
+            <span className="hero-line hero-line--accent">
+              {t("home.heroLine2")}
+            </span>
           </h1>
           <p>{t("home.subtitle")}</p>
         </div>
@@ -382,7 +390,11 @@ export default function HomeView({
               : undefined
           }
         >
-          <span className="live-dot live-dot--small" aria-hidden="true" />
+          {showBoardSpinner ? (
+            <BrandSpinner size="xs" />
+          ) : (
+            <span className="live-dot live-dot--small" aria-hidden="true" />
+          )}
           <span>{liveStatusLabel}</span>
         </div>
 
@@ -468,7 +480,7 @@ export default function HomeView({
               aria-busy={previousLoading}
             >
               {previousLoading ? (
-                <span className="spinner spinner--sm" aria-hidden="true" />
+                <BrandSpinner size="xs" />
               ) : (
                 <History size={15} aria-hidden="true" />
               )}
@@ -492,7 +504,7 @@ export default function HomeView({
 
           {isInitialLoading ? (
             <div className="live-state live-state--loading" role="status">
-              <span className="spinner" aria-hidden="true" />
+              <BrandSpinner size="lg" />
               <p>{t("home.live.loading")}</p>
             </div>
           ) : showLoadError ? (
@@ -596,7 +608,7 @@ export default function HomeView({
                   </button>
                 ))}
                 {pageJumpLoading && (
-                  <span className="spinner spinner--sm" aria-hidden="true" />
+                  <BrandSpinner size="xs" />
                 )}
               </div>
               <button
