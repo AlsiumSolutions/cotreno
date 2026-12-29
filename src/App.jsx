@@ -204,6 +204,20 @@ async function resolveBoardTrains(entries, knownTrains, signal) {
   return resolved.filter(Boolean);
 }
 
+function nextBoardStart(entries) {
+  const lastEntry = entries[entries.length - 1];
+  const lastDeparture =
+    lastEntry?.departure ?? lastEntry?.scheduledDeparture ?? null;
+  const lastDepartureTime = lastDeparture
+    ? new Date(lastDeparture).getTime()
+    : Number.NaN;
+  return Number.isFinite(lastDepartureTime)
+    ? new Date(
+        Math.floor(lastDepartureTime / 60_000) * 60_000 + 60_000,
+      ).toISOString()
+    : null;
+}
+
 function commentsForScope(state, scope, ownerId) {
   if (scope === "train") {
     return state.trains.find((train) => train.id === ownerId)?.comments ?? [];
@@ -423,6 +437,7 @@ export default function App() {
   });
   const [previousEntries, setPreviousEntries] = useState([]);
   const [previousLoading, setPreviousLoading] = useState(false);
+  const [pageJumpLoading, setPageJumpLoading] = useState(false);
   const [trainLookup, setTrainLookup] = useState({
     id: null,
     status: "idle",
@@ -432,6 +447,7 @@ export default function App() {
   const toastTimer = useRef(null);
   const stateRef = useRef(state);
   const previousLoadingRef = useRef(false);
+  const pageJumpRef = useRef(false);
   const loadContextRef = useRef({ stationId, anchorStart });
   const levelInfo = useMemo(
     () => getLevelInfo(state.profile.xp),
@@ -554,17 +570,7 @@ export default function App() {
           time: currentStart,
         });
         if (!active) return;
-        const lastEntry = entries[entries.length - 1];
-        const lastDeparture =
-          lastEntry?.departure ?? lastEntry?.scheduledDeparture ?? null;
-        const lastDepartureTime = lastDeparture
-          ? new Date(lastDeparture).getTime()
-          : Number.NaN;
-        const nextStart = Number.isFinite(lastDepartureTime)
-          ? new Date(
-              Math.floor(lastDepartureTime / 60_000) * 60_000 + 60_000,
-            ).toISOString()
-          : null;
+        const nextStart = nextBoardStart(entries);
         const incoming = await resolveBoardTrains(
           entries,
           stateRef.current.trains,
@@ -1396,15 +1402,71 @@ export default function App() {
   }, [pageIndex]);
 
   const handleSelectPage = useCallback(
-    (nextPageIndex) => {
-      if (
-        nextPageIndex >= 0 &&
-        nextPageIndex < pageStarts.length
-      ) {
+    async (nextPageIndex) => {
+      if (nextPageIndex < 0) return;
+      if (nextPageIndex < pageStarts.length) {
         setPageIndex(nextPageIndex);
+        return;
+      }
+      if (pageJumpRef.current) return;
+
+      pageJumpRef.current = true;
+      setPageJumpLoading(true);
+      const requestStation = stationId;
+      const requestAnchor = anchorStart;
+      const starts = [...pageStarts];
+
+      const contextStillCurrent = () =>
+        loadContextRef.current.stationId === requestStation &&
+        loadContextRef.current.anchorStart === requestAnchor;
+
+      try {
+        let nextStart = null;
+        if (
+          pageIndex === starts.length - 1 &&
+          board.status === "ready" &&
+          board.nextStart
+        ) {
+          nextStart = board.nextStart;
+        } else {
+          const entries = await fetchFl5Board(stationId, {
+            time: starts[starts.length - 1],
+          });
+          if (!contextStillCurrent()) return;
+          nextStart = nextBoardStart(entries);
+        }
+
+        while (nextStart && starts.length <= nextPageIndex) {
+          starts.push(nextStart);
+          if (starts.length <= nextPageIndex) {
+            const entries = await fetchFl5Board(stationId, {
+              time: nextStart,
+            });
+            if (!contextStillCurrent()) return;
+            nextStart = nextBoardStart(entries);
+          }
+        }
+
+        if (!contextStillCurrent()) return;
+        if (starts.length > nextPageIndex) {
+          setPageStarts(starts);
+          setPageIndex(nextPageIndex);
+        }
+      } catch {
+        // Se i cursori non sono disponibili, restiamo sulla pagina corrente.
+      } finally {
+        pageJumpRef.current = false;
+        setPageJumpLoading(false);
       }
     },
-    [pageStarts.length],
+    [
+      anchorStart,
+      board.nextStart,
+      board.status,
+      pageIndex,
+      pageStarts,
+      stationId,
+    ],
   );
 
   const openInfo = useCallback(() => setInfoOpen(true), []);
@@ -1509,7 +1571,7 @@ export default function App() {
         onDepartureChange={handleDepartureTimeChange}
         onNow={handleNow}
         pageNumber={pageIndex + 1}
-        pageCount={pageStarts.length}
+        pageJumpLoading={pageJumpLoading}
         canNext={
           pageIndex + 1 < pageStarts.length ||
           (board.status === "ready" && Boolean(board.nextStart))

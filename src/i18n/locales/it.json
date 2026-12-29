@@ -296,7 +296,7 @@
     "punctuation": "punteggiatura eccessiva"
   },
   "train": {
-    "scheduledChip": "Programmato",
+    "scheduledChip": "In orario",
     "boardContext": "Dal tabellone di {{station}}: partenza {{time}}",
     "backAria": "Torna ai treni",
     "favoriteRemoveAria": "Rimuovi il treno dai seguiti",

@@ -95,7 +95,7 @@ nuovi del tabellone.
   Severa, Santa Marinella, Civitavecchia, Pisa Centrale e Grosseto.
 - **Tempo reale**: in alcuni orari (soprattutto di notte o per corse lontane)
   Transitous restituisce solo l'orario programmato. In quel caso l'app mostra
-  **Programmato** invece di **In orario**.
+  comunque **In orario**.
 - **Linee coperte**: FL5 Lazio e tutte le linee regionali che passano per
   Ladispoli-Cerveteri: Roma–Pisa, Roma–Grosseto e le corse FL5 con capolinea
   Tiburtina/Tuscolana.

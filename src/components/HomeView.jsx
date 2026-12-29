@@ -65,7 +65,7 @@ export default function HomeView({
   onDepartureChange,
   onNow,
   pageNumber,
-  pageCount,
+  pageJumpLoading,
   canNext,
   canPrevious,
   onNextPage,
@@ -213,6 +213,16 @@ export default function HomeView({
     : hasFilters
       ? Search
       : TrainFront;
+  const paginationItems = [1];
+  const previousPage = pageNumber - 1;
+  if (previousPage > 2) paginationItems.push("ellipsis");
+  if (previousPage > 1) paginationItems.push(previousPage);
+  if (pageNumber > 1) paginationItems.push(pageNumber);
+  if (canNext) {
+    for (let offset = 1; offset <= 5; offset += 1) {
+      paginationItems.push(pageNumber + offset);
+    }
+  }
 
   return (
     <div className="home">
@@ -423,7 +433,10 @@ export default function HomeView({
           className="trains-section"
           aria-labelledby="trains-title"
           aria-busy={
-            isInitialLoading || boardStatus === "refreshing" || previousLoading
+            isInitialLoading ||
+            boardStatus === "refreshing" ||
+            previousLoading ||
+            pageJumpLoading
           }
         >
           <div className="section-heading">
@@ -565,50 +578,55 @@ export default function HomeView({
               className="board-pagination"
               role="group"
               aria-label={t("home.pagination.aria")}
+              aria-busy={pageJumpLoading}
             >
               <button
                 type="button"
                 className="board-pagination__btn"
                 onClick={onPreviousPage}
-                disabled={!canPrevious}
+                disabled={pageJumpLoading || !canPrevious}
               >
                 {t("home.pagination.prev")}
               </button>
               <div className="board-pagination__pages">
-                {Array.from({ length: pageCount }, (_, index) => index + 1).map(
-                  (page) => (
+                {paginationItems.map((item) =>
+                  item === "ellipsis" ? (
+                    <span
+                      key="ellipsis"
+                      className="board-pagination__ellipsis"
+                      aria-hidden="true"
+                    >
+                      …
+                    </span>
+                  ) : (
                     <button
-                      key={page}
+                      key={item}
                       type="button"
                       className={`board-pagination__page ${
-                        page === pageNumber ? "is-active" : ""
+                        item === pageNumber ? "is-active" : ""
                       }`}
-                      onClick={() => onSelectPage(page - 1)}
-                      aria-current={page === pageNumber ? "page" : undefined}
-                      aria-label={t("home.pagination.page", { page })}
+                      onClick={() => onSelectPage(item - 1)}
+                      disabled={pageJumpLoading}
+                      aria-current={item === pageNumber ? "page" : undefined}
+                      aria-label={t("home.pagination.page", { page: item })}
                     >
-                      {page}
+                      {item}
                     </button>
                   ),
                 )}
-                {canNext && pageNumber === pageCount && (
-                  <button
-                    type="button"
-                    className="board-pagination__page"
-                    onClick={onNextPage}
-                    aria-label={t("home.pagination.page", {
-                      page: pageCount + 1,
-                    })}
-                  >
-                    {pageCount + 1}
-                  </button>
+                {pageJumpLoading && (
+                  <RefreshCw
+                    size={14}
+                    className="refresh-icon is-spinning"
+                    aria-hidden="true"
+                  />
                 )}
               </div>
               <button
                 type="button"
                 className="board-pagination__btn"
                 onClick={onNextPage}
-                disabled={!canNext}
+                disabled={pageJumpLoading || !canNext}
               >
                 {t("home.pagination.next")}
               </button>

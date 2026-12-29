@@ -296,7 +296,7 @@
     "punctuation": "excessive punctuation"
   },
   "train": {
-    "scheduledChip": "Scheduled",
+    "scheduledChip": "On time",
     "boardContext": "From the {{station}} board: departure at {{time}}",
     "backAria": "Back to trains",
     "favoriteRemoveAria": "Remove the train from followed trains",

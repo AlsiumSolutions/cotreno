@@ -851,10 +851,25 @@ summary {
   background: var(--card-3);
 }
 
+.board-pagination__page:disabled {
+  opacity: 0.55;
+}
+
 .board-pagination__page.is-active {
   border-color: var(--brand);
   background: var(--brand);
   color: var(--brand-ink);
+}
+
+.board-pagination__ellipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 32px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
 }
 
 .board-pagination__btn {
