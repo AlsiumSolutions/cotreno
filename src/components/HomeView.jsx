@@ -218,7 +218,7 @@ export default function HomeView({
       : TrainFront;
   const paginationPages = new Set();
   const addPage = (page) => {
-    if (page >= 2) paginationPages.add(page);
+    if (page >= 1) paginationPages.add(page);
   };
   addPage(pageNumber - 5);
   addPage(pageNumber - 1);
@@ -486,11 +486,7 @@ export default function HomeView({
               aria-busy={previousLoading}
             >
               {previousLoading ? (
-                <RefreshCw
-                  size={15}
-                  className="refresh-icon is-spinning"
-                  aria-hidden="true"
-                />
+                <span className="spinner spinner--sm" aria-hidden="true" />
               ) : (
                 <History size={15} aria-hidden="true" />
               )}
@@ -514,11 +510,7 @@ export default function HomeView({
 
           {isInitialLoading ? (
             <div className="live-state live-state--loading" role="status">
-              <RefreshCw
-                className="refresh-icon is-spinning"
-                size={24}
-                aria-hidden="true"
-              />
+              <span className="spinner" aria-hidden="true" />
               <p>{t("home.live.loading")}</p>
             </div>
           ) : showLoadError ? (
@@ -587,12 +579,9 @@ export default function HomeView({
             >
               <button
                 type="button"
-                className={`board-pagination__btn ${
-                  pageNumber === 1 ? "is-current" : ""
-                }`}
+                className="board-pagination__btn"
                 onClick={() => onSelectPage(0)}
                 disabled={pageJumpLoading}
-                aria-current={pageNumber === 1 ? "page" : undefined}
                 aria-label={t("home.pagination.first")}
                 title={t("home.pagination.first")}
               >
@@ -625,11 +614,7 @@ export default function HomeView({
                   </button>
                 ))}
                 {pageJumpLoading && (
-                  <RefreshCw
-                    size={14}
-                    className="refresh-icon is-spinning"
-                    aria-hidden="true"
-                  />
+                  <span className="spinner spinner--sm" aria-hidden="true" />
                 )}
               </div>
               <button

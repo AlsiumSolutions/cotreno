@@ -4629,3 +4629,80 @@ summary {
   font-weight: 700;
   line-height: 1.2;
 }
+
+/* Animazioni leggere */
+
+@keyframes spinnerSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes softEnter {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes viewEnter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.spinner {
+  display: inline-block;
+  width: 26px;
+  height: 26px;
+  border: 3px solid var(--line-strong);
+  border-top-color: var(--brand);
+  border-radius: 50%;
+  animation: spinnerSpin 0.8s linear infinite;
+}
+
+.spinner--sm {
+  width: 16px;
+  height: 16px;
+  border-width: 2px;
+}
+
+.home,
+.page,
+.detail {
+  animation: viewEnter 0.22s ease-out;
+}
+
+.train-card,
+.comment-card,
+.empty-state {
+  animation: softEnter 0.28s ease-out;
+}
+
+.refresh-button,
+.departure-time__now,
+.show-previous-button,
+.board-pagination__btn,
+.board-pagination__page {
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    box-shadow 0.16s ease,
+    transform 0.12s ease;
+}
+
+.refresh-button:active:not(:disabled),
+.departure-time__now:active,
+.show-previous-button:active:not(:disabled),
+.board-pagination__btn:active:not(:disabled),
+.board-pagination__page:active:not(:disabled) {
+  transform: scale(0.95);
+}
