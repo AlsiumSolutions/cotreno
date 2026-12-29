@@ -24,6 +24,7 @@ import { getAllComments } from "../lib/profile";
 import { isCommentHidden } from "../lib/spam";
 import {
   sortTrainsForBoard,
+  stopNamesAfterDeparture,
   trainMatchesSearch,
 } from "../lib/thread";
 import Combobox from "./Combobox";
@@ -68,8 +69,9 @@ export default function HomeView({
   canPrevious,
   onNextPage,
   onPreviousPage,
-  showPrevious,
-  onTogglePrevious,
+  onShowPrevious,
+  previousLoading,
+  previousBatchSize,
   canShowPrevious,
 }) {
   const { t, i18n } = useTranslation();
@@ -84,11 +86,23 @@ export default function HomeView({
   }, [stationId]);
 
   const arrivalOptions = useMemo(
-    () =>
-      [...new Set(state.trains.map((train) => train.to).filter(Boolean))].sort(
-        (a, b) => a.localeCompare(b, i18n.language),
-      ),
-    [i18n.language, state.trains],
+    () => {
+      const departureName =
+        FL5_STATIONS.find((station) => station.queryId === stationId)?.name ??
+        null;
+      const names = new Set();
+      for (const station of FL5_STATIONS) {
+        if (station.name !== departureName) names.add(station.name);
+      }
+      for (const train of state.trains) {
+        if (train.to && train.to !== departureName) names.add(train.to);
+        for (const name of stopNamesAfterDeparture(train)) {
+          if (name !== departureName) names.add(name);
+        }
+      }
+      return [...names].sort((a, b) => a.localeCompare(b, i18n.language));
+    },
+    [i18n.language, state.trains, stationId],
   );
   const activeArrivalFilter =
     arrivalFilter !== "all" && arrivalOptions.includes(arrivalFilter)
@@ -133,7 +147,8 @@ export default function HomeView({
       .filter(
         (train) =>
           activeArrivalFilter === "all" ||
-          train.to === activeArrivalFilter,
+          train.to === activeArrivalFilter ||
+          stopNamesAfterDeparture(train).includes(activeArrivalFilter),
       )
       .filter((train) => trainMatchesSearch(train, query));
   }, [
@@ -311,36 +326,33 @@ export default function HomeView({
             onChange={setArrivalFilter}
             emptyLabel={t("common.noResults")}
           />
-          <label className="departure-time">
-            <span className="station-picker__label">
+          <div className="departure-time">
+            <label
+              className="station-picker__label"
+              htmlFor="departure-time-input"
+            >
               {t("home.departureTime.label")}
-            </span>
-            <input
-              type="datetime-local"
-              value={departureValue}
-              onChange={(event) => onDepartureChange(event.target.value)}
-              aria-label={t("home.departureTime.aria")}
-              step="60"
-            />
-          </label>
-          <div className="board-controls__actions">
-            <button type="button" className="refresh-button" onClick={onNow}>
-              <Clock size={15} aria-hidden="true" />
-              {t("home.departureTime.now")}
-            </button>
-            {canShowPrevious && (
+            </label>
+            <div className="departure-time__row">
+              <input
+                id="departure-time-input"
+                type="datetime-local"
+                value={departureValue}
+                onChange={(event) => onDepartureChange(event.target.value)}
+                aria-label={t("home.departureTime.aria")}
+                step="60"
+              />
               <button
                 type="button"
-                className={`refresh-button ${showPrevious ? "is-active" : ""}`}
-                onClick={onTogglePrevious}
-                aria-pressed={showPrevious}
-                aria-label={t("home.previous.aria")}
-                title={t("home.previous.aria")}
+                className="departure-time__now"
+                onClick={onNow}
               >
-                <History size={15} aria-hidden="true" />
-                {t("home.previous.toggle")}
+                <Clock size={15} aria-hidden="true" />
+                {t("home.departureTime.now")}
               </button>
-            )}
+            </div>
+          </div>
+          <div className="board-controls__actions">
             <button
               type="button"
               className="refresh-button"
@@ -408,7 +420,9 @@ export default function HomeView({
         <section
           className="trains-section"
           aria-labelledby="trains-title"
-          aria-busy={isInitialLoading || boardStatus === "refreshing"}
+          aria-busy={
+            isInitialLoading || boardStatus === "refreshing" || previousLoading
+          }
         >
           <div className="section-heading">
             <div>
@@ -442,6 +456,27 @@ export default function HomeView({
               </button>
             ))}
           </div>
+
+          {canShowPrevious && (
+            <button
+              type="button"
+              className="show-previous-button"
+              onClick={onShowPrevious}
+              disabled={previousLoading}
+              aria-busy={previousLoading}
+            >
+              {previousLoading ? (
+                <RefreshCw
+                  size={15}
+                  className="refresh-icon is-spinning"
+                  aria-hidden="true"
+                />
+              ) : (
+                <History size={15} aria-hidden="true" />
+              )}
+              {t("home.previous.show", { count: previousBatchSize })}
+            </button>
+          )}
 
           {showStaleWarning && (
             <div className="live-warning" role="status">

@@ -99,7 +99,7 @@
       "arrival": "Arrival",
       "anyArrival": "All arrivals",
       "departureAria": "Choose the departure station",
-      "arrivalAria": "Choose the arrival station"
+      "arrivalAria": "Choose the arrival station or stop"
     },
     "departureTime": {
       "label": "Departure date and time",
@@ -107,8 +107,8 @@
       "now": "Now"
     },
     "previous": {
-      "toggle": "Previous",
-      "aria": "Show or hide previous trains"
+      "show_one": "Show {{count}} previous train",
+      "show_other": "Show {{count}} previous trains"
     },
     "pagination": {
       "aria": "Train pagination",

@@ -99,7 +99,7 @@
       "arrival": "Arrivo",
       "anyArrival": "Tutti gli arrivi",
       "departureAria": "Scegli la stazione di partenza",
-      "arrivalAria": "Scegli la stazione di arrivo"
+      "arrivalAria": "Scegli la stazione o la fermata di arrivo"
     },
     "departureTime": {
       "label": "Data e ora di partenza",
@@ -107,8 +107,8 @@
       "now": "Adesso"
     },
     "previous": {
-      "toggle": "Precedenti",
-      "aria": "Mostra o nascondi i treni precedenti"
+      "show_one": "Mostra {{count}} treno precedente",
+      "show_other": "Mostra {{count}} treni precedenti"
     },
     "pagination": {
       "aria": "Paginazione dei treni",

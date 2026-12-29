@@ -330,7 +330,7 @@ export async function fetchFl5Board(
   return entries.slice(0, end);
 }
 
-const BOARD_HISTORY_LOOKBACK_MS = 6 * 60 * 60 * 1000;
+export const BOARD_HISTORY_LOOKBACK_MS = 6 * 60 * 60 * 1000;
 const BOARD_HISTORY_N = 300;
 
 /**

@@ -13,15 +13,17 @@ condividere quick report e aggiornamenti, guadagnare XP e crescere di livello.
 
 - **FL5 e regionali in tempo reale**: tabellone con FL5, regionali
   Roma–Pisa e Roma–Grosseto (incluse le corse FL5 che terminano a Tiburtina o
-  partono da Tuscolana), 16 stazioni selezionabili con combobox **Partenza** e
-  **Arrivo**, ricerca, filtri per ritardo/soppressione/preferiti e aggiornamento
-  manuale.
+  partono da Tuscolana), 16 stazioni selezionabili con combobox **Partenza**.
+  Il combobox **Arrivo** include capolinea e fermate intermedie e mostra i
+  treni che vi si fermano. Ci sono anche ricerca, filtri per ritardo/
+  soppressione/preferiti e aggiornamento manuale.
 - **Data, ora e paginazione**: è possibile impostare data e ora di partenza
   (default **adesso**, con pulsante *Adesso*) e scorrere i treni successivi con
   i pulsanti **Pagina precedente** e **Pagina successiva**.
 - **Treni in viaggio e precedenti**: il tabellone mostra anche i treni già
-  partiti dalla stazione selezionata ma non ancora arrivati a destinazione. Il
-  tasto **Precedenti** fa comparire anche quelli già arrivati nelle ultime 6 ore.
+  partiti dalla stazione selezionata ma non ancora arrivati a destinazione
+  (ultime 6 ore). Sopra la lista, il tasto **Mostra 10 treni precedenti** carica
+  a ogni pressione altri 10 treni già arrivati, andando via via più indietro.
   I treni sono sempre ordinati per orario di partenza.
 - **Orari sempre in ora italiana**: anche se il dispositivo è in un altro fuso,
   le partenze e gli arrivi restano quelli italiani. Il giorno relativo appare

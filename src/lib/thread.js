@@ -56,3 +56,14 @@ export function trainMatchesSearch(train, query) {
     .split(/\s+/)
     .every((token) => haystack.includes(token));
 }
+
+export function stopNamesAfterDeparture(train) {
+  const departure = new Date(train?.departure ?? 0).getTime();
+  if (!Number.isFinite(departure)) return [];
+  return (train.stops ?? [])
+    .filter(
+      (stop) =>
+        stop?.name && new Date(stop.time ?? 0).getTime() > departure,
+    )
+    .map((stop) => stop.name);
+}

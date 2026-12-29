@@ -4,6 +4,7 @@ import { RefreshCw } from "lucide-react";
 import { CONDUCTOR_CODE } from "./lib/config";
 import { formatDateTimeLocal, parseDateTimeLocal } from "./lib/format";
 import {
+  BOARD_HISTORY_LOOKBACK_MS,
   DEFAULT_STATION_ID,
   fetchFl5Board,
   fetchFl5BoardHistory,
@@ -54,6 +55,7 @@ import UserProfileView from "./components/UserProfileView";
 const THEME_KEY = "cotreno:theme";
 const CONDUCTOR_SESSION_KEY = "cotreno:conductor";
 const STATION_KEY = "cotreno:station";
+const PREVIOUS_BATCH_SIZE = 10;
 
 function readRoute() {
   const raw = window.location.hash.replace(/^#/, "") || "/";
@@ -417,8 +419,10 @@ export default function App() {
     reference: null,
     status: "idle",
     entries: [],
+    cursor: null,
   });
-  const [showPrevious, setShowPrevious] = useState(false);
+  const [previousEntries, setPreviousEntries] = useState([]);
+  const [previousLoading, setPreviousLoading] = useState(false);
   const [trainLookup, setTrainLookup] = useState({
     id: null,
     status: "idle",
@@ -427,18 +431,19 @@ export default function App() {
   const currentStart = pageStarts[pageIndex] ?? null;
   const toastTimer = useRef(null);
   const stateRef = useRef(state);
+  const previousLoadingRef = useRef(false);
+  const loadContextRef = useRef({ stationId, anchorStart });
   const levelInfo = useMemo(
     () => getLevelInfo(state.profile.xp),
     [state.profile.xp],
   );
   const previousLevelRef = useRef(levelInfo.level);
-  const visibleHistoryEntries = useMemo(() => {
+  const transitHistoryEntries = useMemo(() => {
     if (anchorStart || history.reference === null) return [];
     const knownTrains = new Map(
       state.trains.map((train) => [train.id, train]),
     );
     return history.entries.filter((entry) => {
-      if (showPrevious) return true;
       const train = knownTrains.get(entry.tripId);
       if (!train) return false;
       const arrival = train.arrival ? new Date(train.arrival).getTime() : NaN;
@@ -449,9 +454,19 @@ export default function App() {
     anchorStart,
     history.entries,
     history.reference,
-    showPrevious,
     state.trains,
   ]);
+  const visibleHistoryEntries = useMemo(() => {
+    if (anchorStart || pageIndex > 0) return [];
+    const entries = new Map();
+    for (const entry of transitHistoryEntries) {
+      entries.set(entry.tripId, entry);
+    }
+    for (const entry of previousEntries) {
+      entries.set(entry.tripId, entry);
+    }
+    return [...entries.values()];
+  }, [anchorStart, pageIndex, previousEntries, transitHistoryEntries]);
   const boardEntries = useMemo(() => {
     const entries = new Map();
     for (const entry of visibleHistoryEntries) {
@@ -486,6 +501,10 @@ export default function App() {
   useEffect(() => {
     stateRef.current = state;
   }, [state]);
+
+  useEffect(() => {
+    loadContextRef.current = { stationId, anchorStart };
+  }, [anchorStart, stationId]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -604,26 +623,42 @@ export default function App() {
       setHistory((previous) =>
         previous.status === "idle" &&
         previous.stationId === stationId &&
-        previous.reference === null
+        previous.reference === null &&
+        previous.entries.length === 0 &&
+        previous.cursor === null
           ? previous
-          : { stationId, reference: null, status: "idle", entries: [] },
+          : {
+              stationId,
+              reference: null,
+              status: "idle",
+              entries: [],
+              cursor: null,
+            },
       );
+      setPreviousEntries((entries) => (entries.length === 0 ? entries : []));
+      setPreviousLoading(false);
       return undefined;
     }
 
     const controller = new AbortController();
     const reference = Date.now();
+    const windowStart = reference - BOARD_HISTORY_LOOKBACK_MS;
     let active = true;
 
-    setHistory((previous) => ({
-      stationId,
-      reference,
-      status:
-        previous.stationId === stationId && previous.entries.length > 0
-          ? "refreshing"
-          : "loading",
-      entries: previous.stationId === stationId ? previous.entries : [],
-    }));
+    setHistory((previous) => {
+      const sameStation = previous.stationId === stationId;
+      return {
+        ...previous,
+        stationId,
+        reference,
+        status:
+          sameStation && previous.entries.length > 0
+            ? "refreshing"
+            : "loading",
+        entries: sameStation ? previous.entries : [],
+        cursor: sameStation ? previous.cursor : null,
+      };
+    });
 
     (async () => {
       try {
@@ -639,7 +674,29 @@ export default function App() {
         );
         if (!active) return;
         setState((previous) => mergeLiveTrains(previous, incoming));
-        setHistory({ stationId, reference, status: "ready", entries });
+        setHistory((previous) => {
+          const sameStation = previous.stationId === stationId;
+          const merged = new Map(
+            (sameStation ? previous.entries : []).map((entry) => [
+              entry.tripId,
+              entry,
+            ]),
+          );
+          for (const entry of entries) {
+            merged.set(entry.tripId, entry);
+          }
+          return {
+            ...previous,
+            stationId,
+            reference,
+            status: "ready",
+            entries: [...merged.values()],
+            cursor:
+              sameStation && previous.cursor !== null
+                ? previous.cursor
+                : windowStart,
+          };
+        });
       } catch (error) {
         if (error?.name === "AbortError" || !active) return;
         setHistory((previous) => ({
@@ -648,6 +705,7 @@ export default function App() {
           reference,
           status: "error",
           entries: previous.stationId === stationId ? previous.entries : [],
+          cursor: previous.stationId === stationId ? previous.cursor : null,
         }));
       }
     })();
@@ -1168,12 +1226,14 @@ export default function App() {
       setStationId(station.queryId);
       setPageStarts([anchorStart]);
       setPageIndex(0);
-      setShowPrevious(false);
+      setPreviousEntries([]);
+      setPreviousLoading(false);
       setHistory({
         stationId: station.queryId,
         reference: null,
         status: "idle",
         entries: [],
+        cursor: null,
       });
       setBoard({
         stationId: station.queryId,
@@ -1209,9 +1269,115 @@ export default function App() {
     setPageIndex(0);
   }, []);
 
-  const handleTogglePrevious = useCallback(() => {
-    setShowPrevious((value) => !value);
-  }, []);
+  const handleLoadPrevious = useCallback(async () => {
+    if (
+      anchorStart ||
+      previousLoadingRef.current ||
+      history.reference === null ||
+      history.cursor === null
+    ) {
+      return;
+    }
+
+    previousLoadingRef.current = true;
+    setPreviousLoading(true);
+    const requestStation = stationId;
+    const controller = new AbortController();
+    const reference = history.reference;
+    const shownIds = new Set(
+      previousEntries.map((entry) => entry.tripId),
+    );
+    const archive = new Map(
+      history.entries.map((entry) => [entry.tripId, entry]),
+    );
+    const knownTrains = new Map(
+      stateRef.current.trains.map((train) => [train.id, train]),
+    );
+    let cursor = history.cursor;
+    let incoming = [];
+    let attempts = 0;
+
+    const stillCurrent = () =>
+      loadContextRef.current.stationId === requestStation &&
+      !loadContextRef.current.anchorStart;
+
+    const isArrived = (entry) => {
+      const train = knownTrains.get(entry.tripId);
+      if (!train) return false;
+      const arrival = train.arrival ? new Date(train.arrival).getTime() : NaN;
+      if (Number.isFinite(arrival)) return arrival <= reference;
+      return train.status === "arrivato";
+    };
+
+    const candidates = () =>
+      [...archive.values()]
+        .filter(
+          (entry) => !shownIds.has(entry.tripId) && isArrived(entry),
+        )
+        .sort((a, b) => b.sortTime - a.sortTime);
+
+    try {
+      while (
+        candidates().length < PREVIOUS_BATCH_SIZE &&
+        attempts < 4
+      ) {
+        attempts += 1;
+        const olderEntries = await fetchFl5BoardHistory(stationId, {
+          reference: cursor,
+          signal: controller.signal,
+        });
+        if (!stillCurrent()) return;
+        cursor -= BOARD_HISTORY_LOOKBACK_MS;
+        if (olderEntries.length === 0) continue;
+        const olderIncoming = await resolveBoardTrains(
+          olderEntries,
+          stateRef.current.trains,
+          controller.signal,
+        );
+        if (!stillCurrent()) return;
+        incoming = [...incoming, ...olderIncoming];
+        for (const entry of olderEntries) {
+          archive.set(entry.tripId, entry);
+        }
+        for (const train of olderIncoming) {
+          knownTrains.set(train.id, train);
+        }
+      }
+
+      const toAdd = candidates().slice(0, PREVIOUS_BATCH_SIZE);
+      setState((previous) => mergeLiveTrains(previous, incoming));
+      setHistory((previous) => {
+        const merged = new Map(
+          previous.entries.map((entry) => [entry.tripId, entry]),
+        );
+        for (const entry of archive.values()) {
+          merged.set(entry.tripId, entry);
+        }
+        return {
+          ...previous,
+          entries: [...merged.values()],
+          cursor,
+        };
+      });
+      if (toAdd.length > 0) {
+        setPreviousEntries((previous) => [...previous, ...toAdd]);
+      }
+    } catch (error) {
+      if (error?.name !== "AbortError") {
+        // Lo storico non disponibile non deve bloccare il tabellone.
+      }
+    } finally {
+      previousLoadingRef.current = false;
+      setPreviousLoading(false);
+    }
+  }, [
+    anchorStart,
+    history.cursor,
+    history.entries,
+    history.reference,
+    previousEntries,
+    stationId,
+  ]);
 
   const handleNextPage = useCallback(() => {
     if (!board.nextStart || board.status !== "ready") return;
@@ -1344,9 +1510,10 @@ export default function App() {
         }
         onNextPage={handleNextPage}
         onPreviousPage={handlePreviousPage}
-        showPrevious={showPrevious}
-        onTogglePrevious={handleTogglePrevious}
-        canShowPrevious={anchorStart === null}
+        onShowPrevious={handleLoadPrevious}
+        previousLoading={previousLoading || history.status === "loading"}
+        previousBatchSize={PREVIOUS_BATCH_SIZE}
+        canShowPrevious={anchorStart === null && pageIndex === 0}
       />
     );
   }

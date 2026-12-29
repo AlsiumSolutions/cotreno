@@ -6,6 +6,7 @@ import {
   latestConductor,
   sortComments,
   sortTrainsForBoard,
+  stopNamesAfterDeparture,
   statusKey,
 } from "../src/lib/thread.js";
 import { createInitialState, mergeLiveTrains } from "../src/lib/seed.js";
@@ -343,6 +344,23 @@ test("tabellone: anche gli arrivati seguono l'orario di partenza", () => {
     sortTrainsForBoard(trains).map((train) => train.id),
     ["arrivato-vecchio", "arrivato-recente", "parte"],
   );
+});
+
+test("arrivi: il filtro considera solo le fermate dopo la partenza", () => {
+  const train = {
+    departure: "2026-01-01T10:00:00.000Z",
+    stops: [
+      { name: "Roma Termini", time: "2026-01-01T09:50:00.000Z" },
+      { name: "Roma Tuscolana", time: "2026-01-01T10:00:00.000Z" },
+      { name: "Roma Ostiense", time: "2026-01-01T10:08:00.000Z" },
+      { name: "Pisa Centrale", time: "2026-01-01T13:20:00.000Z" },
+    ],
+  };
+
+  assert.deepEqual(stopNamesAfterDeparture(train), [
+    "Roma Ostiense",
+    "Pisa Centrale",
+  ]);
 });
 
 test("quick report: 17 opzioni in 5 tipi, ritardo generico e sostituzione", () => {
