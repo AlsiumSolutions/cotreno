@@ -213,15 +213,25 @@ export default function HomeView({
     : hasFilters
       ? Search
       : TrainFront;
-  const paginationItems = [1];
-  const previousPage = pageNumber - 1;
-  if (previousPage > 2) paginationItems.push("ellipsis");
-  if (previousPage > 1) paginationItems.push(previousPage);
-  if (pageNumber > 1) paginationItems.push(pageNumber);
+  const paginationPages = new Set([1]);
+  const addPage = (page) => {
+    if (page >= 1) paginationPages.add(page);
+  };
+  addPage(pageNumber - 5);
+  addPage(pageNumber - 1);
+  addPage(pageNumber);
   if (canNext) {
-    for (let offset = 1; offset <= 5; offset += 1) {
-      paginationItems.push(pageNumber + offset);
+    addPage(pageNumber + 1);
+    addPage(pageNumber + 5);
+  }
+  const paginationItems = [];
+  let previousItem = null;
+  for (const page of [...paginationPages].sort((a, b) => a - b)) {
+    if (previousItem !== null && page - previousItem > 1) {
+      paginationItems.push("ellipsis");
     }
+    paginationItems.push(page);
+    previousItem = page;
   }
 
   return (
@@ -589,10 +599,10 @@ export default function HomeView({
                 {t("home.pagination.prev")}
               </button>
               <div className="board-pagination__pages">
-                {paginationItems.map((item) =>
+                {paginationItems.map((item, index) =>
                   item === "ellipsis" ? (
                     <span
-                      key="ellipsis"
+                      key={`ellipsis-${index}`}
                       className="board-pagination__ellipsis"
                       aria-hidden="true"
                     >
