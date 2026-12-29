@@ -99,6 +99,7 @@
       "departure": "Partenza",
       "arrival": "Arrivo",
       "anyArrival": "Tutti gli arrivi",
+      "typeToFilter": "Digita per filtrare…",
       "departureAria": "Scegli la stazione di partenza",
       "arrivalAria": "Scegli la stazione o la fermata di arrivo"
     },

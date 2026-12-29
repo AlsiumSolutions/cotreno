@@ -99,6 +99,7 @@
       "departure": "Departure",
       "arrival": "Arrival",
       "anyArrival": "All arrivals",
+      "typeToFilter": "Type to filter…",
       "departureAria": "Choose the departure station",
       "arrivalAria": "Choose the arrival station or stop"
     },

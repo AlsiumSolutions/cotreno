@@ -366,6 +366,8 @@ export default function HomeView({
             options={stationOptions}
             onChange={onStationChange}
             emptyLabel={t("common.noResults")}
+            placeholder={t("home.station.typeToFilter")}
+            resetOnSelect
           />
           <Combobox
             className="station-picker"
@@ -375,6 +377,8 @@ export default function HomeView({
             options={arrivalSelectOptions}
             onChange={setArrivalFilter}
             emptyLabel={t("common.noResults")}
+            placeholder={t("home.station.typeToFilter")}
+            resetOnSelect
           />
           <DateTimePicker
             className="departure-time"

@@ -4508,6 +4508,11 @@ summary {
   outline-offset: 2px;
 }
 
+.combobox__input::placeholder {
+  color: var(--muted-2);
+  opacity: 1;
+}
+
 .combobox {
   position: relative;
   min-width: 0;

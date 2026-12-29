@@ -20,12 +20,12 @@ export default function Combobox({
   const selectedLabel = selected?.label ?? "";
   const [open, setOpen] = useState(false);
   const [focused, setFocused] = useState(false);
-  const [query, setQuery] = useState(selectedLabel);
+  const [query, setQuery] = useState(resetOnSelect ? "" : selectedLabel);
   const [activeIndex, setActiveIndex] = useState(-1);
 
   useEffect(() => {
-    if (!open) setQuery(selectedLabel);
-  }, [open, selectedLabel]);
+    if (!open) setQuery(resetOnSelect ? "" : selectedLabel);
+  }, [open, resetOnSelect, selectedLabel]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -40,7 +40,9 @@ export default function Combobox({
 
   const filteredOptions = useMemo(() => {
     const normalized = normalizeSearch(query).trim();
-    if (!normalized || query === selectedLabel) return options;
+    if (!normalized || (!resetOnSelect && query === selectedLabel)) {
+      return options;
+    }
     return options.filter((option) =>
       normalizeSearch(option.label).includes(normalized),
     );
@@ -61,7 +63,7 @@ export default function Combobox({
   };
 
   const openWithoutKeyboard = () => {
-    setQuery(selectedLabel);
+    setQuery(resetOnSelect ? "" : selectedLabel);
     setActiveIndex(-1);
     setOpen(true);
   };
@@ -106,7 +108,7 @@ export default function Combobox({
     }
     if (event.key === "Escape") {
       setOpen(false);
-      setQuery(selectedLabel);
+      setQuery(resetOnSelect ? "" : selectedLabel);
       setActiveIndex(-1);
       return;
     }
@@ -142,7 +144,7 @@ export default function Combobox({
           onFocus={(event) => {
             setFocused(true);
             setOpen(true);
-            setQuery(selectedLabel);
+            setQuery(resetOnSelect ? "" : selectedLabel);
             setActiveIndex(-1);
             event.currentTarget.select();
           }}
