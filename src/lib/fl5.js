@@ -273,7 +273,7 @@ function normalizeBoardEntry(stopTime, station) {
     hasRealtime,
     cancelled,
     delayMin: delayMinutes(departure, scheduledDeparture),
-    sortTime: new Date(scheduledDeparture ?? departure).getTime() || 0,
+    sortTime: new Date(departure ?? scheduledDeparture).getTime() || 0,
     realtimeSource: stopTime.place?.departureTimestampReason ?? null,
   };
 }
@@ -310,9 +310,24 @@ export async function fetchFl5Board(
     byTrip.set(stopTime.tripId, normalizeBoardEntry(stopTime, station));
   }
 
-  return [...byTrip.values()]
-    .sort((a, b) => a.sortTime - b.sortTime)
-    .slice(0, limit);
+  const entries = [...byTrip.values()].sort(
+    (a, b) => a.sortTime - b.sortTime,
+  );
+  if (entries.length <= limit) return entries;
+
+  // Transitous risolve il parametro `time` al minuto: per non ripetere
+  // l'ultima corsa nella pagina successiva, il taglio avviene sempre a fine
+  // minuto (tutte le corse dello stesso minuto restano nella stessa pagina).
+  const page = entries.slice(0, limit);
+  const boundaryMinute = Math.floor(page[page.length - 1].sortTime / 60_000);
+  let end = limit;
+  while (
+    end < entries.length &&
+    Math.floor(entries[end].sortTime / 60_000) === boundaryMinute
+  ) {
+    end += 1;
+  }
+  return entries.slice(0, end);
 }
 
 function stopTimeOf(stop) {

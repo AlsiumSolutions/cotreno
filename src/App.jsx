@@ -504,7 +504,9 @@ export default function App() {
           ? new Date(lastDeparture).getTime()
           : Number.NaN;
         const nextStart = Number.isFinite(lastDepartureTime)
-          ? new Date(lastDepartureTime + 1_000).toISOString()
+          ? new Date(
+              Math.floor(lastDepartureTime / 60_000) * 60_000 + 60_000,
+            ).toISOString()
           : null;
         const incoming = await resolveBoardTrains(
           entries,
