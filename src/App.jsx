@@ -449,10 +449,13 @@ export default function App() {
     status: "idle",
   });
   const [routeExiting, setRouteExiting] = useState(false);
+  const [routeWaiting, setRouteWaiting] = useState(false);
   const routeRef = useRef(route);
   const routeExitingRef = useRef(false);
+  const routeWaitingRef = useRef(false);
   const pendingRouteRef = useRef(null);
   const routeTimerRef = useRef(null);
+  const spinnerTimerRef = useRef(null);
   const anchorStart = pageStarts[0] ?? null;
   const currentStart = pageStarts[pageIndex] ?? null;
   const toastTimer = useRef(null);
@@ -543,6 +546,29 @@ export default function App() {
   }, [stationId]);
 
   useEffect(() => {
+    const startRouteExit = () => {
+      if (routeExitingRef.current || routeWaitingRef.current) return;
+      if (!pendingRouteRef.current) return;
+      routeExitingRef.current = true;
+      setRouteExiting(true);
+      routeTimerRef.current = window.setTimeout(() => {
+        const pending = pendingRouteRef.current;
+        pendingRouteRef.current = null;
+        routeExitingRef.current = false;
+        setRouteExiting(false);
+        if (!pending) return;
+        routeRef.current = pending;
+        setRoute(pending);
+        routeWaitingRef.current = true;
+        setRouteWaiting(true);
+        spinnerTimerRef.current = window.setTimeout(() => {
+          routeWaitingRef.current = false;
+          setRouteWaiting(false);
+          if (pendingRouteRef.current) startRouteExit();
+        }, 200);
+      }, 120);
+    };
+
     const handleHashChange = () => {
       const next = readRoute();
       const current = routeRef.current;
@@ -553,24 +579,13 @@ export default function App() {
         return;
       }
       pendingRouteRef.current = next;
-      if (routeExitingRef.current) return;
-      routeExitingRef.current = true;
-      setRouteExiting(true);
-      routeTimerRef.current = window.setTimeout(() => {
-        const pending = pendingRouteRef.current;
-        pendingRouteRef.current = null;
-        routeExitingRef.current = false;
-        setRouteExiting(false);
-        if (pending) {
-          routeRef.current = pending;
-          setRoute(pending);
-        }
-      }, 150);
+      startRouteExit();
     };
     window.addEventListener("hashchange", handleHashChange);
     return () => {
       window.removeEventListener("hashchange", handleHashChange);
       window.clearTimeout(routeTimerRef.current);
+      window.clearTimeout(spinnerTimerRef.current);
     };
   }, []);
 
@@ -1522,7 +1537,8 @@ export default function App() {
     trainLookup.id === route.id &&
     (trainLookup.status === "not-found" || trainLookup.status === "done");
   const routeLoading =
-    route.name === "train" && !routeTrain && !routeLookupFinished;
+    routeWaiting ||
+    (route.name === "train" && !routeTrain && !routeLookupFinished);
 
   let content;
   if (route.name === "train") {
@@ -1616,13 +1632,18 @@ export default function App() {
         previousLoading={previousLoading || history.status === "loading"}
         previousBatchSize={PREVIOUS_BATCH_SIZE}
         canShowPrevious={anchorStart === null && pageIndex === 0}
+        routeWaiting={routeWaiting}
       />
     );
   }
 
   return (
     <div className="app-shell">
-      <div className={`route-stage ${routeExiting ? "is-exiting" : ""}`}>
+      <div
+        className={`route-stage ${
+          routeExiting ? "is-exiting" : ""
+        } ${routeWaiting ? "is-waiting" : ""}`}
+      >
         {content}
       </div>
       {routeLoading && <PageLoadingOverlay />}

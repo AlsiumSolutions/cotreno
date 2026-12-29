@@ -72,11 +72,12 @@ condividere quick report e aggiornamenti, guadagnare XP e crescere di livello.
   progressiva preceduta da un breve splash con il marchio, mentre caricamenti e
   cambi pagina del tabellone mostrano un unico spinner a tutta pagina, riusato
   in ogni contesto, con il logo. Il passaggio tra le sezioni e il dettaglio
-  treno usa fade out della vecchia pagina e fade in della nuova; nei dettagli
-  treno lo spinner compare se i dati non sono già disponibili. Le animazioni
-  usano solo transform/opacity; con `prefers-reduced-motion` si fermano i
-  movimenti ambientali, mentre ingresso e spinner restano visibili. Lo spinner
-  del cambio pagina resta visibile almeno 250 ms.
+  treno fa fade out della vecchia pagina, mostra lo spinner per un attimo e
+  poi fa fade in della nuova; se i dati del dettaglio non sono pronti lo
+  spinner prosegue. Le animazioni usano solo transform/opacity; con
+  `prefers-reduced-motion` si fermano i movimenti ambientali, mentre ingresso e
+  spinner restano visibili. Lo spinner del cambio pagina del tabellone resta
+  visibile almeno 250 ms.
 - **Multilingua (i18n)**: interfaccia in italiano e inglese, con selettore nel
   profilo. Le stringhe sono estratte in `src/i18n/locales/it.json` e
   `en.json` e caricate con `i18next` + `react-i18next`; anche date e orari

@@ -80,6 +80,7 @@ export default function HomeView({
   previousLoading,
   previousBatchSize,
   canShowPrevious,
+  routeWaiting,
 }) {
   const { t, i18n } = useTranslation();
   const [query, setQuery] = useState("");
@@ -234,7 +235,11 @@ export default function HomeView({
     (boardStatus === "loading" || boardStatus === "refreshing");
   const showPageSpinner = pageJumpLoading || pageSpinnerFloor;
   const showFullPageLoading =
-    isInitialLoading || previousLoading || manualRefreshFloor || showPageSpinner;
+    !routeWaiting &&
+    (isInitialLoading ||
+      previousLoading ||
+      manualRefreshFloor ||
+      showPageSpinner);
   const showLoadError = Boolean(boardError) && state.trains.length === 0;
   const showStaleWarning = Boolean(boardError) && state.trains.length > 0;
   const lastUpdatedLabel = boardUpdatedAt
