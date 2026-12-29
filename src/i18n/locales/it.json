@@ -104,7 +104,13 @@
     "departureTime": {
       "label": "Data e ora di partenza",
       "aria": "Data e ora di partenza, ora italiana",
-      "now": "Adesso"
+      "now": "Adesso",
+      "done": "Fatto",
+      "hour": "Ora",
+      "minute": "Minuti",
+      "prevMonth": "Mese precedente",
+      "nextMonth": "Mese successivo",
+      "timezoneHint": "Ora italiana"
     },
     "previous": {
       "show_one": "Mostra {{count}} treno precedente",

@@ -48,6 +48,7 @@ import {
 } from "../src/lib/fl5.js";
 import {
   formatDateTimeLocal,
+  formatDateTimePicker,
   formatRelativeDay,
   formatTime,
   parseDateTimeLocal,
@@ -706,6 +707,13 @@ test("orari: data e ora locale italiana convertita in UTC", () => {
     "2026-07-19T04:42:00.000Z",
   );
   assert.equal(parseDateTimeLocal("non valida"), null);
+});
+
+test("orari: data e ora per il selettore personalizzato", () => {
+  const formatted = formatDateTimePicker("2026-12-19T06:42", "it");
+  assert.match(formatted, /19 dic 2026/);
+  assert.match(formatted, /06:42/);
+  assert.equal(formatDateTimePicker("non valida", "it"), "");
 });
 
 test("XP: valori delle azioni", () => {

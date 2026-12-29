@@ -104,7 +104,13 @@
     "departureTime": {
       "label": "Departure date and time",
       "aria": "Departure date and time, Italian time",
-      "now": "Now"
+      "now": "Now",
+      "done": "Done",
+      "hour": "Hour",
+      "minute": "Minutes",
+      "prevMonth": "Previous month",
+      "nextMonth": "Next month",
+      "timezoneHint": "Italian time"
     },
     "previous": {
       "show_one": "Show {{count}} previous train",

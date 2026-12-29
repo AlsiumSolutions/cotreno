@@ -4144,44 +4144,16 @@ summary {
   min-width: 0;
 }
 
-.departure-time__row {
+.datetime-field {
+  position: relative;
+}
+
+.datetime-trigger {
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.departure-time__row input {
-  flex: 1;
-  width: auto;
-  min-width: 0;
-}
-
-.departure-time__now {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  flex-shrink: 0;
-  height: 42px;
-  padding: 0 12px;
-  border: 1px solid var(--line);
-  border-radius: 13px;
-  background: var(--card-2);
-  color: var(--ink-soft);
-  font-size: 10.5px;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-.departure-time__now:hover {
-  border-color: var(--line-strong);
-  background: var(--card-3);
-}
-
-.departure-time input {
+  gap: 9px;
   width: 100%;
-  height: 42px;
+  min-height: 42px;
   padding: 0 12px;
   border: 1px solid var(--line);
   border-radius: 13px;
@@ -4190,16 +4162,294 @@ summary {
   font-family: inherit;
   font-size: 12px;
   font-weight: 700;
-  color-scheme: dark;
+  text-align: left;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
 }
 
-[data-theme="light"] .departure-time input {
-  color-scheme: light;
+.datetime-trigger:hover {
+  border-color: var(--line-strong);
+  background: var(--card-3);
 }
 
-.departure-time input:focus-visible {
+.datetime-trigger:focus-visible,
+.datetime-picker__nav:focus-visible,
+.datetime-picker__day:focus-visible,
+.datetime-picker__select:focus-visible,
+.datetime-picker__now:focus-visible,
+.datetime-picker__confirm:focus-visible {
   outline: 2px solid var(--brand-border);
   outline-offset: 2px;
+}
+
+.datetime-trigger > svg:first-child {
+  flex-shrink: 0;
+  color: var(--brand-text);
+}
+
+.datetime-trigger > svg:last-child {
+  flex-shrink: 0;
+  color: var(--muted);
+  transition: transform 0.18s ease;
+}
+
+.datetime-trigger > svg:last-child.is-open {
+  transform: rotate(180deg);
+}
+
+.datetime-trigger__value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.datetime-picker {
+  position: absolute;
+  z-index: 70;
+  top: calc(100% + 8px);
+  right: 0;
+  left: 0;
+  max-height: min(72vh, 430px);
+  padding: 14px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: linear-gradient(180deg, var(--card), var(--card-2));
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
+  animation: softEnter 0.2s ease-out;
+}
+
+.datetime-picker--up {
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+
+.datetime-picker__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 11px;
+}
+
+.datetime-picker__title {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+.datetime-picker__nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card-2);
+  color: var(--ink-soft);
+}
+
+.datetime-picker__nav:hover {
+  border-color: var(--line-strong);
+  background: var(--card-3);
+  color: var(--ink);
+}
+
+.datetime-picker__weekdays,
+.datetime-picker__days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.datetime-picker__weekday {
+  padding: 2px 0 4px;
+  color: var(--muted);
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.datetime-picker__day {
+  position: relative;
+  height: 32px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.datetime-picker__day:hover:not(.is-empty) {
+  background: var(--card-3);
+  color: var(--ink);
+}
+
+.datetime-picker__day.is-empty {
+  visibility: hidden;
+}
+
+.datetime-picker__day.is-today {
+  border-color: var(--brand-border);
+  color: var(--brand-text);
+}
+
+.datetime-picker__day.is-today::after {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  content: "";
+  transform: translateX(-50%);
+}
+
+.datetime-picker__day.is-selected {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--brand-ink);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
+}
+
+.datetime-picker__time {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin-top: 13px;
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
+}
+
+.datetime-picker__time-field {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.datetime-picker__time-label {
+  padding: 0 2px;
+  color: var(--muted);
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.datetime-picker__select {
+  width: 100%;
+  height: 38px;
+  padding: 0 28px 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background-color: var(--card-2);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%239b978d' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  appearance: none;
+}
+
+.datetime-picker__separator {
+  padding-bottom: 8px;
+  color: var(--muted);
+  font-weight: 800;
+}
+
+.datetime-picker__footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 13px;
+}
+
+.datetime-picker__now {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card-2);
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.datetime-picker__now:hover {
+  border-color: var(--line-strong);
+  background: var(--card-3);
+  color: var(--ink);
+}
+
+.datetime-picker__hint {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: right;
+  text-transform: uppercase;
+}
+
+.datetime-picker__confirm {
+  flex-shrink: 0;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--brand);
+  border-radius: 999px;
+  background: var(--brand);
+  color: var(--brand-ink);
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.datetime-picker__confirm:hover {
+  filter: brightness(1.05);
+}
+
+.datetime-trigger,
+.datetime-picker__nav,
+.datetime-picker__day,
+.datetime-picker__select,
+.datetime-picker__now,
+.datetime-picker__confirm {
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    box-shadow 0.16s ease,
+    transform 0.12s ease;
+}
+
+.datetime-trigger:active,
+.datetime-picker__nav:active,
+.datetime-picker__day:active:not(.is-empty),
+.datetime-picker__now:active,
+.datetime-picker__confirm:active {
+  transform: scale(0.97);
 }
 
 .board-controls__actions {
@@ -4687,7 +4937,6 @@ summary {
 }
 
 .refresh-button,
-.departure-time__now,
 .show-previous-button,
 .board-pagination__btn,
 .board-pagination__page {
@@ -4700,7 +4949,6 @@ summary {
 }
 
 .refresh-button:active:not(:disabled),
-.departure-time__now:active,
 .show-previous-button:active:not(:disabled),
 .board-pagination__btn:active:not(:disabled),
 .board-pagination__page:active:not(:disabled) {

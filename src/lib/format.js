@@ -131,6 +131,19 @@ export function parseDateTimeLocal(value) {
   return new Date(utc).toISOString();
 }
 
+/** Data e ora locali italiane pronte per il selettore personalizzato. */
+export function formatDateTimePicker(value, language = "it") {
+  const iso = parseDateTimeLocal(value);
+  if (!iso) return "";
+  return dateTimeFormatter(localeTag(language), {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(iso));
+}
+
 export function formatTime(value, language = "it") {
   if (value === null || value === undefined || value === "") return "--:--";
   const date = new Date(value);

@@ -4,7 +4,6 @@ import {
   ChevronLeft,
   ChevronRight,
   CircleAlert,
-  Clock,
   History,
   MessageCircle,
   RefreshCw,
@@ -31,6 +30,7 @@ import {
   trainMatchesSearch,
 } from "../lib/thread";
 import Combobox from "./Combobox";
+import DateTimePicker from "./DateTimePicker";
 import Logo from "./Logo";
 import DataCredit from "./DataCredit";
 import TrainCard from "./TrainCard";
@@ -343,32 +343,14 @@ export default function HomeView({
             onChange={setArrivalFilter}
             emptyLabel={t("common.noResults")}
           />
-          <div className="departure-time">
-            <label
-              className="station-picker__label"
-              htmlFor="departure-time-input"
-            >
-              {t("home.departureTime.label")}
-            </label>
-            <div className="departure-time__row">
-              <input
-                id="departure-time-input"
-                type="datetime-local"
-                value={departureValue}
-                onChange={(event) => onDepartureChange(event.target.value)}
-                aria-label={t("home.departureTime.aria")}
-                step="60"
-              />
-              <button
-                type="button"
-                className="departure-time__now"
-                onClick={onNow}
-              >
-                <Clock size={15} aria-hidden="true" />
-                {t("home.departureTime.now")}
-              </button>
-            </div>
-          </div>
+          <DateTimePicker
+            className="departure-time"
+            label={t("home.departureTime.label")}
+            ariaLabel={t("home.departureTime.aria")}
+            value={departureValue}
+            onChange={onDepartureChange}
+            onNow={onNow}
+          />
           <div className="board-controls__actions">
             <button
               type="button"
