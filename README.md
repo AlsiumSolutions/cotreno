@@ -20,8 +20,9 @@ condividere quick report e aggiornamenti, guadagnare XP e crescere di livello.
   soppressione/preferiti e aggiornamento manuale. Su mobile il primo tocco sul
   combobox apre la tendina senza far comparire la tastiera e passa al
   placeholder «Digita per filtrare…»; la tastiera si apre al secondo tocco.
-  Dopo una selezione sul mobile resta il placeholder, mentre la scelta resta
-  attiva; su desktop il campo mostra invece l'opzione selezionata.
+  Sul mobile il placeholder resta finché il campo è aperto o ha il focus;
+  quando il focus esce ricompare l'opzione selezionata. Su desktop il campo
+  mostra sempre l'opzione selezionata.
 - **Data, ora e paginazione**: è possibile impostare data e ora di partenza
   con un selettore calendario/orario personalizzato (default **adesso**, con
   pulsante *Adesso* interno) e scorrere i treni successivi con i pulsanti

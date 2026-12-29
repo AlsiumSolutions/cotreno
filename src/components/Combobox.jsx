@@ -21,15 +21,20 @@ export default function Combobox({
   const selectedLabel = selected?.label ?? "";
   const [open, setOpen] = useState(false);
   const [focused, setFocused] = useState(false);
-  const [cleared, setCleared] = useState(false);
   const [query, setQuery] = useState(resetOnSelect ? "" : selectedLabel);
   const [activeIndex, setActiveIndex] = useState(-1);
 
   useEffect(() => {
-    if (!open) {
-      setQuery(resetOnSelect || (clearOnOpen && cleared) ? "" : selectedLabel);
+    if (resetOnSelect) {
+      if (!open) setQuery("");
+      return;
     }
-  }, [clearOnOpen, cleared, open, resetOnSelect, selectedLabel]);
+    if (clearOnOpen) {
+      if (!open && !focused) setQuery(selectedLabel);
+      return;
+    }
+    if (!open) setQuery(selectedLabel);
+  }, [clearOnOpen, focused, open, resetOnSelect, selectedLabel]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -64,14 +69,12 @@ export default function Combobox({
 
   const selectOption = (option) => {
     onChange(option.value);
-    if (clearOnOpen) setCleared(true);
     setQuery(resetOnSelect || clearOnOpen ? "" : option.label);
     setOpen(false);
     setActiveIndex(-1);
   };
 
   const openWithoutKeyboard = () => {
-    if (clearOnOpen) setCleared(true);
     setQuery(resetOnSelect || clearOnOpen ? "" : selectedLabel);
     setActiveIndex(-1);
     setOpen(true);
@@ -117,9 +120,7 @@ export default function Combobox({
     }
     if (event.key === "Escape") {
       setOpen(false);
-      setQuery(
-        resetOnSelect || (clearOnOpen && cleared) ? "" : selectedLabel,
-      );
+      setQuery(resetOnSelect || clearOnOpen ? "" : selectedLabel);
       setActiveIndex(-1);
       return;
     }
@@ -155,7 +156,6 @@ export default function Combobox({
           onFocus={(event) => {
             setFocused(true);
             setOpen(true);
-            if (clearOnOpen) setCleared(true);
             setQuery(resetOnSelect || clearOnOpen ? "" : selectedLabel);
             setActiveIndex(-1);
             event.currentTarget.select();
