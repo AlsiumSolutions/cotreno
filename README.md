@@ -14,16 +14,19 @@ condividere quick report e aggiornamenti, guadagnare XP e crescere di livello.
 - **FL5 e regionali in tempo reale**: tabellone con FL5, regionali
   Roma–Pisa e Roma–Grosseto (incluse le corse FL5 che terminano a Tiburtina o
   partono da Tuscolana), 16 stazioni selezionabili con combobox **Partenza** e
-  **Arrivo**, filtro per linea, ricerca, filtri per ritardo/soppressione/
-  preferiti e aggiornamento manuale.
+  **Arrivo**, ricerca, filtri per ritardo/soppressione/preferiti e aggiornamento
+  manuale.
+- **Data, ora e paginazione**: è possibile impostare data e ora di partenza
+  (default **adesso**, con pulsante *Adesso*) e scorrere i treni successivi con
+  **Precedenti/Successivi**.
 - **Orari sempre in ora italiana**: anche se il dispositivo è in un altro fuso,
   le partenze e gli arrivi restano quelli italiani. Il giorno relativo appare
   per le corse oltre la mezzanotte e il countdown usa ore e minuti.
 - **Quick report per tipo, scorrevoli**: 17 azioni in 5 tipi
   (*Affollamento*, *Puntualità*, *Binario*, *Annunci*, *Servizi essenziali*),
-  con etichette, icone e contatori. Il tipo si sceglie da un combobox e le
-  azioni scorrono orizzontalmente, senza pagine. Il ritardo è un unico pulsante
-  generico; meteo, bar, Wi-Fi e display sono stati rimossi.
+  con etichette, icone e contatori. Il tipo si sceglie con schede e
+  le azioni restano pulsanti scorrevoli, senza pagine. Il ritardo è un unico
+  pulsante generico; meteo, bar, Wi-Fi e display sono stati rimossi.
 - **Sostituzione con storico**: se scegli un'altra azione dello stesso tipo
   per lo stesso treno o tratta, la tua precedente viene sostituita. Le azioni
   sostituite restano nello storico del profilo, insieme a quelle attive.
@@ -31,7 +34,8 @@ condividere quick report e aggiornamenti, guadagnare XP e crescere di livello.
   rapida di ogni tipo su un treno o una tratta. Le azioni successive restano
   pubblicabili ma senza XP.
 - **Thread del treno e della tratta**: commenti sul singolo treno o sull'intera
-  linea, con 15 messaggi rapidi preimpostati e accesso ai profili pubblici.
+  linea, con 15 messaggi rapidi selezionabili da un combobox e accesso ai
+  profili pubblici.
 - **Profili pubblici**: da ogni commento apri il profilo dell'autore. Il
   profilo mostra livello, statistiche e le ultime segnalazioni, comprese quelle
   sostituite.

@@ -792,6 +792,43 @@ summary {
   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
 }
 
+.board-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.board-pagination__btn {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card-2);
+  color: var(--ink-soft);
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.board-pagination__btn:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  background: var(--card-3);
+}
+
+.board-pagination__btn:disabled {
+  opacity: 0.4;
+}
+
+.board-pagination__current {
+  min-width: 72px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-align: center;
+}
+
 .train-list {
   display: flex;
   flex-direction: column;
@@ -2862,6 +2899,31 @@ summary {
   scroll-snap-align: start;
 }
 
+.quick-type-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.quick-type-tab {
+  flex-shrink: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card-2);
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.quick-type-tab.is-active {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+
 .quick-report-btn {
   position: relative;
   display: flex;
@@ -2986,40 +3048,6 @@ summary {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-}
-
-.preset-message-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.preset-chip {
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
-  padding: 7px 10px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--card-2);
-  color: var(--ink-soft);
-  font-size: 10.5px;
-  font-weight: 700;
-  line-height: 1.15;
-  text-align: left;
-  transition:
-    background-color 0.16s ease,
-    border-color 0.16s ease,
-    transform 0.12s ease;
-}
-
-.preset-chip:hover {
-  border-color: var(--line-strong);
-  background: var(--card-3);
-}
-
-.preset-chip:active {
-  transform: scale(0.97);
 }
 
 .composer__divider {
@@ -4043,8 +4071,51 @@ summary {
   font-size: 11px;
 }
 
-.station-picker,
-.quick-type-select {
+.board-controls .combobox__input {
+  padding-right: 30px;
+  font-size: 11px;
+}
+
+.departure-time {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.departure-time input {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--card-2);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color-scheme: dark;
+}
+
+[data-theme="light"] .departure-time input {
+  color-scheme: light;
+}
+
+.departure-time input:focus-visible {
+  outline: 2px solid var(--brand-border);
+  outline-offset: 2px;
+}
+
+.board-controls__actions {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.combobox-field,
+.station-picker {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -4052,8 +4123,7 @@ summary {
   min-width: 0;
 }
 
-.station-picker__label,
-.quick-type-select__label {
+.station-picker__label {
   padding: 0 2px;
   color: var(--muted);
   font-size: 9.5px;
@@ -4063,8 +4133,7 @@ summary {
   text-transform: uppercase;
 }
 
-.station-picker select,
-.quick-type-select select {
+.combobox__input {
   width: 100%;
   height: 42px;
   padding: 0 34px 0 12px;
@@ -4080,14 +4149,68 @@ summary {
   appearance: none;
 }
 
-.station-picker select:focus-visible,
-.quick-type-select select:focus-visible {
+.combobox__input:focus-visible {
   outline: 2px solid var(--brand-border);
   outline-offset: 2px;
 }
 
-.quick-type-select {
-  flex: 0 0 auto;
+.combobox {
+  position: relative;
+  min-width: 0;
+}
+
+.combobox__list {
+  position: absolute;
+  z-index: 50;
+  top: calc(100% + 5px);
+  right: 0;
+  left: 0;
+  max-height: 240px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--card);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.28);
+  list-style: none;
+}
+
+.combobox__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.combobox__option:hover,
+.combobox__option.is-active {
+  background: var(--card-2);
+  color: var(--ink);
+}
+
+.combobox__option.is-selected {
+  color: var(--brand-text);
+}
+
+.combobox__option svg {
+  flex-shrink: 0;
+  color: var(--brand-text);
+}
+
+.combobox__empty {
+  padding: 10px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
 }
 
 .refresh-button {

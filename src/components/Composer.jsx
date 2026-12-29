@@ -22,6 +22,7 @@ import {
   QUICK_REPORT_TYPES,
 } from "../lib/quickReports";
 import { detectSpamContent } from "../lib/spam";
+import Combobox from "./Combobox";
 import QuickReportIcon from "./QuickReportIcon";
 
 const MAX_LENGTH = 280;
@@ -168,23 +169,33 @@ export default function Composer({
               : t("composer.xpAlreadyEarned")}
           </span>
         </div>
-        <label className="quick-type-select">
-          <span className="quick-type-select__label">
-            {t("composer.quickReportTypeLabel")}
-          </span>
-          <select
-            value={quickType}
-            onChange={(event) => selectQuickType(event.target.value)}
-            aria-label={t("composer.quickReportTypesAria")}
+        <div
+          className="quick-type-tabs"
+          role="group"
+          aria-label={t("composer.quickReportTypesAria")}
+        >
+          <button
+            type="button"
+            className={`quick-type-tab ${quickType === "all" ? "is-active" : ""}`}
+            aria-pressed={quickType === "all"}
+            onClick={() => selectQuickType("all")}
           >
-            <option value="all">{t("composer.quickReportAllTypes")}</option>
-            {QUICK_REPORT_TYPES.map((type) => (
-              <option key={type.id} value={type.id}>
-                {t(type.labelKey)}
-              </option>
-            ))}
-          </select>
-        </label>
+            {t("composer.quickReportAllTypes")}
+          </button>
+          {QUICK_REPORT_TYPES.map((type) => (
+            <button
+              key={type.id}
+              type="button"
+              className={`quick-type-tab ${
+                quickType === type.id ? "is-active" : ""
+              }`}
+              aria-pressed={quickType === type.id}
+              onClick={() => selectQuickType(type.id)}
+            >
+              {t(type.labelKey)}
+            </button>
+          ))}
+        </div>
         <p className="quick-report-hint">
           {t("composer.quickReportXpHint")}
         </p>
@@ -251,23 +262,20 @@ export default function Composer({
               : t("composer.xpAlreadyEarned")}
           </span>
         </div>
-        <div className="preset-message-row">
-          {PRESET_MESSAGES.map((preset) => {
-            const message = t(preset.messageKey);
-            return (
-              <button
-                key={preset.id}
-                type="button"
-                className="preset-chip"
-                onClick={() => onPresetMessage(preset.id)}
-                title={message}
-                aria-label={t("composer.presetAria", { message })}
-              >
-                {t(preset.labelKey)}
-              </button>
-            );
-          })}
-        </div>
+        <Combobox
+          className="preset-picker"
+          label={t("composer.presetPickerLabel")}
+          ariaLabel={t("composer.presetPickerAria")}
+          value=""
+          options={PRESET_MESSAGES.map((preset) => ({
+            value: preset.id,
+            label: t(preset.labelKey),
+          }))}
+          onChange={onPresetMessage}
+          resetOnSelect
+          placeholder={t("composer.presetPickerPlaceholder")}
+          emptyLabel={t("common.noResults")}
+        />
       </div>
 
       {freeTextAllowed ? (

@@ -47,7 +47,12 @@ import {
   isSupportedStopTime,
   isSupportedTripLeg,
 } from "../src/lib/fl5.js";
-import { formatRelativeDay, formatTime } from "../src/lib/format.js";
+import {
+  formatDateTimeLocal,
+  formatRelativeDay,
+  formatTime,
+  parseDateTimeLocal,
+} from "../src/lib/format.js";
 import {
   PRESET_MESSAGES,
   getPresetMessage,
@@ -684,6 +689,22 @@ test("orari: ora italiana e giorno relativo", () => {
     formatRelativeDay("2026-12-20T05:42:00.000Z", "en", now),
     "tomorrow",
   );
+});
+
+test("orari: data e ora locale italiana convertita in UTC", () => {
+  assert.equal(
+    formatDateTimeLocal("2026-12-19T05:42:00.000Z"),
+    "2026-12-19T06:42",
+  );
+  assert.equal(
+    parseDateTimeLocal("2026-12-19T06:42"),
+    "2026-12-19T05:42:00.000Z",
+  );
+  assert.equal(
+    parseDateTimeLocal("2026-07-19T06:42"),
+    "2026-07-19T04:42:00.000Z",
+  );
+  assert.equal(parseDateTimeLocal("non valida"), null);
 });
 
 test("XP: valori delle azioni", () => {

@@ -20,6 +20,7 @@
   },
   "common": {
     "back": "Torna indietro",
+    "noResults": "Nessun risultato",
     "close": "Chiudi",
     "cancel": "Annulla",
     "save": "Salva",
@@ -100,10 +101,16 @@
       "departureAria": "Scegli la stazione di partenza",
       "arrivalAria": "Scegli la stazione di arrivo"
     },
-    "line": {
-      "label": "Linea",
-      "all": "Tutte le linee",
-      "aria": "Filtra per linea"
+    "departureTime": {
+      "label": "Data e ora di partenza",
+      "aria": "Data e ora di partenza, ora italiana",
+      "now": "Adesso"
+    },
+    "pagination": {
+      "aria": "Paginazione dei treni",
+      "prev": "Precedenti",
+      "next": "Successivi",
+      "page": "Pagina {{page}}"
     },
     "live": {
       "refresh": "Aggiorna",
@@ -250,7 +257,6 @@
     "conductorHintBody": "sopra a tutti e con qualsiasi punteggio. Accesso capotreno attivo.",
     "quickReportsTitle": "Quick report",
     "quickReportAllTypes": "Tutte",
-    "quickReportTypeLabel": "Tipo",
     "quickReportTypesAria": "Tipo di segnalazione",
     "quickReportActiveTitle": "{{label}}: già attiva per te",
     "quickReportXpHint": "XP solo per la prima azione di ogni tipo in questo thread.",
@@ -262,7 +268,9 @@
     "quickReportAria_other": "{{label}}: {{count}} segnalazioni. Aggiungi la tua segnalazione.",
     "divider": "oppure lascia un commento",
     "presetsTitle": "Messaggi rapidi",
-    "presetAria": "Pubblica: {{message}}",
+    "presetPickerLabel": "Messaggio rapido",
+    "presetPickerAria": "Scegli un messaggio rapido",
+    "presetPickerPlaceholder": "Cerca o scegli un messaggio…",
     "commentLabel": "Il tuo commento",
     "charCount": "{{count}}/{{max}}",
     "placeholderTrain": "Ritardo, binario, affollamento… cosa succede su questo treno?",

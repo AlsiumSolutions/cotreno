@@ -20,6 +20,7 @@
   },
   "common": {
     "back": "Go back",
+    "noResults": "No results",
     "close": "Close",
     "cancel": "Cancel",
     "save": "Save",
@@ -100,10 +101,16 @@
       "departureAria": "Choose the departure station",
       "arrivalAria": "Choose the arrival station"
     },
-    "line": {
-      "label": "Line",
-      "all": "All lines",
-      "aria": "Filter by line"
+    "departureTime": {
+      "label": "Departure date and time",
+      "aria": "Departure date and time, Italian time",
+      "now": "Now"
+    },
+    "pagination": {
+      "aria": "Train pagination",
+      "prev": "Previous",
+      "next": "Next",
+      "page": "Page {{page}}"
     },
     "live": {
       "refresh": "Refresh",
@@ -250,7 +257,6 @@
     "conductorHintBody": "above everyone else and whatever the score. Conductor access active.",
     "quickReportsTitle": "Quick report",
     "quickReportAllTypes": "All",
-    "quickReportTypeLabel": "Type",
     "quickReportTypesAria": "Report type",
     "quickReportActiveTitle": "{{label}}: already active for you",
     "quickReportXpHint": "XP only for the first action of each type in this thread.",
@@ -262,7 +268,9 @@
     "quickReportAria_other": "{{label}}: {{count}} reports. Add your report.",
     "divider": "or leave a comment",
     "presetsTitle": "Quick messages",
-    "presetAria": "Publish: {{message}}",
+    "presetPickerLabel": "Quick message",
+    "presetPickerAria": "Choose a quick message",
+    "presetPickerPlaceholder": "Search or choose a message…",
     "commentLabel": "Your comment",
     "charCount": "{{count}}/{{max}}",
     "placeholderTrain": "Delays, platform, crowding… what's happening on this train?",

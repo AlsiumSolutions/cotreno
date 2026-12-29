@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   CircleAlert,
+  Clock,
   MessageCircle,
   RefreshCw,
   Search,
@@ -24,6 +25,7 @@ import {
   sortTrainsForBoard,
   trainMatchesSearch,
 } from "../lib/thread";
+import Combobox from "./Combobox";
 import Logo from "./Logo";
 import DataCredit from "./DataCredit";
 import TrainCard from "./TrainCard";
@@ -57,17 +59,23 @@ export default function HomeView({
   boardError,
   boardUpdatedAt,
   onRefreshBoard,
+  departureValue,
+  onDepartureChange,
+  onNow,
+  pageNumber,
+  canNext,
+  canPrevious,
+  onNextPage,
+  onPreviousPage,
 }) {
   const { t, i18n } = useTranslation();
   const [query, setQuery] = useState("");
   const [filterId, setFilterId] = useState("all");
-  const [lineFilter, setLineFilter] = useState("all");
   const [arrivalFilter, setArrivalFilter] = useState("all");
 
   useEffect(() => {
     setQuery("");
     setFilterId("all");
-    setLineFilter("all");
     setArrivalFilter("all");
   }, [stationId]);
 
@@ -82,13 +90,31 @@ export default function HomeView({
     arrivalFilter !== "all" && arrivalOptions.includes(arrivalFilter)
       ? arrivalFilter
       : "all";
-  const lineOptions = state.routes ?? [];
+  const stationOptions = useMemo(
+    () =>
+      FL5_STATIONS.map((station) => ({
+        value: station.queryId,
+        label: station.name,
+      })),
+    [],
+  );
+  const arrivalSelectOptions = useMemo(
+    () => [
+      { value: "all", label: t("home.station.anyArrival") },
+      ...arrivalOptions.map((destination) => ({
+        value: destination,
+        label: destination,
+      })),
+    ],
+    [arrivalOptions, t],
+  );
 
   useEffect(() => {
+    if (boardStatus !== "ready") return;
     if (arrivalFilter !== "all" && !arrivalOptions.includes(arrivalFilter)) {
       setArrivalFilter("all");
     }
-  }, [arrivalFilter, arrivalOptions]);
+  }, [arrivalFilter, arrivalOptions, boardStatus]);
 
   const departingCount = state.trains.filter(
     (train) => train.status !== "soppresso",
@@ -101,9 +127,6 @@ export default function HomeView({
     return sortTrainsForBoard(state.trains)
       .filter((train) => filter.match(train, state.favorites))
       .filter(
-        (train) => lineFilter === "all" || train.routeId === lineFilter,
-      )
-      .filter(
         (train) =>
           activeArrivalFilter === "all" ||
           train.to === activeArrivalFilter,
@@ -112,7 +135,6 @@ export default function HomeView({
   }, [
     activeArrivalFilter,
     filterId,
-    lineFilter,
     query,
     state.favorites,
     state.trains,
@@ -120,13 +142,11 @@ export default function HomeView({
 
   const hasFilters =
     filterId !== "all" ||
-    lineFilter !== "all" ||
     activeArrivalFilter !== "all" ||
     query.trim().length > 0;
   const resetFilters = () => {
     setQuery("");
     setFilterId("all");
-    setLineFilter("all");
     setArrivalFilter("all");
   };
 
@@ -269,74 +289,60 @@ export default function HomeView({
         </div>
 
         <div className="board-controls">
-          <label className="station-picker">
+          <Combobox
+            className="station-picker"
+            label={t("home.station.departure")}
+            ariaLabel={t("home.station.departureAria")}
+            value={stationId}
+            options={stationOptions}
+            onChange={onStationChange}
+            emptyLabel={t("common.noResults")}
+          />
+          <Combobox
+            className="station-picker"
+            label={t("home.station.arrival")}
+            ariaLabel={t("home.station.arrivalAria")}
+            value={activeArrivalFilter}
+            options={arrivalSelectOptions}
+            onChange={setArrivalFilter}
+            emptyLabel={t("common.noResults")}
+          />
+          <label className="departure-time">
             <span className="station-picker__label">
-              {t("home.station.departure")}
+              {t("home.departureTime.label")}
             </span>
-            <select
-              value={stationId}
-              onChange={(event) => onStationChange(event.target.value)}
-              aria-label={t("home.station.departureAria")}
-            >
-              {FL5_STATIONS.map((station) => (
-                <option key={station.queryId} value={station.queryId}>
-                  {station.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="station-picker">
-            <span className="station-picker__label">
-              {t("home.station.arrival")}
-            </span>
-            <select
-              value={activeArrivalFilter}
-              onChange={(event) => setArrivalFilter(event.target.value)}
-              aria-label={t("home.station.arrivalAria")}
-            >
-              <option value="all">{t("home.station.anyArrival")}</option>
-              {arrivalOptions.map((destination) => (
-                <option key={destination} value={destination}>
-                  {destination}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="station-picker">
-            <span className="station-picker__label">
-              {t("home.line.label")}
-            </span>
-            <select
-              value={lineFilter}
-              onChange={(event) => setLineFilter(event.target.value)}
-              aria-label={t("home.line.aria")}
-            >
-              <option value="all">{t("home.line.all")}</option>
-              {lineOptions.map((line) => (
-                <option key={line.id} value={line.id}>
-                  {line.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button
-            type="button"
-            className="refresh-button"
-            onClick={onRefreshBoard}
-            disabled={boardStatus === "loading" || boardStatus === "refreshing"}
-          >
-            <RefreshCw
-              size={15}
-              className={
-                boardStatus === "refreshing" ||
-                boardStatus === "loading"
-                  ? "refresh-icon is-spinning"
-                  : "refresh-icon"
-              }
-              aria-hidden="true"
+            <input
+              type="datetime-local"
+              value={departureValue}
+              onChange={(event) => onDepartureChange(event.target.value)}
+              aria-label={t("home.departureTime.aria")}
+              step="60"
             />
-            {t("home.live.refresh")}
-          </button>
+          </label>
+          <div className="board-controls__actions">
+            <button type="button" className="refresh-button" onClick={onNow}>
+              <Clock size={15} aria-hidden="true" />
+              {t("home.departureTime.now")}
+            </button>
+            <button
+              type="button"
+              className="refresh-button"
+              onClick={onRefreshBoard}
+              disabled={boardStatus === "loading" || boardStatus === "refreshing"}
+            >
+              <RefreshCw
+                size={15}
+                className={
+                  boardStatus === "refreshing" ||
+                  boardStatus === "loading"
+                    ? "refresh-icon is-spinning"
+                    : "refresh-icon"
+                }
+                aria-hidden="true"
+              />
+              {t("home.live.refresh")}
+            </button>
+          </div>
         </div>
         <div
           className="board-status"
@@ -419,6 +425,34 @@ export default function HomeView({
               </button>
             ))}
           </div>
+
+          {(pageNumber > 1 || canNext) && (
+            <div
+              className="board-pagination"
+              role="group"
+              aria-label={t("home.pagination.aria")}
+            >
+              <button
+                type="button"
+                className="board-pagination__btn"
+                onClick={onPreviousPage}
+                disabled={!canPrevious}
+              >
+                {t("home.pagination.prev")}
+              </button>
+              <span className="board-pagination__current">
+                {t("home.pagination.page", { page: pageNumber })}
+              </span>
+              <button
+                type="button"
+                className="board-pagination__btn"
+                onClick={onNextPage}
+                disabled={!canNext}
+              >
+                {t("home.pagination.next")}
+              </button>
+            </div>
+          )}
 
           {showStaleWarning && (
             <div className="live-warning" role="status">

@@ -50,6 +50,87 @@ function relativeFormatterFor(locale) {
   );
 }
 
+function dateTimeLocalFormatter() {
+  return cachedFormatter(
+    "datetime-local",
+    () =>
+      new Intl.DateTimeFormat("en-CA", {
+        timeZone: TRAIN_TIME_ZONE,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23",
+      }),
+  );
+}
+
+function timeZoneOffsetMs(date) {
+  const formatter = cachedFormatter(
+    "timezone-offset",
+    () =>
+      new Intl.DateTimeFormat("en-US", {
+        timeZone: TRAIN_TIME_ZONE,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hourCycle: "h23",
+      }),
+  );
+  const parts = Object.fromEntries(
+    formatter.formatToParts(date).map((part) => [part.type, part.value]),
+  );
+  const asUtc = Date.UTC(
+    Number(parts.year),
+    Number(parts.month) - 1,
+    Number(parts.day),
+    Number(parts.hour),
+    Number(parts.minute),
+    Number(parts.second),
+  );
+  return asUtc - date.getTime();
+}
+
+/** Valore per <input type="datetime-local"> in ora italiana. */
+export function formatDateTimeLocal(value = Date.now()) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const parts = Object.fromEntries(
+    dateTimeLocalFormatter()
+      .formatToParts(date)
+      .map((part) => [part.type, part.value]),
+  );
+  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
+}
+
+/** Converte un valore datetime-local (ora italiana) in ISO UTC. */
+export function parseDateTimeLocal(value) {
+  if (typeof value !== "string") return null;
+  const match = value.match(
+    /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?/,
+  );
+  if (!match) return null;
+  const [, year, month, day, hour, minute] = match;
+  const wallClock = Date.UTC(
+    Number(year),
+    Number(month) - 1,
+    Number(day),
+    Number(hour),
+    Number(minute),
+  );
+  if (!Number.isFinite(wallClock)) return null;
+
+  let offset = timeZoneOffsetMs(new Date(wallClock));
+  let utc = wallClock - offset;
+  offset = timeZoneOffsetMs(new Date(utc));
+  utc = wallClock - offset;
+  return new Date(utc).toISOString();
+}
+
 export function formatTime(value, language = "it") {
   if (value === null || value === undefined || value === "") return "--:--";
   const date = new Date(value);

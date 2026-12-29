@@ -283,11 +283,17 @@ function normalizeBoardEntry(stopTime, station) {
  * regionali supportate (FL5 e regionali Roma–Pisa/Roma–Grosseto), ordinate
  * per partenza.
  */
-export async function fetchFl5Board(stationId, { signal, limit = 16 } = {}) {
+export async function fetchFl5Board(
+  stationId,
+  { signal, limit = 16, time = null } = {},
+) {
   const station = getFl5Station(stationId) ?? getFl5Station(DEFAULT_STATION_ID);
   const url = new URL(`${API_BASE}/stoptimes`);
   url.searchParams.set("stopId", station.queryId);
   url.searchParams.set("n", "100");
+  if (time) {
+    url.searchParams.set("time", new Date(time).toISOString());
+  }
 
   const response = await fetch(url, {
     signal,

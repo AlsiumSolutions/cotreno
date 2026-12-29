@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RefreshCw } from "lucide-react";
 import { CONDUCTOR_CODE } from "./lib/config";
+import { formatDateTimeLocal, parseDateTimeLocal } from "./lib/format";
 import {
   DEFAULT_STATION_ID,
   fetchFl5Board,
@@ -399,10 +400,14 @@ export default function App() {
   const [infoOpen, setInfoOpen] = useState(false);
   const [stationId, setStationId] = useState(readStationId);
   const [refreshTick, setRefreshTick] = useState(0);
+  const [pageStarts, setPageStarts] = useState([null]);
+  const [pageIndex, setPageIndex] = useState(0);
   const [board, setBoard] = useState({
     stationId: readStationId(),
+    pageStart: null,
     status: "loading",
     entries: [],
+    nextStart: null,
     error: null,
     updatedAt: null,
   });
@@ -410,6 +415,8 @@ export default function App() {
     id: null,
     status: "idle",
   });
+  const anchorStart = pageStarts[0] ?? null;
+  const currentStart = pageStarts[pageIndex] ?? null;
   const toastTimer = useRef(null);
   const stateRef = useRef(state);
   const levelInfo = useMemo(
@@ -466,7 +473,7 @@ export default function App() {
     const controller = new AbortController();
 
     setBoard((previous) =>
-      previous.stationId === stationId
+      previous.stationId === stationId && previous.pageStart === currentStart
         ? {
             ...previous,
             status: previous.entries.length > 0 ? "refreshing" : "loading",
@@ -474,8 +481,10 @@ export default function App() {
           }
         : {
             stationId,
+            pageStart: currentStart,
             status: "loading",
             entries: [],
+            nextStart: null,
             error: null,
             updatedAt: null,
           },
@@ -485,8 +494,18 @@ export default function App() {
       try {
         const entries = await fetchFl5Board(stationId, {
           signal: controller.signal,
+          time: currentStart,
         });
         if (!active) return;
+        const lastEntry = entries[entries.length - 1];
+        const lastDeparture =
+          lastEntry?.departure ?? lastEntry?.scheduledDeparture ?? null;
+        const lastDepartureTime = lastDeparture
+          ? new Date(lastDeparture).getTime()
+          : Number.NaN;
+        const nextStart = Number.isFinite(lastDepartureTime)
+          ? new Date(lastDepartureTime + 1_000).toISOString()
+          : null;
         const incoming = await resolveBoardTrains(
           entries,
           stateRef.current.trains,
@@ -496,8 +515,10 @@ export default function App() {
         setState((previous) => mergeLiveTrains(previous, incoming));
         setBoard({
           stationId,
+          pageStart: currentStart,
           status: "ready",
           entries,
+          nextStart,
           error:
             entries.length > 0 && incoming.length === 0
               ? "trip-details-unavailable"
@@ -508,7 +529,11 @@ export default function App() {
         if (error?.name === "AbortError") return;
         if (!active) return;
         setBoard((previous) => {
-          if (previous.stationId === stationId && previous.entries.length > 0) {
+          if (
+            previous.stationId === stationId &&
+            previous.pageStart === currentStart &&
+            previous.entries.length > 0
+          ) {
             return {
               ...previous,
               status: "ready",
@@ -517,8 +542,10 @@ export default function App() {
           }
           return {
             stationId,
+            pageStart: currentStart,
             status: "error",
             entries: [],
+            nextStart: null,
             error: error?.message || "load-error",
             updatedAt: null,
           };
@@ -530,7 +557,7 @@ export default function App() {
       active = false;
       controller.abort();
     };
-  }, [stationId, refreshTick]);
+  }, [currentStart, refreshTick, stationId]);
 
   useEffect(() => {
     if (route.name !== "home") return undefined;
@@ -1040,20 +1067,62 @@ export default function App() {
         return;
       }
       setStationId(station.queryId);
+      setPageStarts([anchorStart]);
+      setPageIndex(0);
       setBoard({
         stationId: station.queryId,
+        pageStart: anchorStart,
         status: "loading",
         entries: [],
+        nextStart: null,
         error: null,
         updatedAt: null,
       });
     },
-    [stationId],
+    [anchorStart, stationId],
   );
 
   const handleRefreshBoard = useCallback(() => {
     setRefreshTick((value) => value + 1);
   }, []);
+
+  const handleDepartureTimeChange = useCallback((value) => {
+    if (!value) {
+      setPageStarts([null]);
+      setPageIndex(0);
+      return;
+    }
+    const iso = parseDateTimeLocal(value);
+    if (!iso) return;
+    setPageStarts([iso]);
+    setPageIndex(0);
+  }, []);
+
+  const handleNow = useCallback(() => {
+    setPageStarts([null]);
+    setPageIndex(0);
+  }, []);
+
+  const handleNextPage = useCallback(() => {
+    if (!board.nextStart || board.status !== "ready") return;
+    const nextStart = board.nextStart;
+    setPageStarts((previous) => [
+      ...previous.slice(0, pageIndex + 1),
+      nextStart,
+    ]);
+    setPageIndex((index) => index + 1);
+  }, [board.nextStart, board.status, pageIndex]);
+
+  const handlePreviousPage = useCallback(() => {
+    if (
+      pageIndex <= 0 ||
+      board.status === "loading" ||
+      board.status === "refreshing"
+    ) {
+      return;
+    }
+    setPageIndex((index) => Math.max(0, index - 1));
+  }, [board.status, pageIndex]);
 
   const openInfo = useCallback(() => setInfoOpen(true), []);
   const closeInfo = useCallback(() => setInfoOpen(false), []);
@@ -1153,6 +1222,18 @@ export default function App() {
         boardError={board.error}
         boardUpdatedAt={board.updatedAt}
         onRefreshBoard={handleRefreshBoard}
+        departureValue={formatDateTimeLocal(anchorStart ?? Date.now())}
+        onDepartureChange={handleDepartureTimeChange}
+        onNow={handleNow}
+        pageNumber={pageIndex + 1}
+        canNext={board.status === "ready" && Boolean(board.nextStart)}
+        canPrevious={
+          board.status !== "loading" &&
+          board.status !== "refreshing" &&
+          pageIndex > 0
+        }
+        onNextPage={handleNextPage}
+        onPreviousPage={handlePreviousPage}
       />
     );
   }
