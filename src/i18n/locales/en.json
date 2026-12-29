@@ -180,7 +180,6 @@
   },
   "quickReports": {
     "seats": "Free seats",
-    "good_ride": "Comfortable ride",
     "crowded": "Crowded",
     "very_crowded": "Very crowded",
     "standing": "Standing room only",
@@ -224,7 +223,7 @@
     },
     "seatsAvailable": {
       "label": "Seats available",
-      "message": "There are free seats, a comfortable ride."
+      "message": "There are free seats."
     },
     "clearAnnouncements": {
       "label": "Clear announcements",

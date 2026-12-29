@@ -16,13 +16,6 @@ export const QUICK_REPORTS = [
     icon: "seat",
   },
   {
-    id: "good_ride",
-    type: "crowding",
-    labelKey: "quickReports.good_ride",
-    tone: "blue",
-    icon: "seat",
-  },
-  {
     id: "crowded",
     type: "crowding",
     labelKey: "quickReports.crowded",

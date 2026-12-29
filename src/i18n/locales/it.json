@@ -180,7 +180,6 @@
   },
   "quickReports": {
     "seats": "Posti liberi",
-    "good_ride": "Si viaggia bene",
     "crowded": "Affollato",
     "very_crowded": "Molto affollato",
     "standing": "Si viaggia in piedi",
@@ -224,7 +223,7 @@
     },
     "seatsAvailable": {
       "label": "Posti liberi",
-      "message": "Ci sono posti liberi, si viaggia bene."
+      "message": "Ci sono posti liberi."
     },
     "clearAnnouncements": {
       "label": "Annunci chiari",

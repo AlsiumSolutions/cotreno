@@ -1,4 +1,4 @@
-import { getLevelInfo } from "./levels.js";
+import { FREE_TEXT_MIN_LEVEL, getLevelInfo } from "./levels.js";
 import {
   getQuickReport,
   isReportActive,
@@ -9,8 +9,10 @@ import { FL5_ROUTE, RAIL_LINES, getRailLineForNames } from "./fl5.js";
 export const STATE_VERSION = 4;
 export const STATE_KEY = "cotreno:v4";
 const LEGACY_STATE_KEY = "cotreno:v3";
+export const SEED_CONTENT_VERSION = 2;
 export const DEFAULT_PROFILE_NAME = "Marta Ricci";
-export const INITIAL_PROFILE_XP = 186;
+/** Profilo demo: livello 3, a 9 XP dal livello 4. */
+export const INITIAL_PROFILE_XP = 441;
 
 export const SAMPLE_USERS = [
   { id: "seed-m-ferri", name: "M. Ferri", level: 8, isConductor: true },
@@ -33,6 +35,24 @@ export const SAMPLE_USERS = [
   { id: "seed-elena-c", name: "Elena C.", level: 3 },
   { id: "seed-davide-l", name: "Davide L.", level: 2 },
   { id: "seed-chiara-v", name: "Chiara V.", level: 4 },
+  { id: "seed-s-moretti", name: "S. Moretti", level: 6, isConductor: true },
+  { id: "seed-c-greco", name: "C. Greco", level: 7, isConductor: true },
+  { id: "seed-a-rinaldi", name: "A. Rinaldi", level: 6, isConductor: true },
+  { id: "seed-d-esposito", name: "D. Esposito", level: 5, isConductor: true },
+  { id: "seed-m-gallo", name: "M. Gallo", level: 2 },
+  { id: "seed-e-rizzo", name: "E. Rizzo", level: 3 },
+  { id: "seed-a-haddad", name: "A. Haddad", level: 2 },
+  { id: "seed-l-chen", name: "L. Chen", level: 3 },
+  { id: "seed-k-okafor", name: "K. Okafor", level: 2 },
+  { id: "seed-p-singh", name: "P. Singh", level: 3 },
+  { id: "seed-g-esposito", name: "G. Esposito", level: 5 },
+  { id: "seed-i-romano", name: "I. Romano", level: 4 },
+  { id: "seed-n-vitale", name: "N. Vitale", level: 5 },
+  { id: "seed-p-lombardi", name: "P. Lombardi", level: 4 },
+  { id: "seed-s-marchetti", name: "S. Marchetti", level: 5 },
+  { id: "seed-t-ferrara", name: "T. Ferrara", level: 4 },
+  { id: "seed-v-pellegrini", name: "V. Pellegrini", level: 5 },
+  { id: "seed-z-caruso", name: "Z. Caruso", level: 4 },
 ];
 
 const CONDUCTORS = SAMPLE_USERS.filter((user) => user.isConductor);
@@ -41,7 +61,7 @@ const SAMPLE_USER_IDS = new Set(SAMPLE_USERS.map((user) => user.id));
 
 const NORMAL_COMMENTS = [
   "C'è molta gente in banchina, conviene arrivare con un po' di anticipo.",
-  "Si viaggia bene, ci sono posti liberi.",
+  "Ci sono posti liberi e la carrozza è tranquilla.",
   "Aria condizionata un po' forte, meglio portare una giacca.",
   "Treno quasi vuoto, ottimo.",
   "In carrozza 3 c'è molto caldo, spostatevi se potete.",
@@ -49,7 +69,7 @@ const NORMAL_COMMENTS = [
   "Tutto regolare, si parte.",
   "Controllate il binario, a volte cambia all'ultimo.",
   "C'è un po' di confusione in stazione ma il treno è confermato.",
-  "Confermo, oggi il treno viaggia bene.",
+  "Confermo, oggi il treno è puntuale.",
   "Poco affollamento, si trova posto facilmente.",
   "Le porte si aprono solo sul lato giusto, fate attenzione.",
 ];
@@ -70,8 +90,71 @@ const CANCELLED_COMMENTS = [
 const OWN_COMMENTS = [
   "Sono in banchina, il treno è confermato.",
   "Tutto regolare, attendo la partenza.",
-  "Si viaggia bene, ci sono posti a sedere.",
+  "C'è posto a sedere e il treno è tranquillo.",
 ];
+
+const OWN_COMMENT_UPVOTES = 23;
+
+// Testi dei messaggi rapidi (stessi del dropdown dei preset).
+// I profili sotto il livello 4 possono usare solo questi contenuti.
+const PRESET_COMMENTS_NORMAL = [
+  "Tutto regolare, nessun ritardo.",
+  "Ci sono posti liberi.",
+  "C'è molto affollamento.",
+  "C'è molta gente, si viaggia in piedi.",
+  "Gli annunci in stazione sono chiari.",
+  "Non ci sono annunci in stazione.",
+  "Il binario è confermato.",
+  "Attenzione: binario cambiato.",
+  "I bagni a bordo funzionano.",
+  "I bagni a bordo non funzionano.",
+  "L'aria condizionata è accesa.",
+  "L'aria condizionata non funziona.",
+];
+
+const PRESET_COMMENTS_DELAYED = [
+  "Confermo il ritardo segnalato.",
+  "Il treno è in ritardo.",
+  "C'è molto affollamento.",
+  "C'è molta gente, si viaggia in piedi.",
+  "Gli annunci in stazione sono chiari.",
+  "Non ci sono annunci in stazione.",
+  "Il binario è confermato.",
+  "Attenzione: binario cambiato.",
+  "I bagni a bordo funzionano.",
+  "I bagni a bordo non funzionano.",
+];
+
+const PRESET_COMMENTS_CANCELLED = [
+  "Il treno è stato soppresso.",
+  "Non ci sono annunci in stazione.",
+  "Gli annunci in stazione sono chiari.",
+  "Il binario è confermato.",
+];
+
+function presetPoolForTrain(train) {
+  if (train?.status === "soppresso") return PRESET_COMMENTS_CANCELLED;
+  if ((Number(train?.delayMin) || 0) > 0) return PRESET_COMMENTS_DELAYED;
+  return PRESET_COMMENTS_NORMAL;
+}
+
+function presetPoolForRoute() {
+  return PRESET_COMMENTS_NORMAL;
+}
+
+function commentContentForUser(user, freePool, presetPool, seed, offset) {
+  const pool =
+    Number(user?.level) >= FREE_TEXT_MIN_LEVEL ? freePool : presetPool;
+  return pick(pool, seed, offset);
+}
+
+function ownCommentContent(train, level, seed, offset = 0) {
+  const pool =
+    Number(level) >= FREE_TEXT_MIN_LEVEL
+      ? OWN_COMMENTS
+      : presetPoolForTrain(train);
+  return pick(pool, seed, offset);
+}
 
 function stableHash(value) {
   let hash = 0;
@@ -179,6 +262,7 @@ function seedTrainContent(train) {
   const now = Date.now();
   const conductor = pick(CONDUCTORS, seed);
   const passengers = pickDistinct(PASSENGERS, seed, 3);
+  const presetPool = presetPoolForTrain(train);
   const comments = [];
   const reports = [];
 
@@ -192,6 +276,9 @@ function seedTrainContent(train) {
     conductorText = `Siamo in partenza con circa ${train.delayMin} minuti di ritardo. Vi aggiorno durante il viaggio.`;
   } else if (train.status === "arrivato") {
     conductorText = "Corsa conclusa, viaggio regolare.";
+  }
+  if (conductor.level < FREE_TEXT_MIN_LEVEL) {
+    conductorText = pick(presetPool, seed, 1);
   }
 
   comments.push(
@@ -223,7 +310,13 @@ function seedTrainContent(train) {
         authorId: passenger.id,
         authorName: passenger.name,
         authorLevel: passenger.level,
-        content: pick(pool, seed, index + 2),
+        content: commentContentForUser(
+          passenger,
+          pool,
+          presetPool,
+          seed,
+          index + 2,
+        ),
         createdAt: minutesAgo(3 + ((seed + index * 11) % 35), now),
         upvotes: (seed + index * 3) % 9,
         downvotes: (seed + index) % 7 === 0 ? 1 : 0,
@@ -357,6 +450,19 @@ function seedRouteContent(line = FL5_ROUTE) {
   const now = Date.now();
   const conductor = pick(CONDUCTORS, seed + 5);
   const passengers = pickDistinct(PASSENGERS, seed + 9, 2);
+  const presetPool = presetPoolForRoute();
+  const conductorContent =
+    conductor.level < FREE_TEXT_MIN_LEVEL
+      ? pick(presetPool, seed, 1)
+      : `Circolazione regolare sulla linea ${line.label}. Seguite i display in stazione per eventuali aggiornamenti.`;
+  const firstPassengerContent =
+    passengers[0].level < FREE_TEXT_MIN_LEVEL
+      ? pick(presetPool, seed, 2)
+      : `Oggi la linea ${line.label} è abbastanza puntuale.`;
+  const secondPassengerContent =
+    passengers[1].level < FREE_TEXT_MIN_LEVEL
+      ? pick(presetPool, seed, 3)
+      : "Ricordatevi che in alcuni orari i treni sono più affollati.";
   const comments = [
     makeComment({
       id: `${line.id}-route-seed-c0`,
@@ -365,8 +471,7 @@ function seedRouteContent(line = FL5_ROUTE) {
       authorLevel: conductor.level,
       isConductor: true,
       scope: "route",
-      content:
-        `Circolazione regolare sulla linea ${line.label}. Seguite i display in stazione per eventuali aggiornamenti.`,
+      content: conductorContent,
       createdAt: minutesAgo(9, now),
       upvotes: 13,
       downvotes: 1,
@@ -377,8 +482,7 @@ function seedRouteContent(line = FL5_ROUTE) {
       authorName: passengers[0].name,
       authorLevel: passengers[0].level,
       scope: "route",
-      content:
-        `Oggi la linea ${line.label} è abbastanza puntuale.`,
+      content: firstPassengerContent,
       createdAt: minutesAgo(14, now),
       upvotes: 6,
     }),
@@ -388,8 +492,7 @@ function seedRouteContent(line = FL5_ROUTE) {
       authorName: passengers[1].name,
       authorLevel: passengers[1].level,
       scope: "route",
-      content:
-        "Ricordatevi che in alcuni orari i treni sono più affollati.",
+      content: secondPassengerContent,
       createdAt: minutesAgo(21, now),
       upvotes: 4,
     }),
@@ -435,6 +538,96 @@ function seedRouteContent(line = FL5_ROUTE) {
         createdAt: minutesAgo(6, now),
       }),
     ],
+  };
+}
+
+function mergeSampleComments(existingComments, generatedComments) {
+  const oldById = new Map(
+    existingComments
+      .filter((comment) => SAMPLE_USER_IDS.has(comment.authorId))
+      .map((comment) => [comment.id, comment]),
+  );
+  const preserved = existingComments.filter(
+    (comment) => !SAMPLE_USER_IDS.has(comment.authorId),
+  );
+  const generated = generatedComments.map((comment) => {
+    const old = oldById.get(comment.id);
+    if (!old) return comment;
+    return {
+      ...comment,
+      upvotes: old.upvotes,
+      downvotes: old.downvotes,
+      userVote: old.userVote,
+      spamReports: old.spamReports,
+    };
+  });
+  return [...preserved, ...generated];
+}
+
+function mergeSampleReports(existingReports, generatedReports) {
+  const preserved = existingReports.filter(
+    (report) => !SAMPLE_USER_IDS.has(report.authorId),
+  );
+  return [...preserved, ...generatedReports];
+}
+
+/**
+ * Aggiorna una sola volta i contenuti demo di community già salvati,
+ * preservando commenti e segnalazioni del profilo locale.
+ */
+function refreshSampleCommunity(state) {
+  if (state.seed?.contentVersion === SEED_CONTENT_VERSION) return state;
+
+  const nextXp = Math.max(
+    Number(state.profile?.xp) || 0,
+    INITIAL_PROFILE_XP,
+  );
+  const ownLevel = getLevelInfo(nextXp).level;
+  const trains = state.trains.map((train) => {
+    if (!train.seeded) return train;
+    const seed = seedTrainContent(train);
+    const comments = mergeSampleComments(train.comments, seed.comments).map(
+      (comment) => {
+        if (comment.authorId !== "me" || comment.id !== `${train.id}-me-c1`) {
+          return comment;
+        }
+        return {
+          ...comment,
+          authorLevel: ownLevel,
+          content: ownCommentContent(train, ownLevel, stableHash(train.id)),
+          upvotes: OWN_COMMENT_UPVOTES,
+        };
+      },
+    );
+    return {
+      ...train,
+      comments,
+      reports: mergeSampleReports(train.reports, seed.reports),
+    };
+  });
+
+  const routeComments = {};
+  const routeReports = {};
+  for (const line of RAIL_LINES) {
+    const seed = seedRouteContent(line);
+    routeComments[line.id] = mergeSampleComments(
+      state.routeComments?.[line.id] ?? [],
+      seed.comments,
+    );
+    routeReports[line.id] = mergeSampleReports(
+      state.routeReports?.[line.id] ?? [],
+      seed.reports,
+    );
+  }
+
+  return {
+    ...state,
+    profile: { ...state.profile, xp: nextXp },
+    trains,
+    users: SAMPLE_USERS,
+    routeComments,
+    routeReports,
+    seed: { ...state.seed, contentVersion: SEED_CONTENT_VERSION },
   };
 }
 
@@ -491,7 +684,11 @@ export function createInitialState({ profileName } = {}) {
     routeReports: {},
     trains: [],
     users: SAMPLE_USERS,
-    seed: { own: false, route: false },
+    seed: {
+      own: false,
+      route: false,
+      contentVersion: SEED_CONTENT_VERSION,
+    },
   });
 }
 
@@ -600,7 +797,7 @@ function repairState(state) {
     ? state.favorites.filter((id) => typeof id === "string")
     : [];
 
-  return ensureRoutes({
+  const repaired = ensureRoutes({
     version: STATE_VERSION,
     profile: {
       name:
@@ -621,8 +818,10 @@ function repairState(state) {
     seed: {
       own: Boolean(state.seed?.own),
       route: Boolean(state.seed?.route),
+      contentVersion: Number(state.seed?.contentVersion) || 0,
     },
   });
+  return refreshSampleCommunity(repaired);
 }
 
 export function loadState() {
@@ -692,9 +891,14 @@ function seedOwnContent(state) {
       authorId: "me",
       authorName: null,
       authorLevel: ownLevel,
-      content: pick(OWN_COMMENTS, stableHash(train.id), index),
+      content: ownCommentContent(
+        train,
+        ownLevel,
+        stableHash(train.id),
+        index,
+      ),
       createdAt: minutesAgo(2 + index * 3, now),
-      upvotes: 6,
+      upvotes: OWN_COMMENT_UPVOTES,
     });
     const report = makeReport({
       id: ownReportId,

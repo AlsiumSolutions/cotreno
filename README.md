@@ -36,7 +36,7 @@ condividere quick report e aggiornamenti, guadagnare XP e crescere di livello.
 - **Orari sempre in ora italiana**: anche se il dispositivo è in un altro fuso,
   le partenze e gli arrivi restano quelli italiani. Il giorno relativo appare
   per le corse oltre la mezzanotte e il countdown usa ore e minuti.
-- **Quick report per tipo, scorrevoli**: 17 azioni in 5 tipi
+- **Quick report per tipo, scorrevoli**: 16 azioni in 5 tipi
   (*Affollamento*, *Puntualità*, *Binario*, *Annunci*, *Servizi essenziali*),
   con etichette, icone e contatori. Il tipo si sceglie con schede e
   le azioni restano pulsanti scorrevoli, senza pagine. Il ritardo è un unico
@@ -53,8 +53,10 @@ condividere quick report e aggiornamenti, guadagnare XP e crescere di livello.
 - **Profili pubblici**: da ogni commento apri il profilo dell'autore. Il
   profilo mostra livello, statistiche e le ultime segnalazioni, comprese quelle
   sostituite.
-- **Community di esempio**: 20 utenti di esempio (di cui 2 capotreno) con
-  commenti e quick report collegati ai treni reali delle linee coperte.
+- **Community di esempio**: 38 utenti di esempio (di cui 6 capotreno) con
+  commenti e quick report collegati ai treni reali delle linee coperte. I
+  profili di esempio sotto il livello 4 usano solo messaggi rapidi
+  preimpostati.
 - **Voti e cronologia**: upvote e downvote sono reversibili. I messaggi del
   thread restano in ordine di invio, dal più vecchio al più recente; ruolo,
   punteggio e livello non cambiano l'ordine.
@@ -63,7 +65,7 @@ condividere quick report e aggiornamenti, guadagnare XP e crescere di livello.
   profilo.
 - **Profilo, XP e livelli**: commenti, quick report e upvote fanno crescere il
   livello e sbloccano nuovi titoli. Il profilo mostra anche upvote ricevuti e
-  dati.
+  dati. Il profilo demo iniziale è al livello 3, a 9 XP dal livello 4.
 - **Commenti progressivi**: prima del livello 4 si pubblicano solo quick report
   e messaggi rapidi preimpostati (15). Dal livello 4 si sbloccano i commenti
   liberi. I capotreno autenticati possono scrivere subito.
@@ -225,7 +227,7 @@ src/
   lib/
     fl5.js                 # stazioni, API Transitous e normalizzazione corse regionali
     seed.js                # community di esempio collegata ai treni reali
-    quickReports.js        # 17 azioni in 5 tipi, conteggi e sostituzione
+    quickReports.js        # 16 azioni in 5 tipi, conteggi e sostituzione
     presetMessages.js      # messaggi rapidi per i livelli bassi
     levels.js              # XP, soglie e titoli dei livelli
     moderation.js          # rilevamento linguaggio non consentito

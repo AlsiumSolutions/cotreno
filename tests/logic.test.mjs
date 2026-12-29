@@ -10,7 +10,14 @@ import {
   statusKey,
   trainWithDestination,
 } from "../src/lib/thread.js";
-import { createInitialState, mergeLiveTrains } from "../src/lib/seed.js";
+import {
+  SEED_CONTENT_VERSION,
+  SAMPLE_USERS,
+  STATE_KEY,
+  createInitialState,
+  loadState,
+  mergeLiveTrains,
+} from "../src/lib/seed.js";
 import {
   FREE_TEXT_MIN_LEVEL,
   LEVEL_TITLE_KEYS,
@@ -445,10 +452,10 @@ test("arrivi: conserva arrivo e partenza reali delle fermate intermedie", () => 
   assert.equal(train.stops[1].departure, "2026-12-19T06:30:00.000Z");
 });
 
-test("quick report: 17 opzioni in 5 tipi, ritardo generico e sostituzione", () => {
+test("quick report: 16 opzioni in 5 tipi, ritardo generico e sostituzione", () => {
   assert.equal(QUICK_REPORT_TYPES.length, 5);
-  assert.equal(QUICK_REPORTS.length, 17);
-  assert.equal(new Set(QUICK_REPORTS.map((report) => report.id)).size, 17);
+  assert.equal(QUICK_REPORTS.length, 16);
+  assert.equal(new Set(QUICK_REPORTS.map((report) => report.id)).size, 16);
   assert.deepEqual(
     new Set(QUICK_REPORT_TYPES.map((type) => type.id)),
     new Set(["crowding", "punctuality", "platform", "announcements", "services"]),
@@ -465,6 +472,7 @@ test("quick report: 17 opzioni in 5 tipi, ritardo generico e sostituzione", () =
   assert.equal(getQuickReport("delay").type, "punctuality");
   assert.equal(getQuickReportType("delay").id, "punctuality");
   assert.equal(getQuickReportType("toilet_ok").id, "services");
+  assert.equal(getQuickReport("good_ride"), null);
   assert.equal(getQuickReport("delay_10"), null);
   assert.equal(getQuickReport("rain"), null);
   assert.equal(getQuickReport("wifi_ok"), null);
@@ -594,11 +602,12 @@ test("community FL5: seed iniziale, statistiche e report sostituiti", () => {
   assert.equal(state.seed.own, true);
   assert.equal(stats.textComments, 3);
   assert.equal(stats.quickReports, 3);
-  assert.equal(stats.upvotesReceived, 18);
+  assert.equal(stats.upvotesReceived, 69);
   assert.equal(stats.upvotesGiven, 3);
-  assert.equal(state.profile.xp, 186);
-  assert.equal(calculateXpFromContributions(stats), 186);
-  assert.equal(levelForXp(state.profile.xp), 2);
+  assert.equal(state.profile.xp, 441);
+  assert.equal(calculateXpFromContributions(stats), 441);
+  assert.equal(levelForXp(state.profile.xp), 3);
+  assert.equal(getLevelInfo(state.profile.xp).xpToNextLevel, 9);
   assert.equal(state.profile.rewardedUpvotes.length, 3);
 
   assert.ok(comments.some((comment) => comment.isConductor));
@@ -683,6 +692,45 @@ test("community FL5: contenuti di esempio puliti e report validi", () => {
   }
 });
 
+test("community FL5: sotto il livello 4 si usano solo messaggi preimpostati", () => {
+  const state = makeLiveState();
+  const presetMessages = new Set(
+    Object.values(locales.it.presets).map((preset) => preset.message),
+  );
+  const lowLevelComments = getAllComments(state).filter(
+    (comment) => comment.authorLevel < FREE_TEXT_MIN_LEVEL,
+  );
+
+  assert.ok(lowLevelComments.length > 0);
+  assert.ok(
+    lowLevelComments.some((comment) => comment.authorId !== "me"),
+  );
+  for (const comment of lowLevelComments) {
+    assert.ok(
+      presetMessages.has(comment.content),
+      `commento non preimpostato per ${comment.authorId}: ${comment.content}`,
+    );
+  }
+});
+
+test("community FL5: utenti e capotreni sono più diversificati", () => {
+  assert.ok(SAMPLE_USERS.length >= 30);
+  assert.ok(SAMPLE_USERS.some((user) => user.level < FREE_TEXT_MIN_LEVEL));
+  assert.ok(SAMPLE_USERS.some((user) => user.level >= FREE_TEXT_MIN_LEVEL));
+  assert.ok(SAMPLE_USERS.filter((user) => user.isConductor).length >= 6);
+
+  const state = makeLiveState();
+  const comments = getAllComments(state);
+  const conductors = new Set(
+    comments
+      .filter((comment) => comment.isConductor)
+      .map((comment) => comment.authorId),
+  );
+  const authors = new Set(comments.map((comment) => comment.authorId));
+  assert.ok(conductors.size >= 4);
+  assert.ok(authors.size >= 10);
+});
+
 test("community FL5: il merge non duplica contenuti e aggiorna i dati live", () => {
   const state = makeLiveState();
   const beforeComments = getAllComments(state).length;
@@ -701,6 +749,90 @@ test("community FL5: il merge non duplica contenuti e aggiorna i dati live", () 
   assert.ok(extended.trains.at(-1).comments.length > 0);
   assert.ok(extended.trains.at(-1).reports.length > 0);
   assert.equal(getProfileStats(extended).textComments, 3);
+});
+
+test("community: la migrazione aggiorna i dati demo senza perdere il profilo", () => {
+  const state = makeLiveState();
+  const favorite = state.trains[0].id;
+  state.profile.name = "Profilo QA";
+  state.profile.xp = 186;
+  state.favorites = [favorite];
+  state.users = state.users.slice(0, 20);
+  state.seed.contentVersion = 0;
+
+  const ownComment = state.trains
+    .flatMap((train) => train.comments)
+    .find(
+      (comment) =>
+        comment.authorId === "me" && comment.id.endsWith("-me-c1"),
+    );
+  ownComment.content = "Si viaggia bene, ci sono posti a sedere.";
+  ownComment.upvotes = 6;
+
+  const lowLevelComment = state.trains
+    .flatMap((train) => train.comments)
+    .find(
+      (comment) =>
+        comment.authorId !== "me" &&
+        comment.authorLevel < FREE_TEXT_MIN_LEVEL,
+    );
+  lowLevelComment.content = "Testo libero non valido";
+
+  state.trains[0].comments.push({
+    id: "qa-user-comment",
+    authorId: "me",
+    authorName: null,
+    authorLevel: 3,
+    isConductor: false,
+    scope: "train",
+    content: "Mio commento personale",
+    createdAt: new Date().toISOString(),
+    upvotes: 0,
+    downvotes: 0,
+    userVote: 0,
+    spamReports: 0,
+  });
+
+  const previousStorage = globalThis.localStorage;
+  globalThis.localStorage = {
+    getItem: (key) => (key === STATE_KEY ? JSON.stringify(state) : null),
+    setItem: () => {},
+  };
+  try {
+    const loaded = loadState();
+    const comments = getAllComments(loaded);
+    const presetMessages = new Set(
+      Object.values(locales.it.presets).map((preset) => preset.message),
+    );
+    const migratedOwn = comments.find(
+      (comment) =>
+        comment.authorId === "me" && comment.id.endsWith("-me-c1"),
+    );
+
+    assert.equal(loaded.profile.name, "Profilo QA");
+    assert.equal(loaded.profile.xp, 441);
+    assert.deepEqual(loaded.favorites, [favorite]);
+    assert.equal(loaded.seed.contentVersion, SEED_CONTENT_VERSION);
+    assert.equal(loaded.users.length, 38);
+    assert.ok(loaded.users.some((user) => user.id === "seed-l-chen"));
+    assert.ok(presetMessages.has(migratedOwn.content));
+    assert.equal(migratedOwn.upvotes, 23);
+    assert.ok(
+      comments.some(
+        (comment) =>
+          comment.id === "qa-user-comment" &&
+          comment.content === "Mio commento personale",
+      ),
+    );
+    assert.equal(
+      comments.some(
+        (comment) => comment.content === "Testo libero non valido",
+      ),
+      false,
+    );
+  } finally {
+    globalThis.localStorage = previousStorage;
+  }
 });
 
 test("linee: vengono accettate FL5 e regionali Roma–Pisa/Roma–Grosseto", () => {
