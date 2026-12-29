@@ -27,6 +27,7 @@
     "live": "Live",
     "level": "Livello {{level}}",
     "levelShort": "Lv. {{level}}",
+    "loading": "Caricamento…",
     "xp": "{{amount}} XP",
     "xpPlus": "+{{amount}} XP"
   },

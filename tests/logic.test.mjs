@@ -8,6 +8,7 @@ import {
   sortTrainsForBoard,
   stopNamesAfterDeparture,
   statusKey,
+  trainWithDestination,
 } from "../src/lib/thread.js";
 import { createInitialState, mergeLiveTrains } from "../src/lib/seed.js";
 import {
@@ -45,6 +46,7 @@ import {
   isFl5TripLeg,
   isSupportedStopTime,
   isSupportedTripLeg,
+  normalizeFl5Trip,
 } from "../src/lib/fl5.js";
 import {
   formatDateTimeLocal,
@@ -362,6 +364,85 @@ test("arrivi: il filtro considera solo le fermate dopo la partenza", () => {
     "Roma Ostiense",
     "Pisa Centrale",
   ]);
+});
+
+test("arrivi: usa l'orario della destinazione scelta, non del capolinea", () => {
+  const train = {
+    id: "trip-x",
+    from: "Roma Termini",
+    to: "Civitavecchia",
+    departure: "2026-01-01T10:00:00.000Z",
+    arrival: "2026-01-01T11:00:00.000Z",
+    status: "in-viaggio",
+    progress: 0.5,
+    stops: [
+      {
+        name: "Roma Termini",
+        time: "2026-01-01T09:55:00.000Z",
+        departure: "2026-01-01T10:00:00.000Z",
+      },
+      {
+        name: "Ladispoli-Cerveteri",
+        time: "2026-01-01T10:30:00.000Z",
+        arrival: "2026-01-01T10:28:00.000Z",
+        departure: "2026-01-01T10:30:00.000Z",
+      },
+      {
+        name: "Civitavecchia",
+        time: "2026-01-01T11:00:00.000Z",
+        arrival: "2026-01-01T11:00:00.000Z",
+      },
+    ],
+  };
+
+  const view = trainWithDestination(
+    train,
+    "Ladispoli-Cerveteri",
+    Date.parse("2026-01-01T10:10:00.000Z"),
+  );
+  assert.equal(view.to, "Ladispoli-Cerveteri");
+  assert.equal(view.arrival, "2026-01-01T10:28:00.000Z");
+  assert.equal(view.status, "in-viaggio");
+  assert.ok(Math.abs(view.progress - 10 / 28) < 0.000001);
+  assert.equal(
+    trainWithDestination(
+      train,
+      "Ladispoli-Cerveteri",
+      Date.parse("2026-01-01T10:29:00.000Z"),
+    ).status,
+    "arrivato",
+  );
+  assert.equal(trainWithDestination(train, "Civitavecchia"), train);
+});
+
+test("arrivi: conserva arrivo e partenza reali delle fermate intermedie", () => {
+  const train = normalizeFl5Trip(
+    {
+      tripId: "trip-y",
+      from: {
+        name: "Roma Termini",
+        departure: "2026-12-19T06:00:00.000Z",
+      },
+      intermediateStops: [
+        {
+          name: "Ladispoli-Cerveteri",
+          arrival: "2026-12-19T06:28:00.000Z",
+          scheduledArrival: "2026-12-19T06:30:00.000Z",
+          departure: "2026-12-19T06:30:00.000Z",
+          scheduledDeparture: "2026-12-19T06:31:00.000Z",
+        },
+      ],
+      to: {
+        name: "Civitavecchia",
+        arrival: "2026-12-19T07:00:00.000Z",
+      },
+    },
+    null,
+    { now: Date.parse("2026-12-19T06:10:00.000Z") },
+  );
+
+  assert.equal(train.stops[1].arrival, "2026-12-19T06:28:00.000Z");
+  assert.equal(train.stops[1].departure, "2026-12-19T06:30:00.000Z");
 });
 
 test("quick report: 17 opzioni in 5 tipi, ritardo generico e sostituzione", () => {

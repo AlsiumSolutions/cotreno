@@ -27,6 +27,7 @@ import { isCommentHidden } from "../lib/spam";
 import {
   sortTrainsForBoard,
   stopNamesAfterDeparture,
+  trainWithDestination,
   trainMatchesSearch,
 } from "../lib/thread";
 import BrandSpinner from "./BrandSpinner";
@@ -34,6 +35,7 @@ import Combobox from "./Combobox";
 import DateTimePicker from "./DateTimePicker";
 import Logo from "./Logo";
 import DataCredit from "./DataCredit";
+import PageLoadingPill from "./PageLoadingPill";
 import TrainCard from "./TrainCard";
 
 const FILTERS = [
@@ -174,6 +176,15 @@ export default function HomeView({
     state.favorites,
     state.trains,
   ]);
+  const displayedTrains = useMemo(
+    () =>
+      filteredTrains.map((train) =>
+        activeArrivalFilter === "all"
+          ? train
+          : trainWithDestination(train, activeArrivalFilter),
+      ),
+    [activeArrivalFilter, filteredTrains],
+  );
 
   const hasFilters =
     filterId !== "all" ||
@@ -247,10 +258,7 @@ export default function HomeView({
   return (
     <div className="home">
       {showPageSpinner && (
-        <div className="page-loading-pill" role="status" aria-live="polite">
-          <BrandSpinner size="xs" />
-          <span>{t("home.live.loading")}</span>
-        </div>
+        <PageLoadingPill label={t("home.live.loading")} />
       )}
       <header className="home-hero">
         <div className="hero-glow" aria-hidden="true" />
@@ -463,10 +471,10 @@ export default function HomeView({
             <span
               className="section-count"
               aria-label={t("home.trainsAria", {
-                count: filteredTrains.length,
+                count: displayedTrains.length,
               })}
             >
-              {filteredTrains.length}
+              {displayedTrains.length}
             </span>
           </div>
 
@@ -542,9 +550,9 @@ export default function HomeView({
                 {t("home.live.retry")}
               </button>
             </div>
-          ) : filteredTrains.length > 0 ? (
+          ) : displayedTrains.length > 0 ? (
             <div className="train-list">
-              {filteredTrains.map((train) => (
+              {displayedTrains.map((train) => (
                 <TrainCard
                   key={train.id}
                   train={train}

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it">
+<html lang="it" class="intro">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -265,11 +265,6 @@
         }
       }
 
-      @media (prefers-reduced-motion: reduce) {
-        #app-splash {
-          display: none;
-        }
-      }
     </style>
     <link rel="icon" type="image/svg+xml" href="./favicon-yellow.svg" />
     <title>CoTreno — FL5 e regionali del Lazio in tempo reale</title>
@@ -323,6 +318,9 @@
         var splash = document.getElementById("app-splash");
         if (splash) splash.remove();
       }, 1700);
+      window.setTimeout(function () {
+        document.documentElement.classList.remove("intro");
+      }, 2600);
     </script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>

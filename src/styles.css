@@ -1,5 +1,6 @@
 :root {
   color-scheme: dark;
+  --intro-delay: 0s;
   --bg: #0c0d0b;
   --card: #171813;
   --card-2: #1e1f19;
@@ -5028,14 +5029,20 @@ summary {
   }
 }
 
+html.intro {
+  --intro-delay: 1.1s;
+}
+
 .home-hero__top {
-  animation: heroRise 0.5s cubic-bezier(0.2, 0.75, 0.25, 1) 0.02s backwards;
+  animation: heroRise 0.5s cubic-bezier(0.2, 0.75, 0.25, 1)
+    calc(var(--intro-delay, 0s) + 0.02s) backwards;
 }
 
 .home-hero .logo__mark {
   position: relative;
   overflow: hidden;
-  animation: heroLogoIn 0.65s cubic-bezier(0.2, 0.85, 0.25, 1) 0.06s backwards;
+  animation: heroLogoIn 0.65s cubic-bezier(0.2, 0.85, 0.25, 1)
+    calc(var(--intro-delay, 0s) + 0.06s) backwards;
 }
 
 .home-hero .logo__mark::after {
@@ -5052,7 +5059,7 @@ summary {
   );
   content: "";
   transform: translate3d(-170%, 0, 0) skewX(-14deg);
-  animation: heroLogoShine 0.8s ease 0.55s both;
+  animation: heroLogoShine 0.8s ease calc(var(--intro-delay, 0s) + 0.55s) both;
 }
 
 .hero-glow {
@@ -5061,11 +5068,13 @@ summary {
 }
 
 .hero-art {
-  animation: heroArtIn 0.9s cubic-bezier(0.2, 0.75, 0.25, 1) 0.08s backwards;
+  animation: heroArtIn 0.9s cubic-bezier(0.2, 0.75, 0.25, 1)
+    calc(var(--intro-delay, 0s) + 0.08s) backwards;
 }
 
 .home-hero .eyebrow {
-  animation: heroRise 0.45s cubic-bezier(0.2, 0.75, 0.25, 1) 0.1s backwards;
+  animation: heroRise 0.45s cubic-bezier(0.2, 0.75, 0.25, 1)
+    calc(var(--intro-delay, 0s) + 0.1s) backwards;
 }
 
 .home-hero h1 .hero-line {
@@ -5074,14 +5083,14 @@ summary {
 
 .home-hero h1 .hero-line--plain {
   color: inherit;
-  animation: heroLineIn 0.58s cubic-bezier(0.2, 0.8, 0.2, 1) 0.16s
-    backwards;
+  animation: heroLineIn 0.58s cubic-bezier(0.2, 0.8, 0.2, 1)
+    calc(var(--intro-delay, 0s) + 0.16s) backwards;
 }
 
 .home-hero h1 .hero-line--accent {
   position: relative;
-  animation: heroLineIn 0.58s cubic-bezier(0.2, 0.8, 0.2, 1) 0.24s
-    backwards;
+  animation: heroLineIn 0.58s cubic-bezier(0.2, 0.8, 0.2, 1)
+    calc(var(--intro-delay, 0s) + 0.24s) backwards;
 }
 
 .home-hero h1 .hero-line--accent::after {
@@ -5099,32 +5108,38 @@ summary {
   );
   content: "";
   transform-origin: left center;
-  animation: heroUnderline 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.62s
-    backwards;
+  animation: heroUnderline 0.7s cubic-bezier(0.2, 0.8, 0.2, 1)
+    calc(var(--intro-delay, 0s) + 0.62s) backwards;
 }
 
 .home-hero__copy p {
-  animation: heroRise 0.45s cubic-bezier(0.2, 0.75, 0.25, 1) 0.34s backwards;
+  animation: heroRise 0.45s cubic-bezier(0.2, 0.75, 0.25, 1)
+    calc(var(--intro-delay, 0s) + 0.34s) backwards;
 }
 
 .home-main > .search-bar {
-  animation: heroRise 0.45s cubic-bezier(0.2, 0.75, 0.25, 1) 0.38s backwards;
+  animation: heroRise 0.45s cubic-bezier(0.2, 0.75, 0.25, 1)
+    calc(var(--intro-delay, 0s) + 0.38s) backwards;
 }
 
 .home-main > .board-controls {
-  animation: heroRise 0.45s cubic-bezier(0.2, 0.75, 0.25, 1) 0.46s backwards;
+  animation: heroRise 0.45s cubic-bezier(0.2, 0.75, 0.25, 1)
+    calc(var(--intro-delay, 0s) + 0.46s) backwards;
 }
 
 .home-main > .board-status {
-  animation: heroRise 0.35s cubic-bezier(0.2, 0.75, 0.25, 1) 0.52s backwards;
+  animation: heroRise 0.35s cubic-bezier(0.2, 0.75, 0.25, 1)
+    calc(var(--intro-delay, 0s) + 0.52s) backwards;
 }
 
 .home-main > .stats-card {
-  animation: heroRise 0.45s cubic-bezier(0.2, 0.75, 0.25, 1) 0.58s backwards;
+  animation: heroRise 0.45s cubic-bezier(0.2, 0.75, 0.25, 1)
+    calc(var(--intro-delay, 0s) + 0.58s) backwards;
 }
 
 .home-main > .trains-section {
-  animation: heroRise 0.5s cubic-bezier(0.2, 0.75, 0.25, 1) 0.64s backwards;
+  animation: heroRise 0.5s cubic-bezier(0.2, 0.75, 0.25, 1)
+    calc(var(--intro-delay, 0s) + 0.64s) backwards;
 }
 
 .brand-spinner {

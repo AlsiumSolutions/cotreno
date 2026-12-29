@@ -412,10 +412,14 @@ function buildStops(leg) {
   return rawStops.map((stop, index) => {
     const time = stopTimeOf(stop);
     const timestamp = new Date(time ?? 0).getTime();
+    const arrival = stop?.arrival ?? stop?.scheduledArrival ?? null;
+    const departure = stop?.departure ?? stop?.scheduledDeparture ?? null;
     return {
       name: stationDisplayName(stop),
       stopId: stop.stopId ?? null,
       time,
+      arrival,
+      departure,
       fraction: Math.max(
         0,
         Math.min(1, (Number.isFinite(timestamp) ? timestamp - first : 0) / span),

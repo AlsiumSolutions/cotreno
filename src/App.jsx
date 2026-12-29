@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { RefreshCw } from "lucide-react";
 import { CONDUCTOR_CODE } from "./lib/config";
 import { formatDateTimeLocal, parseDateTimeLocal } from "./lib/format";
 import {
@@ -43,10 +42,12 @@ import {
   hasRecentDuplicateComment,
 } from "./lib/spam";
 import BottomNav from "./components/BottomNav";
+import BrandSpinner from "./components/BrandSpinner";
 import FavoritesView from "./components/FavoritesView";
 import HomeView from "./components/HomeView";
 import InfoSheet from "./components/InfoSheet";
 import NotFoundView from "./components/NotFoundView";
+import PageLoadingPill from "./components/PageLoadingPill";
 import ProfileView from "./components/ProfileView";
 import Toast from "./components/Toast";
 import TrainView from "./components/TrainView";
@@ -442,6 +443,9 @@ export default function App() {
     id: null,
     status: "idle",
   });
+  const routeKey = `${route.name}:${route.id ?? ""}`;
+  const [routeTransition, setRouteTransition] = useState(false);
+  const previousRouteKeyRef = useRef(routeKey);
   const anchorStart = pageStarts[0] ?? null;
   const currentStart = pageStarts[pageIndex] ?? null;
   const toastTimer = useRef(null);
@@ -540,6 +544,14 @@ export default function App() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [route.name, route.id]);
+
+  useEffect(() => {
+    if (previousRouteKeyRef.current === routeKey) return undefined;
+    previousRouteKeyRef.current = routeKey;
+    setRouteTransition(true);
+    const timer = window.setTimeout(() => setRouteTransition(false), 450);
+    return () => window.clearTimeout(timer);
+  }, [routeKey]);
 
   useEffect(() => {
     let active = true;
@@ -1517,12 +1529,8 @@ export default function App() {
       <div className="page">
         <main className="page-content">
           <div className="live-state live-state--loading" role="status">
-            <RefreshCw
-              className="refresh-icon is-spinning"
-              size={24}
-              aria-hidden="true"
-            />
-            <p>{t("home.live.loading")}</p>
+            <BrandSpinner size="lg" />
+            <p>{t("common.loading")}</p>
           </div>
         </main>
       </div>
@@ -1591,6 +1599,7 @@ export default function App() {
   return (
     <div className="app-shell">
       {content}
+      {routeTransition && <PageLoadingPill />}
       {currentTab && <BottomNav active={currentTab} />}
       <Toast key={toast?.id ?? "empty"} toast={toast} withNav={Boolean(currentTab)} />
       <InfoSheet open={infoOpen} onClose={closeInfo} />

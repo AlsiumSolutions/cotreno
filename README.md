@@ -15,7 +15,8 @@ condividere quick report e aggiornamenti, guadagnare XP e crescere di livello.
   Roma–Pisa e Roma–Grosseto (incluse le corse FL5 che terminano a Tiburtina o
   partono da Tuscolana), 16 stazioni selezionabili con combobox **Partenza**.
   Il combobox **Arrivo** include capolinea e fermate intermedie e mostra i
-  treni che vi si fermano. Ci sono anche ricerca, filtri per ritardo/
+  treni che vi si fermano; l'orario di arrivo visualizzato è quello della
+  fermata scelta, non del capolinea. Ci sono anche ricerca, filtri per ritardo/
   soppressione/preferiti e aggiornamento manuale. Su mobile il primo tocco sul
   combobox apre la tendina senza far comparire la tastiera; la tastiera si apre
   al secondo tocco.
@@ -67,10 +68,11 @@ condividere quick report e aggiornamenti, guadagnare XP e crescere di livello.
   si passa al tema chiaro con un interruttore.
 - **Animazioni leggere e spinner con logo**: la landing entra con una comparsa
   progressiva preceduta da un breve splash con il marchio, mentre caricamenti e
-  cambi pagina mostrano uno spinner con il logo. Le animazioni usano solo
-  transform/opacity; con `prefers-reduced-motion` si fermano i movimenti
-  ambientali, mentre ingresso e spinner restano visibili. Lo spinner del cambio
-  pagina resta visibile almeno 450 ms.
+  cambi pagina, apertura dei dettagli treno e navigazione tra le sezioni
+  mostrano uno spinner con il logo. Le animazioni usano solo transform/opacity;
+  con `prefers-reduced-motion` si fermano i movimenti ambientali, mentre
+  ingresso e spinner restano visibili. Lo spinner del cambio pagina resta
+  visibile almeno 450 ms.
 - **Multilingua (i18n)**: interfaccia in italiano e inglese, con selettore nel
   profilo. Le stringhe sono estratte in `src/i18n/locales/it.json` e
   `en.json` e caricate con `i18next` + `react-i18next`; anche date e orari

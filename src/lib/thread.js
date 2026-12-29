@@ -67,3 +67,47 @@ export function stopNamesAfterDeparture(train) {
     )
     .map((stop) => stop.name);
 }
+
+/**
+ * Vista del treno fino alla destinazione scelta nel filtro "Arrivo".
+ * L'orario mostrato è quello di arrivo alla fermata selezionata.
+ */
+export function trainWithDestination(train, destinationName, now = Date.now()) {
+  const destination = String(destinationName ?? "").trim();
+  if (!train || !destination || destination === train.to) return train;
+
+  const stop = (train.stops ?? []).find((item) => item?.name === destination);
+  if (!stop) return train;
+
+  const arrival = stop.arrival ?? stop.scheduledArrival ?? stop.time ?? null;
+  if (!arrival) return train;
+
+  const departureTime = new Date(
+    train.departure ?? train.scheduledDeparture ?? 0,
+  ).getTime();
+  const arrivalTime = new Date(arrival).getTime();
+  if (!Number.isFinite(departureTime) || !Number.isFinite(arrivalTime)) {
+    return { ...train, to: destination, arrival };
+  }
+
+  const view = {
+    ...train,
+    to: destination,
+    arrival,
+  };
+  if (arrivalTime <= departureTime) return view;
+
+  view.progress = Math.max(
+    0,
+    Math.min(1, (now - departureTime) / (arrivalTime - departureTime)),
+  );
+  if (train.status !== "soppresso") {
+    view.status =
+      now < departureTime
+        ? "in-partenza"
+        : now < arrivalTime
+          ? "in-viaggio"
+          : "arrivato";
+  }
+  return view;
+}
