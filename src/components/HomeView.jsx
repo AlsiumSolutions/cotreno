@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ChevronFirst,
   ChevronLeft,
@@ -84,12 +84,22 @@ export default function HomeView({
   const [query, setQuery] = useState("");
   const [filterId, setFilterId] = useState("all");
   const [arrivalFilter, setArrivalFilter] = useState("all");
+  const [pageSpinnerFloor, setPageSpinnerFloor] = useState(false);
+  const previousPageNumberRef = useRef(pageNumber);
 
   useEffect(() => {
     setQuery("");
     setFilterId("all");
     setArrivalFilter("all");
   }, [stationId]);
+
+  useEffect(() => {
+    if (previousPageNumberRef.current === pageNumber) return undefined;
+    previousPageNumberRef.current = pageNumber;
+    setPageSpinnerFloor(true);
+    const timer = window.setTimeout(() => setPageSpinnerFloor(false), 450);
+    return () => window.clearTimeout(timer);
+  }, [pageNumber]);
 
   const arrivalOptions = useMemo(
     () => {
@@ -180,12 +190,14 @@ export default function HomeView({
   const normalizedQuery = normalizeSearch(query).trim();
   const profile = state.profile;
   const isInitialLoading =
-    state.trains.length === 0 &&
-    !boardError &&
-    (boardStatus === "loading" || boardStatus === "refreshing");
+    pageSpinnerFloor ||
+    (state.trains.length === 0 &&
+      !boardError &&
+      (boardStatus === "loading" || boardStatus === "refreshing"));
   const showBoardSpinner =
     !isInitialLoading &&
     (boardStatus === "loading" || boardStatus === "refreshing");
+  const showPageSpinner = pageJumpLoading || pageSpinnerFloor;
   const showLoadError = Boolean(boardError) && state.trains.length === 0;
   const showStaleWarning = Boolean(boardError) && state.trains.length > 0;
   const lastUpdatedLabel = boardUpdatedAt
@@ -435,7 +447,7 @@ export default function HomeView({
             isInitialLoading ||
             boardStatus === "refreshing" ||
             previousLoading ||
-            pageJumpLoading
+            showPageSpinner
           }
         >
           <div className="section-heading">
@@ -569,13 +581,13 @@ export default function HomeView({
               className="board-pagination"
               role="group"
               aria-label={t("home.pagination.aria")}
-              aria-busy={pageJumpLoading}
+              aria-busy={showPageSpinner}
             >
               <button
                 type="button"
                 className="board-pagination__btn"
                 onClick={() => onSelectPage(0)}
-                disabled={pageJumpLoading}
+                disabled={showPageSpinner}
                 aria-label={t("home.pagination.first")}
                 title={t("home.pagination.first")}
               >
@@ -585,7 +597,7 @@ export default function HomeView({
                 type="button"
                 className="board-pagination__btn"
                 onClick={onPreviousPage}
-                disabled={pageJumpLoading || !canPrevious}
+                disabled={showPageSpinner || !canPrevious}
                 aria-label={t("home.pagination.prev")}
                 title={t("home.pagination.prev")}
               >
@@ -600,14 +612,14 @@ export default function HomeView({
                       item === pageNumber ? "is-active" : ""
                     }`}
                     onClick={() => onSelectPage(item - 1)}
-                    disabled={pageJumpLoading}
+                    disabled={showPageSpinner}
                     aria-current={item === pageNumber ? "page" : undefined}
                     aria-label={t("home.pagination.page", { page: item })}
                   >
                     {item}
                   </button>
                 ))}
-                {pageJumpLoading && (
+                {showPageSpinner && (
                   <BrandSpinner size="xs" />
                 )}
               </div>
@@ -615,7 +627,7 @@ export default function HomeView({
                 type="button"
                 className="board-pagination__btn"
                 onClick={onNextPage}
-                disabled={pageJumpLoading || !canNext}
+                disabled={showPageSpinner || !canNext}
                 aria-label={t("home.pagination.next")}
                 title={t("home.pagination.next")}
               >

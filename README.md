@@ -64,9 +64,11 @@ condividere quick report e aggiornamenti, guadagnare XP e crescere di livello.
 - **Tema scuro e tema chiaro**: il tema scuro è quello predefinito; dal profilo
   si passa al tema chiaro con un interruttore.
 - **Animazioni leggere e spinner con logo**: la landing entra con una comparsa
-  progressiva, mentre caricamenti e cambi pagina mostrano uno spinner con il
-  marchio CoTreno. Le animazioni usano solo transform/opacity e rispettano
-  `prefers-reduced-motion`.
+  progressiva preceduta da un breve splash con il marchio, mentre caricamenti e
+  cambi pagina mostrano uno spinner con il logo. Le animazioni usano solo
+  transform/opacity; con `prefers-reduced-motion` si fermano i movimenti
+  ambientali, mentre ingresso e spinner restano visibili. Lo spinner del cambio
+  pagina resta visibile almeno 450 ms.
 - **Multilingua (i18n)**: interfaccia in italiano e inglese, con selettore nel
   profilo. Le stringhe sono estratte in `src/i18n/locales/it.json` e
   `en.json` e caricate con `i18next` + `react-i18next`; anche date e orari

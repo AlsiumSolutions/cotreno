@@ -9,6 +9,131 @@
       name="description"
       content="FL5 e regionali del Lazio: partenze reali da Roma Termini a Civitavecchia, Pisa e Grosseto, quick report, thread e profili della community. Dati treni: Transitous, BusOne e Trenitalia."
     />
+    <style>
+      #app-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 18px;
+        background:
+          radial-gradient(60% 50% at 50% 45%, rgba(246, 198, 46, 0.18), transparent 70%),
+          #080806;
+        color: #fffdf4;
+        pointer-events: none;
+        animation: splashOut 0.42s ease 1.05s forwards;
+      }
+
+      #app-splash .splash-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      #app-splash .splash-mark {
+        width: 64px;
+        height: 64px;
+        filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.32));
+        animation: splashMark 0.68s cubic-bezier(0.2, 0.85, 0.25, 1) 0.05s both;
+      }
+
+      #app-splash .splash-word {
+        font-family: "Bricolage Grotesque", system-ui, sans-serif;
+        font-size: 38px;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.055em;
+        animation: splashWord 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.18s both;
+      }
+
+      #app-splash .splash-co {
+        color: #f6c62e;
+      }
+
+      #app-splash .splash-treno {
+        color: #fffdf4;
+      }
+
+      #app-splash .splash-line {
+        width: 118px;
+        height: 3px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.12);
+        animation: splashWord 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s both;
+      }
+
+      #app-splash .splash-line::after {
+        display: block;
+        width: 45%;
+        height: 100%;
+        border-radius: inherit;
+        background: #f6c62e;
+        content: "";
+        animation: splashBar 0.95s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+
+      html[data-theme="light"] #app-splash {
+        background:
+          radial-gradient(60% 50% at 50% 45%, rgba(246, 198, 46, 0.26), transparent 70%),
+          #f7f4e8;
+        color: #1b1602;
+      }
+
+      html[data-theme="light"] #app-splash .splash-treno {
+        color: #1b1602;
+      }
+
+      @keyframes splashMark {
+        0% {
+          opacity: 0;
+          transform: scale(0.62) rotate(-10deg);
+        }
+        62% {
+          opacity: 1;
+          transform: scale(1.06) rotate(2deg);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1) rotate(0);
+        }
+      }
+
+      @keyframes splashWord {
+        from {
+          opacity: 0;
+          transform: translate3d(10px, 0, 0);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      @keyframes splashBar {
+        from {
+          transform: translateX(-110%);
+        }
+        to {
+          transform: translateX(260%);
+        }
+      }
+
+      @keyframes splashOut {
+        to {
+          opacity: 0;
+          visibility: hidden;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        #app-splash {
+          display: none;
+        }
+      }
+    </style>
     <link rel="icon" type="image/svg+xml" href="./favicon-yellow.svg" />
     <title>CoTreno — FL5 e regionali del Lazio in tempo reale</title>
     <script>
@@ -24,6 +149,33 @@
     </script>
   </head>
   <body>
+    <div id="app-splash" aria-hidden="true">
+      <div class="splash-brand">
+        <svg class="splash-mark" viewBox="0 0 48 48" focusable="false">
+          <rect width="48" height="48" rx="14" fill="#f6c62e" />
+          <rect x="12" y="8" width="24" height="25" rx="7" fill="#1b1602" />
+          <rect x="17" y="14" width="14" height="7" rx="2.5" fill="#f6c62e" />
+          <circle cx="18.5" cy="26" r="2.2" fill="#f6c62e" />
+          <circle cx="29.5" cy="26" r="2.2" fill="#f6c62e" />
+          <path
+            d="M18 33l-4 6M30 33l4 6"
+            stroke="#1b1602"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+        </svg>
+        <span class="splash-word">
+          <span class="splash-co">Co</span><span class="splash-treno">Treno</span>
+        </span>
+      </div>
+      <span class="splash-line"></span>
+    </div>
+    <script>
+      window.setTimeout(function () {
+        var splash = document.getElementById("app-splash");
+        if (splash) splash.remove();
+      }, 1700);
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
