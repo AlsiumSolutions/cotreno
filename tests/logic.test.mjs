@@ -172,7 +172,16 @@ test("moderazione: blocca le bestemmie", () => {
     "porca madonna",
     "porcodio",
     "diocane",
+    "diocan",
+    "Dio can",
     "Dio-cane",
+    "dio porc",
+    "Dio maial",
+    "Dio ladr",
+    "Madonn cane",
+    "Crist cane",
+    "santiddio cane",
+    "porc dio",
     "dio fa",
     "Dio mondo",
   ]) {
@@ -193,6 +202,10 @@ test("moderazione: non blocca i riferimenti religiosi non bestemmiatori", () => 
     "Dio padre nella tradizione cristiana.",
     "Il cane abbaia in stazione.",
     "La Madonna e il cane.",
+    "Dio canta.",
+    "La Madonna canta.",
+    "Dio porta la pace.",
+    "Dio del cielo.",
   ]) {
     assert.equal(
       containsOffensiveLanguage(text),

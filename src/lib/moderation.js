@@ -147,7 +147,7 @@ const OFFENSIVE_PATTERN = new RegExp(`\\b(?:${termPattern})\\b`, "i");
 const BLASPHEMY_START = "(?<![\\p{L}\\p{N}_])";
 const BLASPHEMY_END = "(?![\\p{L}\\p{N}_])";
 const BLASPHEMY_TARGET =
-  "(?:dio|madonna|cristo|gesù|gesu)";
+  "(?:dio|madonna|madonn|cristo|crist|gesù|gesu|santiddio)";
 const BLASPHEMY_INSULT = [
   "assassino",
   "assassina",
@@ -181,11 +181,33 @@ const BLASPHEMY_INSULT = [
   "verme",
   "zozzo",
   "zozza",
+  // Forme abbreviate o troncate usate nelle bestemmie.
+  "assassin",
+  "asin",
+  "bastard",
+  "cagn",
+  "can",
+  "delinquent",
+  "demon",
+  "diavol",
+  "impiccat",
+  "infam",
+  "ladr",
+  "maledett",
+  "maial",
+  "porc",
+  "ritardat",
+  "satan",
+  "serpent",
+  "schifos",
+  "sporc",
+  "verm",
+  "zozz",
 ].join("|");
 
 const BLASPHEMY_PATTERN = new RegExp(
   [
-    `${BLASPHEMY_START}(?:porco|porca|porci|porche)[\\s-]*${BLASPHEMY_TARGET}${BLASPHEMY_END}`,
+    `${BLASPHEMY_START}(?:porco|porca|porci|porche|porc)[\\s-]*${BLASPHEMY_TARGET}${BLASPHEMY_END}`,
     `${BLASPHEMY_START}${BLASPHEMY_TARGET}[\\s-]*(?:${BLASPHEMY_INSULT})${BLASPHEMY_END}`,
     `${BLASPHEMY_START}(?:${BLASPHEMY_INSULT})[\\s-]*${BLASPHEMY_TARGET}${BLASPHEMY_END}`,
     `${BLASPHEMY_START}dio[\\s-]*fa${BLASPHEMY_END}`,
