@@ -19,6 +19,7 @@ export default function Combobox({
   const selected = options.find((option) => option.value === value) ?? null;
   const selectedLabel = selected?.label ?? "";
   const [open, setOpen] = useState(false);
+  const [focused, setFocused] = useState(false);
   const [query, setQuery] = useState(selectedLabel);
   const [activeIndex, setActiveIndex] = useState(-1);
 
@@ -57,6 +58,12 @@ export default function Combobox({
     setQuery(resetOnSelect ? "" : option.label);
     setOpen(false);
     setActiveIndex(-1);
+  };
+
+  const openWithoutKeyboard = () => {
+    setQuery(selectedLabel);
+    setActiveIndex(-1);
+    setOpen(true);
   };
 
   const handleKeyDown = (event) => {
@@ -133,11 +140,13 @@ export default function Combobox({
           autoComplete="off"
           spellCheck="false"
           onFocus={(event) => {
+            setFocused(true);
             setOpen(true);
             setQuery(selectedLabel);
             setActiveIndex(-1);
             event.currentTarget.select();
           }}
+          onBlur={() => setFocused(false)}
           onClick={() => setOpen(true)}
           onChange={(event) => {
             setQuery(event.target.value);
@@ -181,6 +190,13 @@ export default function Combobox({
           </ul>
         )}
       </div>
+      {!open && !focused && (
+        <span
+          className="combobox__mobile-trigger"
+          aria-hidden="true"
+          onClick={openWithoutKeyboard}
+        />
+      )}
     </div>
   );
 }

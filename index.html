@@ -32,20 +32,81 @@
         gap: 12px;
       }
 
-      #app-splash .splash-mark {
+      #app-splash .splash-mark-wrap {
+        position: relative;
+        display: inline-grid;
+        place-items: center;
         width: 64px;
         height: 64px;
+        overflow: hidden;
+        border-radius: 18px;
         filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.32));
         animation: splashMark 0.68s cubic-bezier(0.2, 0.85, 0.25, 1) 0.05s both;
       }
 
+      #app-splash .splash-mark {
+        width: 100%;
+        height: 100%;
+      }
+
+      #app-splash .splash-shine {
+        position: absolute;
+        top: -25%;
+        bottom: -25%;
+        left: 0;
+        width: 45%;
+        background: linear-gradient(
+          110deg,
+          transparent,
+          rgba(255, 255, 255, 0.62),
+          transparent
+        );
+        transform: translate3d(-180%, 0, 0) skewX(-14deg);
+        animation: splashShine 0.85s ease 0.55s both;
+      }
+
       #app-splash .splash-word {
+        display: inline-flex;
+        align-items: baseline;
         font-family: "Bricolage Grotesque", system-ui, sans-serif;
         font-size: 38px;
         font-weight: 800;
         line-height: 1;
         letter-spacing: -0.055em;
-        animation: splashWord 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.18s both;
+      }
+
+      #app-splash .splash-letter {
+        display: inline-block;
+        opacity: 0;
+        animation: splashLetter 0.46s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      }
+
+      #app-splash .splash-letter:nth-child(1) {
+        animation-delay: 0.18s;
+      }
+
+      #app-splash .splash-letter:nth-child(2) {
+        animation-delay: 0.225s;
+      }
+
+      #app-splash .splash-letter:nth-child(3) {
+        animation-delay: 0.27s;
+      }
+
+      #app-splash .splash-letter:nth-child(4) {
+        animation-delay: 0.315s;
+      }
+
+      #app-splash .splash-letter:nth-child(5) {
+        animation-delay: 0.36s;
+      }
+
+      #app-splash .splash-letter:nth-child(6) {
+        animation-delay: 0.405s;
+      }
+
+      #app-splash .splash-letter:nth-child(7) {
+        animation-delay: 0.45s;
       }
 
       #app-splash .splash-co {
@@ -56,23 +117,63 @@
         color: #fffdf4;
       }
 
-      #app-splash .splash-line {
-        width: 118px;
-        height: 3px;
-        overflow: hidden;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.12);
-        animation: splashWord 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s both;
+      #app-splash .splash-rail {
+        position: relative;
+        width: 176px;
+        height: 22px;
+        opacity: 0;
+        animation: splashRailIn 0.4s ease 0.22s both;
       }
 
-      #app-splash .splash-line::after {
-        display: block;
-        width: 45%;
-        height: 100%;
-        border-radius: inherit;
-        background: #f6c62e;
+      #app-splash .splash-rail::before {
+        position: absolute;
+        top: 50%;
+        right: 0;
+        left: 0;
+        height: 2px;
+        border-radius: 999px;
+        background-image: repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.28) 0 4px,
+          transparent 4px 9px
+        );
         content: "";
-        animation: splashBar 0.95s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        transform: translateY(-50%);
+      }
+
+      #app-splash .splash-rail-train {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        width: 22px;
+        height: 14px;
+        border-radius: 6px;
+        background: #f6c62e;
+        box-shadow: 0 0 14px rgba(246, 198, 46, 0.45);
+        animation: splashTrain 1.15s cubic-bezier(0.3, 0.7, 0.3, 1) 0.32s both;
+      }
+
+      #app-splash .splash-rail-train::before {
+        position: absolute;
+        top: 3px;
+        left: 5px;
+        width: 12px;
+        height: 5px;
+        border-radius: 2px;
+        background: #1b1602;
+        content: "";
+      }
+
+      #app-splash .splash-rail-train::after {
+        position: absolute;
+        bottom: -3px;
+        left: 3px;
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: #1b1602;
+        box-shadow: 12px 0 0 #1b1602;
+        content: "";
       }
 
       html[data-theme="light"] #app-splash {
@@ -84,6 +185,14 @@
 
       html[data-theme="light"] #app-splash .splash-treno {
         color: #1b1602;
+      }
+
+      html[data-theme="light"] #app-splash .splash-rail::before {
+        background-image: repeating-linear-gradient(
+          90deg,
+          rgba(27, 22, 2, 0.2) 0 4px,
+          transparent 4px 9px
+        );
       }
 
       @keyframes splashMark {
@@ -101,10 +210,27 @@
         }
       }
 
-      @keyframes splashWord {
+      @keyframes splashShine {
+        0% {
+          opacity: 0;
+          transform: translate3d(-180%, 0, 0) skewX(-14deg);
+        }
+        20% {
+          opacity: 1;
+        }
+        65% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+          transform: translate3d(260%, 0, 0) skewX(-14deg);
+        }
+      }
+
+      @keyframes splashLetter {
         from {
           opacity: 0;
-          transform: translate3d(10px, 0, 0);
+          transform: translate3d(0, 0.55em, 0);
         }
         to {
           opacity: 1;
@@ -112,12 +238,23 @@
         }
       }
 
-      @keyframes splashBar {
+      @keyframes splashRailIn {
         from {
-          transform: translateX(-110%);
+          opacity: 0;
+          transform: translate3d(0, 6px, 0);
         }
         to {
-          transform: translateX(260%);
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      @keyframes splashTrain {
+        from {
+          transform: translate3d(0, -50%, 0);
+        }
+        to {
+          transform: translate3d(154px, -50%, 0);
         }
       }
 
@@ -151,24 +288,35 @@
   <body>
     <div id="app-splash" aria-hidden="true">
       <div class="splash-brand">
-        <svg class="splash-mark" viewBox="0 0 48 48" focusable="false">
-          <rect width="48" height="48" rx="14" fill="#f6c62e" />
-          <rect x="12" y="8" width="24" height="25" rx="7" fill="#1b1602" />
-          <rect x="17" y="14" width="14" height="7" rx="2.5" fill="#f6c62e" />
-          <circle cx="18.5" cy="26" r="2.2" fill="#f6c62e" />
-          <circle cx="29.5" cy="26" r="2.2" fill="#f6c62e" />
-          <path
-            d="M18 33l-4 6M30 33l4 6"
-            stroke="#1b1602"
-            strokeWidth="3"
-            strokeLinecap="round"
-          />
-        </svg>
+        <span class="splash-mark-wrap">
+          <svg class="splash-mark" viewBox="0 0 48 48" focusable="false">
+            <rect width="48" height="48" rx="14" fill="#f6c62e" />
+            <rect x="12" y="8" width="24" height="25" rx="7" fill="#1b1602" />
+            <rect x="17" y="14" width="14" height="7" rx="2.5" fill="#f6c62e" />
+            <circle cx="18.5" cy="26" r="2.2" fill="#f6c62e" />
+            <circle cx="29.5" cy="26" r="2.2" fill="#f6c62e" />
+            <path
+              d="M18 33l-4 6M30 33l4 6"
+              stroke="#1b1602"
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
+          </svg>
+          <span class="splash-shine"></span>
+        </span>
         <span class="splash-word">
-          <span class="splash-co">Co</span><span class="splash-treno">Treno</span>
+          <span class="splash-letter splash-co">C</span>
+          <span class="splash-letter splash-co">o</span>
+          <span class="splash-letter splash-treno">T</span>
+          <span class="splash-letter splash-treno">r</span>
+          <span class="splash-letter splash-treno">e</span>
+          <span class="splash-letter splash-treno">n</span>
+          <span class="splash-letter splash-treno">o</span>
         </span>
       </div>
-      <span class="splash-line"></span>
+      <span class="splash-rail">
+        <span class="splash-rail-train"></span>
+      </span>
     </div>
     <script>
       window.setTimeout(function () {

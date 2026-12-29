@@ -190,10 +190,9 @@ export default function HomeView({
   const normalizedQuery = normalizeSearch(query).trim();
   const profile = state.profile;
   const isInitialLoading =
-    pageSpinnerFloor ||
-    (state.trains.length === 0 &&
-      !boardError &&
-      (boardStatus === "loading" || boardStatus === "refreshing"));
+    state.trains.length === 0 &&
+    !boardError &&
+    (boardStatus === "loading" || boardStatus === "refreshing");
   const showBoardSpinner =
     !isInitialLoading &&
     (boardStatus === "loading" || boardStatus === "refreshing");
@@ -247,6 +246,12 @@ export default function HomeView({
 
   return (
     <div className="home">
+      {showPageSpinner && (
+        <div className="page-loading-pill" role="status" aria-live="polite">
+          <BrandSpinner size="xs" />
+          <span>{t("home.live.loading")}</span>
+        </div>
+      )}
       <header className="home-hero">
         <div className="hero-glow" aria-hidden="true" />
         <svg
@@ -619,9 +624,6 @@ export default function HomeView({
                     {item}
                   </button>
                 ))}
-                {showPageSpinner && (
-                  <BrandSpinner size="xs" />
-                )}
               </div>
               <button
                 type="button"

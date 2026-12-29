@@ -4468,6 +4468,7 @@ summary {
 
 .combobox-field,
 .station-picker {
+  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -4509,6 +4510,24 @@ summary {
 .combobox {
   position: relative;
   min-width: 0;
+}
+
+.combobox__mobile-trigger {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .combobox__mobile-trigger {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
 }
 
 .combobox__list {
@@ -4981,12 +5000,59 @@ summary {
   }
 }
 
+@keyframes heroLogoShine {
+  0% {
+    opacity: 0;
+    transform: translate3d(-170%, 0, 0) skewX(-14deg);
+  }
+  25% {
+    opacity: 1;
+  }
+  65% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(250%, 0, 0) skewX(-14deg);
+  }
+}
+
+@keyframes heroUnderline {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
 .home-hero__top {
   animation: heroRise 0.5s cubic-bezier(0.2, 0.75, 0.25, 1) 0.02s backwards;
 }
 
 .home-hero .logo__mark {
+  position: relative;
+  overflow: hidden;
   animation: heroLogoIn 0.65s cubic-bezier(0.2, 0.85, 0.25, 1) 0.06s backwards;
+}
+
+.home-hero .logo__mark::after {
+  position: absolute;
+  top: -25%;
+  bottom: -25%;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(
+    110deg,
+    transparent,
+    rgba(255, 255, 255, 0.55),
+    transparent
+  );
+  content: "";
+  transform: translate3d(-170%, 0, 0) skewX(-14deg);
+  animation: heroLogoShine 0.8s ease 0.55s both;
 }
 
 .hero-glow {
@@ -5013,7 +5079,27 @@ summary {
 }
 
 .home-hero h1 .hero-line--accent {
+  position: relative;
   animation: heroLineIn 0.58s cubic-bezier(0.2, 0.8, 0.2, 1) 0.24s
+    backwards;
+}
+
+.home-hero h1 .hero-line--accent::after {
+  position: absolute;
+  right: 0;
+  bottom: -6px;
+  left: 0;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(246, 198, 46, 0),
+    #f6c62e 35%,
+    rgba(246, 198, 46, 0)
+  );
+  content: "";
+  transform-origin: left center;
+  animation: heroUnderline 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.62s
     backwards;
 }
 
@@ -5091,6 +5177,38 @@ summary {
   height: 14px;
   border-radius: 5px;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+}
+
+.page-loading-pill {
+  position: fixed;
+  z-index: 90;
+  top: calc(10px + env(safe-area-inset-top));
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: var(--shadow-md);
+  color: var(--ink-soft);
+  font-size: 10px;
+  font-weight: 800;
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: pageLoadingIn 0.18s ease-out;
+}
+
+@keyframes pageLoadingIn {
+  from {
+    opacity: 0;
+    transform: translate3d(-50%, -8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0);
+  }
 }
 
 .home,

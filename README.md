@@ -16,7 +16,9 @@ condividere quick report e aggiornamenti, guadagnare XP e crescere di livello.
   partono da Tuscolana), 16 stazioni selezionabili con combobox **Partenza**.
   Il combobox **Arrivo** include capolinea e fermate intermedie e mostra i
   treni che vi si fermano. Ci sono anche ricerca, filtri per ritardo/
-  soppressione/preferiti e aggiornamento manuale.
+  soppressione/preferiti e aggiornamento manuale. Su mobile il primo tocco sul
+  combobox apre la tendina senza far comparire la tastiera; la tastiera si apre
+  al secondo tocco.
 - **Data, ora e paginazione**: è possibile impostare data e ora di partenza
   con un selettore calendario/orario personalizzato (default **adesso**, con
   pulsante *Adesso* interno) e scorrere i treni successivi con i pulsanti
