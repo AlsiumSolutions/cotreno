@@ -16,6 +16,8 @@ export const FL5_ROUTE = {
   categoryName: "Lazio",
 };
 
+export const TRIP_DETAILS_VERSION = 2;
+
 const ROMA_PISA_ROUTE = {
   id: "roma-pisa",
   label: "Roma–Pisa",
@@ -244,11 +246,17 @@ export function isFl5TripLeg(leg) {
   return getRailLineForLeg(leg)?.id === FL5_LINE.id;
 }
 
-function delayMinutes(actual, scheduled) {
+export function delayMinutes(actual, scheduled) {
   const actualTime = new Date(actual).getTime();
   const scheduledTime = new Date(scheduled).getTime();
   if (!Number.isFinite(actualTime) || !Number.isFinite(scheduledTime)) return 0;
   return Math.max(0, Math.round((actualTime - scheduledTime) / 60_000));
+}
+
+function arrivalHasRealtimeData(reason, actual, scheduled) {
+  if (reason && reason !== "NO_RT_DATA") return true;
+  if (!actual || !scheduled) return false;
+  return new Date(actual).getTime() !== new Date(scheduled).getTime();
 }
 
 function normalizeBoardEntry(stopTime, station) {
@@ -412,14 +420,23 @@ function buildStops(leg) {
   return rawStops.map((stop, index) => {
     const time = stopTimeOf(stop);
     const timestamp = new Date(time ?? 0).getTime();
-    const arrival = stop?.arrival ?? stop?.scheduledArrival ?? null;
-    const departure = stop?.departure ?? stop?.scheduledDeparture ?? null;
+    const arrival = stop?.arrival ?? null;
+    const scheduledArrival = stop?.scheduledArrival ?? null;
+    const departure = stop?.departure ?? null;
+    const scheduledDeparture = stop?.scheduledDeparture ?? null;
     return {
       name: stationDisplayName(stop),
       stopId: stop.stopId ?? null,
       time,
       arrival,
+      scheduledArrival,
       departure,
+      scheduledDeparture,
+      arrivalHasRealtime: arrivalHasRealtimeData(
+        stop?.arrivalTimestampReason,
+        arrival,
+        scheduledArrival,
+      ),
       fraction: Math.max(
         0,
         Math.min(1, (Number.isFinite(timestamp) ? timestamp - first : 0) / span),
@@ -478,11 +495,26 @@ export function normalizeFl5Trip(
   const scheduledDeparture =
     leg.from?.scheduledDeparture ?? entry?.scheduledDeparture;
   const arrival = leg.to?.arrival ?? leg.to?.scheduledArrival ?? null;
-  const hasRealtime =
+  const scheduledArrival = leg.to?.scheduledArrival ?? null;
+  const status = tripStatus(leg, entry, now);
+  const departureHasRealtime =
     Boolean(leg.realTime) ||
     Boolean(entry?.hasRealtime) ||
     (leg.from?.departureTimestampReason &&
       leg.from.departureTimestampReason !== "NO_RT_DATA");
+  const arrivalHasRealtime = arrivalHasRealtimeData(
+    leg.to?.arrivalTimestampReason,
+    leg.to?.arrival,
+    scheduledArrival,
+  );
+  const hasRealtime =
+    status === "arrivato" ? arrivalHasRealtime : departureHasRealtime;
+  const departureDelayMin = entry
+    ? entry.delayMin
+    : delayMinutes(departure, scheduledDeparture);
+  const arrivalDelayMin = delayMinutes(leg.to?.arrival, scheduledArrival);
+  const delayMin =
+    status === "arrivato" ? arrivalDelayMin : departureDelayMin;
 
   return {
     id: leg.tripId,
@@ -498,15 +530,18 @@ export function normalizeFl5Trip(
     departure,
     scheduledDeparture,
     arrival,
-    status: tripStatus(leg, entry, now),
-    delayMin: entry
-      ? entry.delayMin
-      : delayMinutes(departure, scheduledDeparture),
+    scheduledArrival,
+    status,
+    delayMin,
+    arrivalDelayMin,
+    arrivalHasRealtime,
     hasRealtime,
     progress,
     stops,
     nextStop: nextStopName(stops, progress),
     updatedAt: new Date().toISOString(),
+    detailsVersion: TRIP_DETAILS_VERSION,
+    detailsUpdatedAt: new Date(now).toISOString(),
     detailsLoaded: true,
     serviceType: leg.routeLongName ?? "Regionale",
   };
@@ -526,19 +561,29 @@ export async function fetchFl5Trip(tripId, { signal } = {}) {
   return payload.legs?.[0] ?? null;
 }
 
+function arrivalDelayOf(train) {
+  const delay = Number(train?.arrivalDelayMin);
+  return Number.isFinite(delay) ? delay : train?.delayMin ?? 0;
+}
+
 /**
  * Vista del treno per un tabellone di stazione: la partenza mostrata è quella
  * dalla stazione selezionata, mentre l'arrivo è quello finale del viaggio.
+ * Per i treni già arrivati il ritardo è quello di arrivo al capolinea.
  */
 export function toBoardTrain(train, entry, station) {
+  const status = entry.cancelled ? "soppresso" : train.status;
   return {
     ...train,
     from: station.name,
     departure: entry.departure,
     scheduledDeparture: entry.scheduledDeparture,
-    delayMin: entry.delayMin,
-    hasRealtime: entry.hasRealtime,
-    status: entry.cancelled ? "soppresso" : train.status,
+    delayMin: status === "arrivato" ? arrivalDelayOf(train) : entry.delayMin,
+    hasRealtime:
+      status === "arrivato"
+        ? Boolean(train.arrivalHasRealtime)
+        : entry.hasRealtime,
+    status,
     boardStationId: station.queryId,
     boardStationName: station.name,
     boardScheduledDeparture: entry.scheduledDeparture,

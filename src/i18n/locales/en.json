@@ -304,7 +304,7 @@
     "punctuation": "excessive punctuation"
   },
   "train": {
-    "scheduledChip": "On time",
+    "scheduledChip": "Scheduled",
     "boardContext": "From the {{station}} board: departure at {{time}}",
     "backAria": "Back to trains",
     "favoriteRemoveAria": "Remove the train from followed trains",
@@ -471,7 +471,7 @@
     },
     "moderation": {
       "title": "Moderation",
-      "text": "Profanity and insults block the comment. Links, promotional language, repeated text, all caps and posting too often are stopped too. Three spam reports hide a comment."
+      "text": "Profanity, insults and blasphemy block the comment. Links, promotional language, repeated text, all caps and posting too often are stopped too. Three spam reports hide a comment."
     }
   },
   "info": {

@@ -11,6 +11,7 @@ import { formatDateTimeLocal, parseDateTimeLocal } from "./lib/format";
 import {
   BOARD_HISTORY_LOOKBACK_MS,
   DEFAULT_STATION_ID,
+  TRIP_DETAILS_VERSION,
   fetchFl5Board,
   fetchFl5BoardHistory,
   fetchFl5Trip,
@@ -163,42 +164,77 @@ function writeConductorUnlocked(unlocked) {
   }
 }
 
+function knownTrainStatus(known, entry, now) {
+  if (entry.cancelled) return "soppresso";
+  if (known.status === "soppresso") return "soppresso";
+  const departure = new Date(known.departure ?? 0).getTime();
+  const arrival = new Date(known.arrival ?? 0).getTime();
+  if (Number.isFinite(departure) && now < departure) return "in-partenza";
+  if (Number.isFinite(arrival) && now < arrival) return "in-viaggio";
+  if (Number.isFinite(arrival)) return "arrivato";
+  return known.status;
+}
+
+function needsTripDetailsRefresh(known, status, now) {
+  if ((Number(known.detailsVersion) || 0) < TRIP_DETAILS_VERSION) return true;
+  if (status === "soppresso") return false;
+  const arrival = new Date(known.arrival ?? 0).getTime();
+  const detailsAt = new Date(known.detailsUpdatedAt ?? 0).getTime();
+  if (
+    status === "arrivato" &&
+    Number.isFinite(arrival) &&
+    detailsAt < arrival
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function knownTrainView(known, entry, status) {
+  const arrived = status === "arrivato";
+  const arrivalDelay = Number(known.arrivalDelayMin);
+  return {
+    ...known,
+    hasRealtime: arrived
+      ? Boolean(known.arrivalHasRealtime)
+      : entry.hasRealtime,
+    delayMin: arrived
+      ? Number.isFinite(arrivalDelay)
+        ? arrivalDelay
+        : known.delayMin
+      : entry.delayMin,
+    status,
+    updatedAt: new Date().toISOString(),
+  };
+}
+
 async function resolveBoardTrains(entries, knownTrains, signal) {
   const knownById = new Map(knownTrains.map((train) => [train.id, train]));
 
   const resolved = await Promise.all(
     entries.map(async (entry) => {
       const known = knownById.get(entry.tripId);
+      const now = Date.now();
       if (known?.detailsLoaded) {
-        const now = Date.now();
-        let status = known.status;
-        if (entry.cancelled) {
-          status = "soppresso";
-        } else if (status !== "soppresso") {
-          const departure = new Date(known.departure ?? 0).getTime();
-          const arrival = new Date(known.arrival ?? 0).getTime();
-          if (Number.isFinite(departure) && now < departure) {
-            status = "in-partenza";
-          } else if (Number.isFinite(arrival) && now < arrival) {
-            status = "in-viaggio";
-          } else if (Number.isFinite(arrival)) {
-            status = "arrivato";
-          }
+        const status = knownTrainStatus(known, entry, now);
+        if (!needsTripDetailsRefresh(known, status, now)) {
+          return knownTrainView(known, entry, status);
         }
-
-        return {
-          ...known,
-          hasRealtime: entry.hasRealtime,
-          delayMin: entry.delayMin,
-          status,
-          updatedAt: new Date().toISOString(),
-        };
+        try {
+          const leg = await fetchFl5Trip(entry.tripId, { signal });
+          if (leg && isSupportedTripLeg(leg)) {
+            return normalizeFl5Trip(leg, entry, { now });
+          }
+        } catch (error) {
+          if (error?.name === "AbortError") throw error;
+        }
+        return knownTrainView(known, entry, status);
       }
 
       try {
         const leg = await fetchFl5Trip(entry.tripId, { signal });
         return leg && isSupportedTripLeg(leg)
-          ? normalizeFl5Trip(leg, entry)
+          ? normalizeFl5Trip(leg, entry, { now })
           : null;
       } catch (error) {
         if (error?.name === "AbortError") throw error;
@@ -786,7 +822,13 @@ export default function App() {
 
   useEffect(() => {
     if (route.name !== "train") return undefined;
-    if (stateRef.current.trains.some((train) => train.id === route.id)) {
+    const cached = stateRef.current.trains.find(
+      (train) => train.id === route.id,
+    );
+    if (
+      cached?.detailsLoaded &&
+      (Number(cached.detailsVersion) || 0) >= TRIP_DETAILS_VERSION
+    ) {
       setTrainLookup({ id: route.id, status: "done" });
       return undefined;
     }

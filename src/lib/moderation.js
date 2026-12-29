@@ -144,12 +144,63 @@ const termPattern = [...OFFENSIVE_TERMS]
 
 const OFFENSIVE_PATTERN = new RegExp(`\\b(?:${termPattern})\\b`, "i");
 
+const BLASPHEMY_START = "(?<![\\p{L}\\p{N}_])";
+const BLASPHEMY_END = "(?![\\p{L}\\p{N}_])";
+const BLASPHEMY_TARGET =
+  "(?:dio|madonna|cristo|gesù|gesu)";
+const BLASPHEMY_INSULT = [
+  "assassino",
+  "assassina",
+  "asino",
+  "asina",
+  "boia",
+  "cagna",
+  "cane",
+  "delinquente",
+  "demonio",
+  "diavolo",
+  "impiccato",
+  "impiccata",
+  "infame",
+  "ladro",
+  "ladra",
+  "maledetto",
+  "maledetta",
+  "maiale",
+  "maiala",
+  "porco",
+  "porca",
+  "ritardato",
+  "ritardata",
+  "satana",
+  "schifoso",
+  "schifosa",
+  "serpente",
+  "sporco",
+  "sporca",
+  "verme",
+  "zozzo",
+  "zozza",
+].join("|");
+
+const BLASPHEMY_PATTERN = new RegExp(
+  [
+    `${BLASPHEMY_START}(?:porco|porca|porci|porche)[\\s-]*${BLASPHEMY_TARGET}${BLASPHEMY_END}`,
+    `${BLASPHEMY_START}${BLASPHEMY_TARGET}[\\s-]*(?:${BLASPHEMY_INSULT})${BLASPHEMY_END}`,
+    `${BLASPHEMY_START}(?:${BLASPHEMY_INSULT})[\\s-]*${BLASPHEMY_TARGET}${BLASPHEMY_END}`,
+    `${BLASPHEMY_START}dio[\\s-]*fa${BLASPHEMY_END}`,
+    `${BLASPHEMY_START}dio[\\s-]*mondo${BLASPHEMY_END}`,
+  ].join("|"),
+  "iu",
+);
+
 /**
- * Restituisce true se il testo contiene parolacce o insulti.
+ * Restituisce true se il testo contiene parolacce, insulti o bestemmie.
  * I commenti con linguaggio non consentito vengono bloccati, non censurati.
  */
 export function containsOffensiveLanguage(input) {
-  return OFFENSIVE_PATTERN.test(String(input ?? ""));
+  const text = String(input ?? "");
+  return OFFENSIVE_PATTERN.test(text) || BLASPHEMY_PATTERN.test(text);
 }
 
 export { OFFENSIVE_TERMS };

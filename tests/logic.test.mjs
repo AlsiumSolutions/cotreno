@@ -54,6 +54,7 @@ import {
   isSupportedStopTime,
   isSupportedTripLeg,
   normalizeFl5Trip,
+  toBoardTrain,
 } from "../src/lib/fl5.js";
 import {
   formatDateTimeLocal,
@@ -151,6 +152,54 @@ test("moderazione: rileva parolacce, insulti e frasi intere", () => {
 test("moderazione: non segnala testo pulito", () => {
   assert.equal(containsOffensiveLanguage("C'è molto traffico ma il treno è in orario."), false);
   assert.equal(containsOffensiveLanguage("Il capotreno ha annunciato un ritardo di 8 minuti."), false);
+});
+
+test("moderazione: blocca le bestemmie", () => {
+  for (const text of [
+    "Dio cane",
+    "DIO CANE!",
+    "dio maiale",
+    "Dio bastardo",
+    "Dio ladro",
+    "Dio infame",
+    "Madonna cane",
+    "Madonna ladra",
+    "Cristo cane",
+    "Cristo porco",
+    "Gesù cane",
+    "Gesù bastardo",
+    "porco dio",
+    "porca madonna",
+    "porcodio",
+    "diocane",
+    "Dio-cane",
+    "dio fa",
+    "Dio mondo",
+  ]) {
+    assert.equal(
+      containsOffensiveLanguage(text),
+      true,
+      `bestemmia non bloccata: ${text}`,
+    );
+  }
+});
+
+test("moderazione: non blocca i riferimenti religiosi non bestemmiatori", () => {
+  for (const text of [
+    "Dio è amore.",
+    "Dio mio, che spavento.",
+    "La Madonna di Loreto è in chiesa.",
+    "Gesù Cristo è una figura storica.",
+    "Dio padre nella tradizione cristiana.",
+    "Il cane abbaia in stazione.",
+    "La Madonna e il cane.",
+  ]) {
+    assert.equal(
+      containsOffensiveLanguage(text),
+      false,
+      `falso positivo: ${text}`,
+    );
+  }
 });
 
 test("anti-spam: rileva link, promozioni, maiuscole, ripetizioni e punteggiatura", () => {
@@ -392,6 +441,8 @@ test("arrivi: usa l'orario della destinazione scelta, non del capolinea", () => 
         name: "Ladispoli-Cerveteri",
         time: "2026-01-01T10:30:00.000Z",
         arrival: "2026-01-01T10:28:00.000Z",
+        scheduledArrival: "2026-01-01T10:25:00.000Z",
+        arrivalHasRealtime: true,
         departure: "2026-01-01T10:30:00.000Z",
       },
       {
@@ -411,15 +462,79 @@ test("arrivi: usa l'orario della destinazione scelta, non del capolinea", () => 
   assert.equal(view.arrival, "2026-01-01T10:28:00.000Z");
   assert.equal(view.status, "in-viaggio");
   assert.ok(Math.abs(view.progress - 10 / 28) < 0.000001);
-  assert.equal(
-    trainWithDestination(
-      train,
-      "Ladispoli-Cerveteri",
-      Date.parse("2026-01-01T10:29:00.000Z"),
-    ).status,
-    "arrivato",
+  const arrived = trainWithDestination(
+    train,
+    "Ladispoli-Cerveteri",
+    Date.parse("2026-01-01T10:29:00.000Z"),
   );
+  assert.equal(arrived.status, "arrivato");
+  assert.equal(arrived.delayMin, 3);
+  assert.equal(arrived.arrivalDelayMin, 3);
+  assert.equal(arrived.scheduledArrival, "2026-01-01T10:25:00.000Z");
+  assert.equal(arrived.hasRealtime, true);
   assert.equal(trainWithDestination(train, "Civitavecchia"), train);
+});
+
+test("arrivi: il treno arrivato mostra il ritardo di arrivo, non quello di partenza", () => {
+  const train = normalizeFl5Trip(
+    {
+      tripId: "trip-z",
+      from: {
+        name: "Roma Termini",
+        departure: "2026-12-19T06:00:00.000Z",
+        scheduledDeparture: "2026-12-19T06:00:00.000Z",
+      },
+      to: {
+        name: "Civitavecchia",
+        arrival: "2026-12-19T07:00:00.000Z",
+        scheduledArrival: "2026-12-19T06:50:00.000Z",
+        arrivalTimestampReason: "PREDICTED",
+      },
+    },
+    { delayMin: 0, hasRealtime: false },
+    { now: Date.parse("2026-12-19T07:05:00.000Z") },
+  );
+
+  assert.equal(train.status, "arrivato");
+  assert.equal(train.delayMin, 10);
+  assert.equal(train.arrivalDelayMin, 10);
+  assert.equal(train.scheduledArrival, "2026-12-19T06:50:00.000Z");
+  assert.equal(train.hasRealtime, true);
+
+  const boardTrain = toBoardTrain(
+    train,
+    {
+      departure: "2026-12-19T06:00:00.000Z",
+      scheduledDeparture: "2026-12-19T06:00:00.000Z",
+      delayMin: 0,
+      hasRealtime: false,
+    },
+    { name: "Roma Termini", queryId: "it-trenitalia_08409:station" },
+  );
+  assert.equal(boardTrain.delayMin, 10);
+  assert.equal(boardTrain.hasRealtime, true);
+
+  const scheduledOnly = normalizeFl5Trip(
+    {
+      tripId: "trip-no-rt",
+      from: {
+        name: "Roma Termini",
+        departure: "2026-12-19T06:00:00.000Z",
+        scheduledDeparture: "2026-12-19T06:00:00.000Z",
+      },
+      to: {
+        name: "Civitavecchia",
+        arrival: "2026-12-19T07:00:00.000Z",
+        scheduledArrival: "2026-12-19T07:00:00.000Z",
+        arrivalTimestampReason: "NO_RT_DATA",
+      },
+    },
+    { delayMin: 5, hasRealtime: true },
+    { now: Date.parse("2026-12-19T07:05:00.000Z") },
+  );
+  assert.equal(scheduledOnly.status, "arrivato");
+  assert.equal(scheduledOnly.delayMin, 0);
+  assert.equal(scheduledOnly.hasRealtime, false);
 });
 
 test("arrivi: conserva arrivo e partenza reali delle fermate intermedie", () => {
@@ -449,6 +564,10 @@ test("arrivi: conserva arrivo e partenza reali delle fermate intermedie", () => 
   );
 
   assert.equal(train.stops[1].arrival, "2026-12-19T06:28:00.000Z");
+  assert.equal(
+    train.stops[1].scheduledArrival,
+    "2026-12-19T06:30:00.000Z",
+  );
   assert.equal(train.stops[1].departure, "2026-12-19T06:30:00.000Z");
 });
 

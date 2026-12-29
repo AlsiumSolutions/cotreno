@@ -32,7 +32,10 @@ condividere quick report e aggiornamenti, guadagnare XP e crescere di livello.
   partiti dalla stazione selezionata ma non ancora arrivati a destinazione
   (ultime 6 ore). Sopra la lista, il tasto **Mostra 10 treni precedenti** carica
   a ogni pressione altri 10 treni già arrivati, andando via via più indietro.
-  I treni sono sempre ordinati per orario di partenza.
+  I treni sono sempre ordinati per orario di partenza. Per i treni arrivati il
+  ritardo mostrato è quello di arrivo alla fermata scelta nel filtro **Arrivo**
+  o, senza filtro, al capolinea. Se l'API non fornisce un orario reale di
+  arrivo, la scheda resta su «Orario programmato».
 - **Orari sempre in ora italiana**: anche se il dispositivo è in un altro fuso,
   le partenze e gli arrivi restano quelli italiani. Il giorno relativo appare
   per le corse oltre la mezzanotte e il countdown usa ore e minuti.
@@ -85,8 +88,8 @@ condividere quick report e aggiornamenti, guadagnare XP e crescere di livello.
   profilo. Le stringhe sono estratte in `src/i18n/locales/it.json` e
   `en.json` e caricate con `i18next` + `react-i18next`; anche date e orari
   seguono la lingua attiva.
-- **Moderazione**: parolacce e insulti bloccano il commento, che non viene
-  censurato ma deve essere modificato. Lo stesso vale per link, linguaggio
+- **Moderazione**: parolacce, insulti e bestemmie bloccano il commento, che non
+  viene censurato ma deve essere modificato. Lo stesso vale per link, linguaggio
   promozionale, testo quasi tutto in maiuscolo, ripetizioni e punteggiatura
   eccessiva.
 - **Anti-spam**: cooldown tra invii (8 secondi per i commenti, 4 secondi per i

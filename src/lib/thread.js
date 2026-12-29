@@ -1,4 +1,5 @@
 import { normalizeSearch } from "./format.js";
+import { delayMinutes } from "./fl5.js";
 
 export function scoreOf(comment) {
   return comment.upvotes - comment.downvotes;
@@ -70,7 +71,7 @@ export function stopNamesAfterDeparture(train) {
 
 /**
  * Vista del treno fino alla destinazione scelta nel filtro "Arrivo".
- * L'orario mostrato è quello di arrivo alla fermata selezionata.
+ * L'orario e il ritardo mostrati sono quelli di arrivo alla fermata selezionata.
  */
 export function trainWithDestination(train, destinationName, now = Date.now()) {
   const destination = String(destinationName ?? "").trim();
@@ -82,20 +83,42 @@ export function trainWithDestination(train, destinationName, now = Date.now()) {
   const arrival = stop.arrival ?? stop.scheduledArrival ?? stop.time ?? null;
   if (!arrival) return train;
 
+  const arrivalDelayMin = delayMinutes(stop.arrival, stop.scheduledArrival);
+  const arrivalHasRealtime =
+    Boolean(stop.arrivalHasRealtime) ||
+    Boolean(
+      stop.arrival &&
+        stop.scheduledArrival &&
+        stop.arrival !== stop.scheduledArrival,
+    );
   const departureTime = new Date(
     train.departure ?? train.scheduledDeparture ?? 0,
   ).getTime();
   const arrivalTime = new Date(arrival).getTime();
   if (!Number.isFinite(departureTime) || !Number.isFinite(arrivalTime)) {
-    return { ...train, to: destination, arrival };
+    return {
+      ...train,
+      to: destination,
+      arrival,
+      scheduledArrival: stop.scheduledArrival ?? null,
+      arrivalDelayMin,
+    };
   }
 
   const view = {
     ...train,
     to: destination,
     arrival,
+    scheduledArrival: stop.scheduledArrival ?? null,
+    arrivalDelayMin,
   };
-  if (arrivalTime <= departureTime) return view;
+  if (arrivalTime <= departureTime) {
+    if (view.status === "arrivato") {
+      view.delayMin = arrivalDelayMin;
+      view.hasRealtime = arrivalHasRealtime;
+    }
+    return view;
+  }
 
   view.progress = Math.max(
     0,
@@ -108,6 +131,10 @@ export function trainWithDestination(train, destinationName, now = Date.now()) {
         : now < arrivalTime
           ? "in-viaggio"
           : "arrivato";
+  }
+  if (view.status === "arrivato") {
+    view.delayMin = arrivalDelayMin;
+    view.hasRealtime = arrivalHasRealtime;
   }
   return view;
 }
