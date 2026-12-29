@@ -5232,6 +5232,17 @@ html.intro {
   animation: viewEnter 0.22s ease-out;
 }
 
+.route-stage {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.route-stage.is-exiting {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
 .train-card,
 .comment-card,
 .empty-state {

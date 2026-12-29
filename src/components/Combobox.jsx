@@ -12,6 +12,7 @@ export default function Combobox({
   placeholder = "",
   emptyLabel = "",
   resetOnSelect = false,
+  clearOnOpen = false,
 }) {
   const id = useId();
   const listId = `${id}-listbox`;
@@ -20,12 +21,15 @@ export default function Combobox({
   const selectedLabel = selected?.label ?? "";
   const [open, setOpen] = useState(false);
   const [focused, setFocused] = useState(false);
+  const [cleared, setCleared] = useState(false);
   const [query, setQuery] = useState(resetOnSelect ? "" : selectedLabel);
   const [activeIndex, setActiveIndex] = useState(-1);
 
   useEffect(() => {
-    if (!open) setQuery(resetOnSelect ? "" : selectedLabel);
-  }, [open, resetOnSelect, selectedLabel]);
+    if (!open) {
+      setQuery(resetOnSelect || (clearOnOpen && cleared) ? "" : selectedLabel);
+    }
+  }, [clearOnOpen, cleared, open, resetOnSelect, selectedLabel]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -40,7 +44,10 @@ export default function Combobox({
 
   const filteredOptions = useMemo(() => {
     const normalized = normalizeSearch(query).trim();
-    if (!normalized || (!resetOnSelect && query === selectedLabel)) {
+    if (
+      !normalized ||
+      (!resetOnSelect && !clearOnOpen && query === selectedLabel)
+    ) {
       return options;
     }
     return options.filter((option) =>
@@ -57,13 +64,15 @@ export default function Combobox({
 
   const selectOption = (option) => {
     onChange(option.value);
-    setQuery(resetOnSelect ? "" : option.label);
+    if (clearOnOpen) setCleared(true);
+    setQuery(resetOnSelect || clearOnOpen ? "" : option.label);
     setOpen(false);
     setActiveIndex(-1);
   };
 
   const openWithoutKeyboard = () => {
-    setQuery(resetOnSelect ? "" : selectedLabel);
+    if (clearOnOpen) setCleared(true);
+    setQuery(resetOnSelect || clearOnOpen ? "" : selectedLabel);
     setActiveIndex(-1);
     setOpen(true);
   };
@@ -108,7 +117,9 @@ export default function Combobox({
     }
     if (event.key === "Escape") {
       setOpen(false);
-      setQuery(resetOnSelect ? "" : selectedLabel);
+      setQuery(
+        resetOnSelect || (clearOnOpen && cleared) ? "" : selectedLabel,
+      );
       setActiveIndex(-1);
       return;
     }
@@ -144,7 +155,8 @@ export default function Combobox({
           onFocus={(event) => {
             setFocused(true);
             setOpen(true);
-            setQuery(resetOnSelect ? "" : selectedLabel);
+            if (clearOnOpen) setCleared(true);
+            setQuery(resetOnSelect || clearOnOpen ? "" : selectedLabel);
             setActiveIndex(-1);
             event.currentTarget.select();
           }}

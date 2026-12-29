@@ -18,10 +18,10 @@ condividere quick report e aggiornamenti, guadagnare XP e crescere di livello.
   treni che vi si fermano; l'orario di arrivo visualizzato è quello della
   fermata scelta, non del capolinea. Ci sono anche ricerca, filtri per ritardo/
   soppressione/preferiti e aggiornamento manuale. Su mobile il primo tocco sul
-  combobox apre la tendina senza far comparire la tastiera; la tastiera si apre
-  al secondo tocco. Dopo una selezione il campo torna vuoto con il placeholder
-  «Digita per filtrare…», mentre la scelta resta attiva; su desktop il campo
-  continua invece a mostrare l'opzione selezionata.
+  combobox apre la tendina senza far comparire la tastiera e passa al
+  placeholder «Digita per filtrare…»; la tastiera si apre al secondo tocco.
+  Dopo una selezione sul mobile resta il placeholder, mentre la scelta resta
+  attiva; su desktop il campo mostra invece l'opzione selezionata.
 - **Data, ora e paginazione**: è possibile impostare data e ora di partenza
   con un selettore calendario/orario personalizzato (default **adesso**, con
   pulsante *Adesso* interno) e scorrere i treni successivi con i pulsanti
@@ -70,12 +70,13 @@ condividere quick report e aggiornamenti, guadagnare XP e crescere di livello.
   si passa al tema chiaro con un interruttore.
 - **Animazioni leggere e spinner con logo**: la landing entra con una comparsa
   progressiva preceduta da un breve splash con il marchio, mentre caricamenti e
-  cambi pagina, apertura dei dettagli treno e navigazione tra le sezioni
-  mostrano un unico spinner a tutta pagina, riusato in ogni contesto, con il
-  logo. Le animazioni usano solo transform/opacity; con
-  `prefers-reduced-motion` si fermano i movimenti ambientali, mentre ingresso e
-  spinner restano visibili. Lo spinner del cambio pagina resta visibile almeno
-  450 ms.
+  cambi pagina del tabellone mostrano un unico spinner a tutta pagina, riusato
+  in ogni contesto, con il logo. Il passaggio tra le sezioni e il dettaglio
+  treno usa fade out della vecchia pagina e fade in della nuova; nei dettagli
+  treno lo spinner compare se i dati non sono già disponibili. Le animazioni
+  usano solo transform/opacity; con `prefers-reduced-motion` si fermano i
+  movimenti ambientali, mentre ingresso e spinner restano visibili. Lo spinner
+  del cambio pagina resta visibile almeno 250 ms.
 - **Multilingua (i18n)**: interfaccia in italiano e inglese, con selettore nel
   profilo. Le stringhe sono estratte in `src/i18n/locales/it.json` e
   `en.json` e caricate con `i18next` + `react-i18next`; anche date e orari

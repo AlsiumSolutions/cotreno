@@ -1,7 +1,6 @@
 import {
   useCallback,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -449,9 +448,11 @@ export default function App() {
     id: null,
     status: "idle",
   });
-  const routeKey = `${route.name}:${route.id ?? ""}`;
-  const [routeTransition, setRouteTransition] = useState(false);
-  const previousRouteKeyRef = useRef(routeKey);
+  const [routeExiting, setRouteExiting] = useState(false);
+  const routeRef = useRef(route);
+  const routeExitingRef = useRef(false);
+  const pendingRouteRef = useRef(null);
+  const routeTimerRef = useRef(null);
   const anchorStart = pageStarts[0] ?? null;
   const currentStart = pageStarts[pageIndex] ?? null;
   const toastTimer = useRef(null);
@@ -542,22 +543,40 @@ export default function App() {
   }, [stationId]);
 
   useEffect(() => {
-    const handleHashChange = () => setRoute(readRoute());
+    const handleHashChange = () => {
+      const next = readRoute();
+      const current = routeRef.current;
+      const sameRoute =
+        next.name === current.name && (next.id ?? "") === (current.id ?? "");
+      if (sameRoute) {
+        pendingRouteRef.current = null;
+        return;
+      }
+      pendingRouteRef.current = next;
+      if (routeExitingRef.current) return;
+      routeExitingRef.current = true;
+      setRouteExiting(true);
+      routeTimerRef.current = window.setTimeout(() => {
+        const pending = pendingRouteRef.current;
+        pendingRouteRef.current = null;
+        routeExitingRef.current = false;
+        setRouteExiting(false);
+        if (pending) {
+          routeRef.current = pending;
+          setRoute(pending);
+        }
+      }, 150);
+    };
     window.addEventListener("hashchange", handleHashChange);
-    return () => window.removeEventListener("hashchange", handleHashChange);
+    return () => {
+      window.removeEventListener("hashchange", handleHashChange);
+      window.clearTimeout(routeTimerRef.current);
+    };
   }, []);
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [route.name, route.id]);
-
-  useLayoutEffect(() => {
-    if (previousRouteKeyRef.current === routeKey) return undefined;
-    previousRouteKeyRef.current = routeKey;
-    setRouteTransition(true);
-    const timer = window.setTimeout(() => setRouteTransition(false), 450);
-    return () => window.clearTimeout(timer);
-  }, [routeKey]);
 
   useEffect(() => {
     let active = true;
@@ -1503,8 +1522,7 @@ export default function App() {
     trainLookup.id === route.id &&
     (trainLookup.status === "not-found" || trainLookup.status === "done");
   const routeLoading =
-    routeTransition ||
-    (route.name === "train" && !routeTrain && !routeLookupFinished);
+    route.name === "train" && !routeTrain && !routeLookupFinished;
 
   let content;
   if (route.name === "train") {
@@ -1598,14 +1616,15 @@ export default function App() {
         previousLoading={previousLoading || history.status === "loading"}
         previousBatchSize={PREVIOUS_BATCH_SIZE}
         canShowPrevious={anchorStart === null && pageIndex === 0}
-        routeTransition={routeTransition}
       />
     );
   }
 
   return (
     <div className="app-shell">
-      {content}
+      <div className={`route-stage ${routeExiting ? "is-exiting" : ""}`}>
+        {content}
+      </div>
       {routeLoading && <PageLoadingOverlay />}
       {currentTab && <BottomNav active={currentTab} />}
       <Toast key={toast?.id ?? "empty"} toast={toast} withNav={Boolean(currentTab)} />

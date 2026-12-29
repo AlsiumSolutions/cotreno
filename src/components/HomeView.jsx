@@ -80,7 +80,6 @@ export default function HomeView({
   previousLoading,
   previousBatchSize,
   canShowPrevious,
-  routeTransition,
 }) {
   const { t, i18n } = useTranslation();
   const [query, setQuery] = useState("");
@@ -106,7 +105,7 @@ export default function HomeView({
     if (previousPageNumberRef.current === pageNumber) return undefined;
     previousPageNumberRef.current = pageNumber;
     setPageSpinnerFloor(true);
-    const timer = window.setTimeout(() => setPageSpinnerFloor(false), 450);
+    const timer = window.setTimeout(() => setPageSpinnerFloor(false), 250);
     return () => window.clearTimeout(timer);
   }, [pageNumber]);
 
@@ -129,7 +128,7 @@ export default function HomeView({
     manualRefreshTimerRef.current = window.setTimeout(() => {
       setManualRefreshFloor(false);
       manualRefreshTimerRef.current = null;
-    }, 450);
+    }, 250);
   };
 
   const arrivalOptions = useMemo(
@@ -235,11 +234,7 @@ export default function HomeView({
     (boardStatus === "loading" || boardStatus === "refreshing");
   const showPageSpinner = pageJumpLoading || pageSpinnerFloor;
   const showFullPageLoading =
-    !routeTransition &&
-    (isInitialLoading ||
-      previousLoading ||
-      manualRefreshFloor ||
-      showPageSpinner);
+    isInitialLoading || previousLoading || manualRefreshFloor || showPageSpinner;
   const showLoadError = Boolean(boardError) && state.trains.length === 0;
   const showStaleWarning = Boolean(boardError) && state.trains.length > 0;
   const lastUpdatedLabel = boardUpdatedAt
@@ -399,7 +394,7 @@ export default function HomeView({
             onChange={onStationChange}
             emptyLabel={t("common.noResults")}
             placeholder={t("home.station.typeToFilter")}
-            resetOnSelect={touchPointer}
+            clearOnOpen={touchPointer}
           />
           <Combobox
             className="station-picker"
@@ -410,7 +405,7 @@ export default function HomeView({
             onChange={setArrivalFilter}
             emptyLabel={t("common.noResults")}
             placeholder={t("home.station.typeToFilter")}
-            resetOnSelect={touchPointer}
+            clearOnOpen={touchPointer}
           />
           <DateTimePicker
             className="departure-time"
