@@ -88,6 +88,11 @@ export default function HomeView({
   const [arrivalFilter, setArrivalFilter] = useState("all");
   const [pageSpinnerFloor, setPageSpinnerFloor] = useState(false);
   const [manualRefreshFloor, setManualRefreshFloor] = useState(false);
+  const [touchPointer, setTouchPointer] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(pointer: coarse)").matches,
+  );
   const previousPageNumberRef = useRef(pageNumber);
   const manualRefreshTimerRef = useRef(null);
 
@@ -109,6 +114,13 @@ export default function HomeView({
     () => () => window.clearTimeout(manualRefreshTimerRef.current),
     [],
   );
+
+  useEffect(() => {
+    const media = window.matchMedia("(pointer: coarse)");
+    const updatePointer = () => setTouchPointer(media.matches);
+    media.addEventListener?.("change", updatePointer);
+    return () => media.removeEventListener?.("change", updatePointer);
+  }, []);
 
   const handleManualRefresh = () => {
     window.clearTimeout(manualRefreshTimerRef.current);
@@ -387,7 +399,7 @@ export default function HomeView({
             onChange={onStationChange}
             emptyLabel={t("common.noResults")}
             placeholder={t("home.station.typeToFilter")}
-            resetOnSelect
+            resetOnSelect={touchPointer}
           />
           <Combobox
             className="station-picker"
@@ -398,7 +410,7 @@ export default function HomeView({
             onChange={setArrivalFilter}
             emptyLabel={t("common.noResults")}
             placeholder={t("home.station.typeToFilter")}
-            resetOnSelect
+            resetOnSelect={touchPointer}
           />
           <DateTimePicker
             className="departure-time"
