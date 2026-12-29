@@ -426,34 +426,6 @@ export default function HomeView({
             ))}
           </div>
 
-          {(pageNumber > 1 || canNext) && (
-            <div
-              className="board-pagination"
-              role="group"
-              aria-label={t("home.pagination.aria")}
-            >
-              <button
-                type="button"
-                className="board-pagination__btn"
-                onClick={onPreviousPage}
-                disabled={!canPrevious}
-              >
-                {t("home.pagination.prev")}
-              </button>
-              <span className="board-pagination__current">
-                {t("home.pagination.page", { page: pageNumber })}
-              </span>
-              <button
-                type="button"
-                className="board-pagination__btn"
-                onClick={onNextPage}
-                disabled={!canNext}
-              >
-                {t("home.pagination.next")}
-              </button>
-            </div>
-          )}
-
           {showStaleWarning && (
             <div className="live-warning" role="status">
               <CircleAlert size={14} aria-hidden="true" />
@@ -531,6 +503,34 @@ export default function HomeView({
                     : t("home.empty.showAll")}
                 </button>
               )}
+            </div>
+          )}
+
+          {(pageNumber > 1 || canNext) && (
+            <div
+              className="board-pagination"
+              role="group"
+              aria-label={t("home.pagination.aria")}
+            >
+              <button
+                type="button"
+                className="board-pagination__btn"
+                onClick={onPreviousPage}
+                disabled={!canPrevious}
+              >
+                {t("home.pagination.prev")}
+              </button>
+              <span className="board-pagination__current">
+                {t("home.pagination.page", { page: pageNumber })}
+              </span>
+              <button
+                type="button"
+                className="board-pagination__btn"
+                onClick={onNextPage}
+                disabled={!canNext}
+              >
+                {t("home.pagination.next")}
+              </button>
             </div>
           )}
         </section>
