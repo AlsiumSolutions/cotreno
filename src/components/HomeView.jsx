@@ -106,7 +106,7 @@ export default function HomeView({
     if (previousPageNumberRef.current === pageNumber) return undefined;
     previousPageNumberRef.current = pageNumber;
     setPageSpinnerFloor(true);
-    const timer = window.setTimeout(() => setPageSpinnerFloor(false), 250);
+    const timer = window.setTimeout(() => setPageSpinnerFloor(false), 320);
     return () => window.clearTimeout(timer);
   }, [pageNumber]);
 
@@ -129,7 +129,7 @@ export default function HomeView({
     manualRefreshTimerRef.current = window.setTimeout(() => {
       setManualRefreshFloor(false);
       manualRefreshTimerRef.current = null;
-    }, 250);
+    }, 320);
   };
 
   const arrivalOptions = useMemo(

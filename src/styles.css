@@ -5229,7 +5229,7 @@ html.intro {
 .home,
 .page,
 .detail {
-  animation: viewEnter 0.22s ease-out;
+  animation: viewEnter 0.32s ease-out;
 }
 
 .route-stage {
@@ -5240,7 +5240,7 @@ html.intro {
 .route-stage.is-exiting {
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.12s ease;
+  transition: opacity 0.18s ease-in-out;
 }
 
 .route-stage.is-waiting *,

@@ -78,7 +78,7 @@ condividere quick report e aggiornamenti, guadagnare XP e crescere di livello.
   spinner prosegue. Le animazioni usano solo transform/opacity; con
   `prefers-reduced-motion` si fermano i movimenti ambientali, mentre ingresso e
   spinner restano visibili. Lo spinner del cambio pagina del tabellone resta
-  visibile almeno 250 ms.
+  visibile almeno 320 ms.
 - **Multilingua (i18n)**: interfaccia in italiano e inglese, con selettore nel
   profilo. Le stringhe sono estratte in `src/i18n/locales/it.json` e
   `en.json` e caricate con `i18next` + `react-i18next`; anche date e orari

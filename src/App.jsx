@@ -565,8 +565,8 @@ export default function App() {
           routeWaitingRef.current = false;
           setRouteWaiting(false);
           if (pendingRouteRef.current) startRouteExit();
-        }, 200);
-      }, 120);
+        }, 280);
+      }, 180);
     };
 
     const handleHashChange = () => {
