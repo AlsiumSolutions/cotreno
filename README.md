@@ -52,7 +52,8 @@ condividere quick report e aggiornamenti, guadagnare XP e crescere di livello.
   pubblicabili ma senza XP.
 - **Thread del treno e della tratta**: commenti sul singolo treno o sull'intera
   linea, con 15 messaggi rapidi selezionabili da un combobox e accesso ai
-  profili pubblici.
+  profili pubblici. Dalla home i commenti della tratta si aprono direttamente
+  dalla sezione **Commenti sulla tratta**, senza dover scegliere prima un treno.
 - **Profili pubblici**: da ogni commento apri il profilo dell'autore. Il
   profilo mostra livello, statistiche e le ultime segnalazioni, comprese quelle
   sostituite.
@@ -88,10 +89,10 @@ condividere quick report e aggiornamenti, guadagnare XP e crescere di livello.
   profilo. Le stringhe sono estratte in `src/i18n/locales/it.json` e
   `en.json` e caricate con `i18next` + `react-i18next`; anche date e orari
   seguono la lingua attiva.
-- **Moderazione**: parolacce, insulti e bestemmie bloccano il commento, che non
-  viene censurato ma deve essere modificato. Lo stesso vale per link, linguaggio
-  promozionale, testo quasi tutto in maiuscolo, ripetizioni e punteggiatura
-  eccessiva.
+- **Moderazione**: parolacce, insulti e bestemmie, anche in forme dialettali e
+  abbreviate, bloccano il commento, che non viene censurato ma deve essere
+  modificato. Lo stesso vale per link, linguaggio promozionale, testo quasi
+  tutto in maiuscolo, ripetizioni e punteggiatura eccessiva.
 - **Anti-spam**: cooldown tra invii (8 secondi per i commenti, 4 secondi per i
   quick report), blocco dei commenti duplicati per 15 minuti e 3 segnalazioni
   spam per nascondere un commento.

@@ -4,6 +4,8 @@
       "home": "CoTreno — FL5 e regionali del Lazio in tempo reale",
       "train": "{{category}} {{number}} · CoTreno",
       "trainNotFound": "Treno non trovato · CoTreno",
+      "route": "Tratta {{route}} · CoTreno",
+      "routeNotFound": "Tratta non trovata · CoTreno",
       "favorites": "Treni seguiti · CoTreno",
       "profile": "Profilo · CoTreno",
       "user": "{{name}} · CoTreno",
@@ -12,6 +14,7 @@
     "description": {
       "home": "FL5 e regionali del Lazio: partenze reali da Roma Termini a Civitavecchia, Pisa e Grosseto, quick report, thread e profili della community. Dati treni: Transitous, BusOne e Trenitalia.",
       "train": "Thread di {{category}} {{number}} da {{from}} a {{to}}: aggiornamenti reali, quick report, voti e commenti della community.",
+      "route": "Thread della tratta {{route}} da {{from}} a {{to}}: aggiornamenti, quick report e commenti validi per tutti i treni del collegamento.",
       "favorites": "I treni che segui su CoTreno, con i loro thread e aggiornamenti.",
       "profile": "Il tuo profilo CoTreno: livello, XP, quick report, upvote e preferenze.",
       "notFound": "Il treno cercato non è disponibile su CoTreno.",
@@ -79,6 +82,13 @@
       "delayed": "in ritardo",
       "comments": "commenti"
     },
+    "routeThreads": {
+      "kicker": "Community di tratta",
+      "title": "Commenti sulla tratta",
+      "open": "Apri i commenti della tratta {{route}}",
+      "comments_one": "1 commento",
+      "comments_other": "{{count}} commenti"
+    },
     "kicker": "Oggi sulla linea",
     "title": "Treni in circolazione",
     "trainsAria_one": "{{count}} treno",
@@ -138,6 +148,9 @@
       "stale": "Dati non aggiornati: potresti essere offline."
     },
     "tip": "I quick report e gli upvote fanno crescere il tuo livello."
+  },
+  "route": {
+    "subtitle": "Da {{from}} a {{to}}. Gli aggiornamenti valgono per tutti i treni della tratta."
   },
   "trainCard": {
     "openThreadAria": "Apri il thread di {{category}} {{number}}, da {{from}} a {{to}}",
@@ -471,7 +484,7 @@
     },
     "moderation": {
       "title": "Moderazione",
-      "text": "Parolacce, insulti e bestemmie bloccano il commento. Anche link, linguaggio promozionale, testo ripetuto, tutto maiuscolo e invii troppo frequenti vengono fermati. Con 3 segnalazioni spam un commento viene nascosto."
+      "text": "Parolacce, insulti e bestemmie, anche dialettali o abbreviate, bloccano il commento. Anche link, linguaggio promozionale, testo ripetuto, tutto maiuscolo e invii troppo frequenti vengono fermati. Con 3 segnalazioni spam un commento viene nascosto."
     }
   },
   "info": {

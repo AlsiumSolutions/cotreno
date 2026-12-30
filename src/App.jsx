@@ -11,6 +11,7 @@ import { formatDateTimeLocal, parseDateTimeLocal } from "./lib/format";
 import {
   BOARD_HISTORY_LOOKBACK_MS,
   DEFAULT_STATION_ID,
+  RAIL_LINES,
   TRIP_DETAILS_VERSION,
   fetchFl5Board,
   fetchFl5BoardHistory,
@@ -55,6 +56,7 @@ import InfoSheet from "./components/InfoSheet";
 import NotFoundView from "./components/NotFoundView";
 import PageLoadingOverlay from "./components/PageLoadingOverlay";
 import ProfileView from "./components/ProfileView";
+import RouteView from "./components/RouteView";
 import Toast from "./components/Toast";
 import TrainView from "./components/TrainView";
 import UserProfileView from "./components/UserProfileView";
@@ -77,6 +79,15 @@ function readRoute() {
       // Un hash malformato non deve bloccare l'app: lo trattiamo come id letterale.
     }
     return { name: "train", id };
+  }
+  if (parts[0] === "tratta" && parts[1]) {
+    let id = parts[1];
+    try {
+      id = decodeURIComponent(parts[1]);
+    } catch {
+      // Usiamo l'id letterale se il fragment non è decodificabile.
+    }
+    return { name: "route", id };
   }
   if (parts[0] === "seguiti") return { name: "favorites" };
   if (parts[0] === "profilo") return { name: "profile" };
@@ -887,6 +898,19 @@ export default function App() {
     } else if (route.name === "favorites") {
       title = t("meta.title.favorites");
       description = t("meta.description.favorites");
+    } else if (route.name === "route") {
+      const line = RAIL_LINES.find((item) => item.id === route.id);
+      if (line) {
+        title = t("meta.title.route", { route: line.label });
+        description = t("meta.description.route", {
+          route: line.label,
+          from: line.from,
+          to: line.to,
+        });
+      } else {
+        title = t("meta.title.routeNotFound");
+        description = t("meta.description.notFound");
+      }
     } else if (route.name === "profile") {
       title = t("meta.title.profile");
       description = t("meta.description.profile");
@@ -1623,6 +1647,28 @@ export default function App() {
         state={state}
         onToggleFavorite={handleToggleFavorite}
       />
+    );
+  } else if (route.name === "route") {
+    const line = RAIL_LINES.find((item) => item.id === route.id);
+    content = line ? (
+      <RouteView
+        key={line.id}
+        route={line}
+        routeComments={state.routeComments[line.id] ?? []}
+        routeReports={state.routeReports[line.id] ?? []}
+        profile={state.profile}
+        levelInfo={levelInfo}
+        conductorUnlocked={conductorUnlocked}
+        onVote={handleVote}
+        onAddComment={handleAddComment}
+        onAddPresetComment={handleAddPresetComment}
+        onAddQuickReport={handleAddQuickReport}
+        onReportSpam={handleReportSpam}
+        onUnlockConductor={handleUnlockConductor}
+        onOpenInfo={openInfo}
+      />
+    ) : (
+      <NotFoundView />
     );
   } else if (route.name === "profile") {
     content = (

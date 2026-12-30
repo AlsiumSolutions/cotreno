@@ -4,6 +4,8 @@
       "home": "CoTreno — FL5 and regional trains in Lazio in real time",
       "train": "{{category}} {{number}} · CoTreno",
       "trainNotFound": "Train not found · CoTreno",
+      "route": "{{route}} route · CoTreno",
+      "routeNotFound": "Route not found · CoTreno",
       "favorites": "Followed trains · CoTreno",
       "profile": "Profile · CoTreno",
       "user": "{{name}} · CoTreno",
@@ -12,6 +14,7 @@
     "description": {
       "home": "FL5 and regional trains in Lazio: live departures from Roma Termini to Civitavecchia, Pisa and Grosseto, quick reports, threads and community profiles. Train data: Transitous, BusOne and Trenitalia.",
       "train": "Thread for {{category}} {{number}} from {{from}} to {{to}}: live updates, quick reports, votes and community comments.",
+      "route": "Thread for the {{route}} route from {{from}} to {{to}}: updates, quick reports and comments valid for every train on the connection.",
       "favorites": "The trains you follow on CoTreno, with their threads and updates.",
       "profile": "Your CoTreno profile: level, XP, quick reports, upvotes and preferences.",
       "notFound": "The train you are looking for is not available on CoTreno.",
@@ -79,6 +82,13 @@
       "delayed": "delayed",
       "comments": "comments"
     },
+    "routeThreads": {
+      "kicker": "Route community",
+      "title": "Route comments",
+      "open": "Open comments for the {{route}} route",
+      "comments_one": "1 comment",
+      "comments_other": "{{count}} comments"
+    },
     "kicker": "Today on the line",
     "title": "Trains in service",
     "trainsAria_one": "{{count}} train",
@@ -138,6 +148,9 @@
       "stale": "Data may be stale: you might be offline."
     },
     "tip": "Quick reports and upvotes help you level up."
+  },
+  "route": {
+    "subtitle": "From {{from}} to {{to}}. Updates apply to every train on the route."
   },
   "trainCard": {
     "openThreadAria": "Open the thread for {{category}} {{number}}, from {{from}} to {{to}}",
@@ -471,7 +484,7 @@
     },
     "moderation": {
       "title": "Moderation",
-      "text": "Profanity, insults and blasphemy block the comment. Links, promotional language, repeated text, all caps and posting too often are stopped too. Three spam reports hide a comment."
+      "text": "Profanity, insults and blasphemy, including dialect or abbreviated forms, block the comment. Links, promotional language, repeated text, all caps and posting too often are stopped too. Three spam reports hide a comment."
     }
   },
   "info": {

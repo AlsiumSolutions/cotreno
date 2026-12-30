@@ -14,7 +14,7 @@ import {
   Zap,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { FL5_STATIONS } from "../lib/fl5";
+import { FL5_STATIONS, RAIL_LINES } from "../lib/fl5";
 import {
   avatarColor,
   formatFullDate,
@@ -186,6 +186,12 @@ export default function HomeView({
   ).length;
   const delayedCount = state.trains.filter((train) => train.delayMin > 0).length;
   const reportCount = getAllComments(state).length;
+  const routeThreads = RAIL_LINES.map((line) => ({
+    line,
+    commentCount: (state.routeComments[line.id] ?? []).filter(
+      (comment) => !isCommentHidden(comment),
+    ).length,
+  }));
 
   const filteredTrains = useMemo(() => {
     const filter = FILTERS.find((item) => item.id === filterId) ?? FILTERS[0];
@@ -477,6 +483,53 @@ export default function HomeView({
               <strong>{reportCount}</strong>
               <span>{t("home.stats.comments")}</span>
             </div>
+          </div>
+        </section>
+
+        <section
+          className="route-threads"
+          aria-labelledby="route-threads-title"
+        >
+          <div className="section-heading">
+            <div>
+              <span className="section-kicker">
+                {t("home.routeThreads.kicker")}
+              </span>
+              <h2 id="route-threads-title">
+                {t("home.routeThreads.title")}
+              </h2>
+            </div>
+          </div>
+          <div className="route-thread-list">
+            {routeThreads.map(({ line, commentCount }) => (
+              <a
+                key={line.id}
+                className="route-thread-card"
+                href={`#/tratta/${line.id}`}
+                aria-label={t("home.routeThreads.open", {
+                  route: line.label,
+                })}
+              >
+                <span
+                  className={`type-badge type-badge--${line.category.toLowerCase()}`}
+                >
+                  {line.category}
+                </span>
+                <span className="route-thread-card__body">
+                  <strong>{line.label}</strong>
+                  <small>
+                    {line.from} → {line.to}
+                  </small>
+                </span>
+                <span className="route-thread-card__meta">
+                  <MessageCircle size={14} aria-hidden="true" />
+                  {t("home.routeThreads.comments", {
+                    count: commentCount,
+                  })}
+                </span>
+                <ChevronRight size={16} aria-hidden="true" />
+              </a>
+            ))}
           </div>
         </section>
 

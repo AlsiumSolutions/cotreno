@@ -712,6 +712,84 @@ summary {
   white-space: nowrap;
 }
 
+.route-threads {
+  margin-top: 18px;
+}
+
+.route-thread-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.route-thread-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--ink);
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    transform 0.12s ease;
+}
+
+.route-thread-card:hover {
+  border-color: var(--brand-border);
+  background: var(--card-2);
+}
+
+.route-thread-card:active {
+  transform: scale(0.99);
+}
+
+.route-thread-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.route-thread-card__body strong {
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.route-thread-card__body small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.route-thread-card__meta {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.route-thread-card > svg:last-child {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
 .trains-section {
   margin-top: 26px;
 }
@@ -1417,6 +1495,10 @@ summary {
   min-height: 100vh;
   min-height: 100dvh;
   padding-bottom: 118px;
+}
+
+.page.route-page {
+  padding-bottom: 40px;
 }
 
 .page-head {
@@ -5132,9 +5214,14 @@ html.intro {
     calc(var(--intro-delay, 0s) + 0.58s) backwards;
 }
 
+.home-main > .route-threads {
+  animation: heroRise 0.45s cubic-bezier(0.2, 0.75, 0.25, 1)
+    calc(var(--intro-delay, 0s) + 0.62s) backwards;
+}
+
 .home-main > .trains-section {
   animation: heroRise 0.5s cubic-bezier(0.2, 0.75, 0.25, 1)
-    calc(var(--intro-delay, 0s) + 0.64s) backwards;
+    calc(var(--intro-delay, 0s) + 0.68s) backwards;
 }
 
 .brand-spinner {

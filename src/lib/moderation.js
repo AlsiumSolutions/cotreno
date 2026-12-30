@@ -1,3 +1,5 @@
+import { DIALECT_INSULTS, DIALECT_INSULT_STEMS } from "./dialectLexicon.js";
+
 const OFFENSIVE_TERMS = [
   // Italiano — parolacce, insulti e bestemmie
   "cazzo",
@@ -132,7 +134,10 @@ function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-const termPattern = [...OFFENSIVE_TERMS]
+const WORD_START = "(?<![\\p{L}\\p{N}_])";
+const WORD_END = "(?![\\p{L}\\p{N}_])";
+
+const termPattern = [...OFFENSIVE_TERMS, ...DIALECT_INSULTS]
   .sort((a, b) => b.length - a.length)
   .map((term) =>
     term
@@ -142,12 +147,24 @@ const termPattern = [...OFFENSIVE_TERMS]
   )
   .join("|");
 
-const OFFENSIVE_PATTERN = new RegExp(`\\b(?:${termPattern})\\b`, "i");
+const OFFENSIVE_PATTERN = new RegExp(
+  `${WORD_START}(?:${termPattern})${WORD_END}`,
+  "iu",
+);
 
-const BLASPHEMY_START = "(?<![\\p{L}\\p{N}_])";
-const BLASPHEMY_END = "(?![\\p{L}\\p{N}_])";
+const dialectStemPattern = [...DIALECT_INSULT_STEMS]
+  .sort((a, b) => b.length - a.length)
+  .map(escapeRegExp)
+  .join("|");
+const DIALECT_INSULT_PATTERN = new RegExp(
+  `${WORD_START}(?:${dialectStemPattern})[\\p{L}]*${WORD_END}`,
+  "iu",
+);
+
+const BLASPHEMY_START = WORD_START;
+const BLASPHEMY_END = WORD_END;
 const BLASPHEMY_TARGET =
-  "(?:dio|madonna|madonn|madò|madó|mado|mad|cristo|crist|gesù|gesu|santiddio)";
+  "(?:santocristo|santocristu|santiddio|madonna|madonn|madunna|maronna|marònna|madò|madó|mado|mad|cristo|cristu|crist|gesù|gesu|ddio|diu|deus|deu|dio|zio|zia|giuda|maremma)";
 const BLASPHEMY_INSULT = [
   "assassino",
   "assassina",
@@ -182,6 +199,65 @@ const BLASPHEMY_INSULT = [
   "verme",
   "zozzo",
   "zozza",
+  // Varianti dialettali e parole usate nelle bestemmie contro Dio o i santi.
+  "cani",
+  "canu",
+  "cagni",
+  "cagne",
+  "porcu",
+  "porci",
+  "porche",
+  "maiali",
+  "maial",
+  "capra",
+  "capre",
+  "caprone",
+  "caproni",
+  "vacca",
+  "vacche",
+  "scimmia",
+  "scimmie",
+  "pecora",
+  "pecore",
+  "somaro",
+  "somara",
+  "somari",
+  "somare",
+  "ciuccio",
+  "ciuccia",
+  "ciucci",
+  "ciuccie",
+  "ciucciu",
+  "sceccu",
+  "scecca",
+  "scecchi",
+  "asini",
+  "asine",
+  "bestie",
+  "carogne",
+  "marrano",
+  "marrana",
+  "marrani",
+  "marrane",
+  "beduino",
+  "beduina",
+  "beduini",
+  "beduine",
+  "giuda",
+  "rospo",
+  "rospi",
+  "topo",
+  "topi",
+  "sorcio",
+  "sorci",
+  "corvo",
+  "corvi",
+  "avvoltoio",
+  "avvoltoi",
+  "cammello",
+  "cammelli",
+  "elefante",
+  "elefanti",
   // Forme abbreviate o troncate usate nelle bestemmie.
   "assassin",
   "asin",
@@ -225,12 +301,17 @@ const BLASPHEMY_INSULT = [
 
 const BLASPHEMY_PATTERN = new RegExp(
   [
-    `${BLASPHEMY_START}(?:porco|porca|porci|porche|porc)[\\s-]*${BLASPHEMY_TARGET}${BLASPHEMY_END}`,
+    `${BLASPHEMY_START}(?:porco|porca|porci|porche|porc|porcu|purcu)[\\s-]*${BLASPHEMY_TARGET}${BLASPHEMY_END}`,
     `${BLASPHEMY_START}${BLASPHEMY_TARGET}[\\s-]*(?:${BLASPHEMY_INSULT})${BLASPHEMY_END}`,
     `${BLASPHEMY_START}(?:${BLASPHEMY_INSULT})[\\s-]*${BLASPHEMY_TARGET}${BLASPHEMY_END}`,
     `${BLASPHEMY_START}dio[\\s-]*fa${BLASPHEMY_END}`,
     `${BLASPHEMY_START}dio[\\s-]*mondo${BLASPHEMY_END}`,
   ].join("|"),
+  "iu",
+);
+
+const MANNAGGIA_PATTERN = new RegExp(
+  `${WORD_START}mannaggia[\\s-]*(?:(?:a|al|alla|la|lu|lo|li|le|u|o|i|'a|'o|'u)[\\s-]*)?${BLASPHEMY_TARGET}${WORD_END}`,
   "iu",
 );
 
@@ -240,7 +321,12 @@ const BLASPHEMY_PATTERN = new RegExp(
  */
 export function containsOffensiveLanguage(input) {
   const text = String(input ?? "");
-  return OFFENSIVE_PATTERN.test(text) || BLASPHEMY_PATTERN.test(text);
+  return (
+    OFFENSIVE_PATTERN.test(text) ||
+    DIALECT_INSULT_PATTERN.test(text) ||
+    BLASPHEMY_PATTERN.test(text) ||
+    MANNAGGIA_PATTERN.test(text)
+  );
 }
 
 export { OFFENSIVE_TERMS };
