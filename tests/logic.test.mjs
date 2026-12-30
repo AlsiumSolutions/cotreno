@@ -249,6 +249,8 @@ test("moderazione: blocca insulti dialettali e regionali", () => {
     "Belin",
     "Cazzu",
     "Minghia",
+    "Cacacàzze",
+    "Caiòddu",
     "Fregnone",
     "Mammalucco",
     "Pampasciuni",

@@ -134,6 +134,13 @@ function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+function normalizeForModeration(value) {
+  return String(value ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[’‘]/g, "'");
+}
+
 const WORD_START = "(?<![\\p{L}\\p{N}_])";
 const WORD_END = "(?![\\p{L}\\p{N}_])";
 
@@ -320,7 +327,7 @@ const MANNAGGIA_PATTERN = new RegExp(
  * I commenti con linguaggio non consentito vengono bloccati, non censurati.
  */
 export function containsOffensiveLanguage(input) {
-  const text = String(input ?? "");
+  const text = normalizeForModeration(input);
   return (
     OFFENSIVE_PATTERN.test(text) ||
     DIALECT_INSULT_PATTERN.test(text) ||
